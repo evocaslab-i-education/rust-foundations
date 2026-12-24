@@ -26,9 +26,9 @@ blocks:
      title: {uk: "Екосистема", en: "Ecosystem"}}
   - {id: concurrency, kind: lesson, level: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"}}
-  - {id: backend, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
+  - {id: backend, version: 2, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
      tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"}}
-  - {id: service, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
+  - {id: service, version: 2, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Промисловий сервіс", en: "Production service"}}
   - {id: capstone, kind: practice, level: 4, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"}}

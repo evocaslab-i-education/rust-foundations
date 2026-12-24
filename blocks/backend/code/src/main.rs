@@ -23,6 +23,7 @@ struct Book {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct NewBook {
     title: String,
     author: String,
@@ -199,6 +200,12 @@ mod tests {
                 "POST",
                 "/books",
                 Some(r#"{"title":" ","author":"y"}"#),
+                StatusCode::UNPROCESSABLE_ENTITY,
+            ),
+            (
+                "POST",
+                "/books",
+                Some(r#"{"title":"x","author":"y","auhtor":"z"}"#),
                 StatusCode::UNPROCESSABLE_ENTITY,
             ),
             ("DELETE", "/books", None, StatusCode::METHOD_NOT_ALLOWED),
