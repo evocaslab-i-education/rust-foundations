@@ -3,4 +3,4 @@ kind: component
 name: "main"
 tags: [tier, final]
 lane: Main
-description: "Student-facing course materials. T3: .github/workflows/pages.yml publishes the site from main. A release is a `v*` tag: .github/workflows/release.yml builds the site and creates the GitHub release with notes generated from the commit lines."
+description: "Student-facing course materials. T3: .github/workflows/pages.yml builds the site from main and publishes it in a second job, under an artifact name per attempt. A release is a `v*` tag: .github/workflows/release.yml builds the site and creates the GitHub release with notes generated from the commit lines."

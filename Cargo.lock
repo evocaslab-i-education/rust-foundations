@@ -425,6 +425,10 @@ dependencies = [
 [[package]]
 name = "errors"
 version = "0.1.0"
+
+[[package]]
+name = "errors-deep"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "thiserror",
@@ -1966,6 +1970,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "web-first"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "serde",
+ "tokio",
+ "tower",
 ]
 
 [[package]]

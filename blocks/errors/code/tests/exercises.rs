@@ -1,120 +1,79 @@
 //! Tests of the exercises. They are ignored until you solve them: `cargo test -p errors -- --ignored`.
 
-use std::error::Error;
-use std::fs;
-use std::path::PathBuf;
+use errors::{LineError, ShiftError, TimeError, explain, parse_time, parse_times, shift_length};
 
-use errors::{
-    Config, ConfigError, PortError, error_chain, exit_code, load_config, parse_config, parse_port,
-    sum_lines,
-};
-
-/// A file in the temporary folder that no other test run uses.
-fn temporary(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("errors-{}-{name}", std::process::id()))
+fn not_a_number(part: &str) -> TimeError {
+    TimeError::NotANumber(String::from(part))
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_1_parse_port() {
-    assert_eq!(parse_port(" 8080 "), Ok(8080));
-    assert_eq!(parse_port("  "), Err(PortError::Empty));
-    assert_eq!(parse_port("0"), Err(PortError::Zero));
-    for bad in ["x", "-1", "65536", "8 0"] {
-        assert!(
-            matches!(parse_port(bad), Err(PortError::NotANumber(_))),
-            "{bad:?}"
-        );
-    }
+fn exercise_1_parse_time() {
+    assert_eq!(parse_time("00:00"), Ok(0));
+    assert_eq!(parse_time("09:30"), Ok(570));
+    assert_eq!(parse_time("23:59"), Ok(1439));
+    assert_eq!(parse_time("0930"), Err(TimeError::NoColon));
+    assert_eq!(parse_time("ab:cd"), Err(not_a_number("ab")));
+    assert_eq!(parse_time("09:"), Err(not_a_number("")));
+    assert_eq!(parse_time("12:30:15"), Err(not_a_number("30:15")));
+    assert_eq!(parse_time("24:00"), Err(TimeError::OutOfRange));
+    assert_eq!(parse_time("10:60"), Err(TimeError::OutOfRange));
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_2_source() {
-    let cause = "x".parse::<u16>().map_err(PortError::NotANumber);
-    let source = cause.as_ref().err().and_then(Error::source);
+fn exercise_2_parse_times() {
+    assert_eq!(parse_times("00:01\n01:00"), Ok(vec![1, 60]));
+    assert_eq!(parse_times(""), Ok(Vec::new()));
     assert_eq!(
-        source.map(ToString::to_string),
-        Some(String::from("invalid digit found in string"))
-    );
-    assert!(PortError::Empty.source().is_none());
-    assert!(PortError::Zero.source().is_none());
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_3_sum_lines() {
-    assert_eq!(sum_lines("1\n 2 \n\n-3\n40").map_err(|e| e.line), Ok(40));
-    assert_eq!(sum_lines("").map_err(|e| e.line), Ok(0));
-    assert_eq!(sum_lines("1\n\ntwo\nx").map_err(|e| e.line), Err(3));
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_4_error_chain() {
-    let error = ConfigError::Port(PortError::Empty);
-    assert_eq!(error_chain(&error), "bad port: the port is empty");
-    let single = ConfigError::Missing("port");
-    assert_eq!(error_chain(&single), "the key `port` is missing");
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_5_parse_config() {
-    let text = "name = web\n\ncolor=red\nport = 80\n";
-    assert_eq!(
-        parse_config(text),
-        Ok(Config {
-            name: String::from("web"),
-            port: 80,
+        parse_times("00:01\nnoon\n25:00"),
+        Err(LineError {
+            line: 2,
+            cause: TimeError::NoColon
         })
     );
+}
+
+#[test]
+#[ignore = "exercise"]
+fn exercise_3_shift_length() {
+    assert_eq!(shift_length("09:00", "17:30"), Ok(510));
+    assert_eq!(shift_length("09:00", "09:00"), Ok(0));
     assert_eq!(
-        parse_config("port=1").map(|config| config.name),
-        Ok(String::from("app"))
+        shift_length("x", "y"),
+        Err(ShiftError::Start(TimeError::NoColon))
     );
-    assert_eq!(parse_config("port=1\noops"), Err(ConfigError::BadLine(2)));
-    assert_eq!(parse_config("name=x"), Err(ConfigError::Missing("port")));
     assert_eq!(
-        parse_config("port=0"),
-        Err(ConfigError::Port(PortError::Zero))
+        shift_length("09:00", "25:00"),
+        Err(ShiftError::End(TimeError::OutOfRange))
+    );
+    assert_eq!(
+        shift_length("17:00", "09:00"),
+        Err(ShiftError::EndsBeforeStart)
     );
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_6_load_config() {
-    let good = temporary("good");
-    let bad = temporary("bad");
-    assert!(fs::write(&good, "port=9").is_ok());
-    assert!(fs::write(&bad, "nonsense").is_ok());
-
-    assert!(load_config(&good).is_ok_and(|config| config.port == 9));
-
-    let message = load_config(&bad).map_err(|error| format!("{error:#}"));
+fn exercise_4_explain() {
     assert_eq!(
-        message,
-        Err(format!(
-            "invalid settings in {}: line 1 has no `=`",
-            bad.display()
-        ))
+        explain(&ShiftError::Start(TimeError::NoColon)),
+        "start: no colon"
     );
-
-    let missing = temporary("missing");
-    let context = load_config(&missing).map_err(|error| error.to_string());
-    assert_eq!(context, Err(format!("cannot read {}", missing.display())));
-
-    // Best effort: leftovers in the temporary folder do not matter.
-    let _ = fs::remove_file(good);
-    let _ = fs::remove_file(bad);
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_7_exit_code() {
-    let missing = load_config(&temporary("nowhere")).map_err(|error| exit_code(&error));
-    assert_eq!(missing, Err(66));
-    let wrong = anyhow::Error::new(ConfigError::Missing("port")).context("invalid settings");
-    assert_eq!(exit_code(&wrong), 2);
-    assert_eq!(exit_code(&anyhow::anyhow!("something else")), 1);
+    assert_eq!(
+        explain(&ShiftError::Start(not_a_number("x"))),
+        "start: `x` is not a number"
+    );
+    assert_eq!(
+        explain(&ShiftError::End(not_a_number("half"))),
+        "end: `half` is not a number"
+    );
+    assert_eq!(
+        explain(&ShiftError::End(TimeError::OutOfRange)),
+        "end: no such time"
+    );
+    assert_eq!(
+        explain(&ShiftError::EndsBeforeStart),
+        "the shift ends before it starts"
+    );
 }

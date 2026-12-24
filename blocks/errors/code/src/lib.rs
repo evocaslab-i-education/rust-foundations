@@ -1,4 +1,4 @@
-//! Exercises of the errors block: replace each `todo!()` with your code.
+//! Exercises of the errors block: times of day. Replace each `todo!()` with your code.
 //!
 //! Check your work with `cargo test -p errors -- --ignored`.
 #![allow(
@@ -6,123 +6,71 @@
     reason = "a `todo!()` body does not read its arguments"
 )]
 
-use std::error::Error;
-use std::fmt;
-use std::num::ParseIntError;
-use std::path::Path;
-
-/// Why a text is not a port number.
+/// Why a text is not a time of day.
 #[derive(Debug, PartialEq, Eq)]
-pub enum PortError {
-    /// Nothing but spaces.
-    Empty,
-    /// Not a number from 0 to 65535.
-    NotANumber(ParseIntError),
-    /// Port 0 cannot be used.
-    Zero,
+pub enum TimeError {
+    /// There is no `:`.
+    NoColon,
+    /// A part is not a whole number; carries that part.
+    NotANumber(String),
+    /// Hours above 23 or minutes above 59.
+    OutOfRange,
 }
 
-impl fmt::Display for PortError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            PortError::Empty => f.write_str("the port is empty"),
-            PortError::NotANumber(_) => f.write_str("the port is not a number from 0 to 65535"),
-            PortError::Zero => f.write_str("port 0 cannot be used"),
-        }
-    }
-}
-
-impl Error for PortError {
-    /// Exercise 2. The error that caused this one: the `ParseIntError` of `NotANumber`,
-    /// nothing for the other variants.
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        todo!()
-    }
-}
-
-/// Exercise 1. Read a port number. Spaces around the number are allowed.
-///
-/// # Errors
-///
-/// [`PortError::Empty`], [`PortError::NotANumber`] or [`PortError::Zero`].
-pub fn parse_port(text: &str) -> Result<u16, PortError> {
-    todo!()
-}
-
-/// A line that could not be read as a number.
-#[derive(Debug, thiserror::Error)]
-#[error("line {line} is not a number")]
+/// Why a line of a list of times is wrong.
+#[derive(Debug, PartialEq, Eq)]
 pub struct LineError {
     /// The line number, counting from 1.
     pub line: usize,
-    /// What was wrong with it.
-    pub source: ParseIntError,
+    /// What is wrong with it.
+    pub cause: TimeError,
 }
 
-/// Exercise 3. The sum of one whole number per line. Blank lines are skipped (but still counted
-/// in the line number) and spaces around a number are allowed.
-///
-/// # Errors
-///
-/// [`LineError`] for the first line that is not a number.
-pub fn sum_lines(text: &str) -> Result<i64, LineError> {
-    todo!()
-}
-
-/// Exercise 4. The message of `error` and of each of its causes, joined with `": "`.
-#[must_use]
-pub fn error_chain(error: &dyn Error) -> String {
-    todo!()
-}
-
-/// The settings of a program.
+/// Why the length of a shift cannot be computed.
 #[derive(Debug, PartialEq, Eq)]
-pub struct Config {
-    /// The program name.
-    pub name: String,
-    /// The port to listen on.
-    pub port: u16,
+pub enum ShiftError {
+    /// The start is not a time.
+    Start(TimeError),
+    /// The end is not a time.
+    End(TimeError),
+    /// The end is earlier than the start.
+    EndsBeforeStart,
 }
 
-/// Why a settings text is wrong.
-#[derive(Debug, PartialEq, Eq, thiserror::Error)]
-pub enum ConfigError {
-    /// A line without `=`.
-    #[error("line {0} has no `=`")]
-    BadLine(usize),
-    /// A required key is absent.
-    #[error("the key `{0}` is missing")]
-    Missing(&'static str),
-    /// The port is wrong.
-    #[error("bad port")]
-    Port(#[from] PortError),
-}
-
-/// Exercise 5. Read lines of the form `key=value` (spaces around keys and values are ignored,
-/// blank lines and unknown keys are skipped). The key `port` is required, `name` is `app` when
-/// absent. A port is read with [`parse_port`].
+/// Exercise 1. Read a time such as `09:30` and return the minutes since midnight. There are no
+/// spaces to remove. The text is split at its first `:`.
 ///
 /// # Errors
 ///
-/// [`ConfigError`] for the first bad line, a missing port or a bad port value.
-pub fn parse_config(text: &str) -> Result<Config, ConfigError> {
+/// [`TimeError::NoColon`] without a `:`, [`TimeError::NotANumber`] for the first part (hours,
+/// then minutes) that is not a whole number, [`TimeError::OutOfRange`] for hours above 23 or
+/// minutes above 59.
+pub fn parse_time(text: &str) -> Result<u32, TimeError> {
     todo!()
 }
 
-/// Exercise 6. Read the file at `path` and parse it with [`parse_config`]. Add context to the
-/// errors: `cannot read <path>` and `invalid settings in <path>` (show the path with
-/// `path.display()`).
+/// Exercise 2. One time per line: return the minutes of each, in order.
 ///
 /// # Errors
 ///
-/// When the file cannot be read or the settings are wrong.
-pub fn load_config(path: &Path) -> anyhow::Result<Config> {
+/// [`LineError`] for the first line that is not a time.
+pub fn parse_times(text: &str) -> Result<Vec<u32>, LineError> {
     todo!()
 }
 
-/// Exercise 7. The exit code for an error of [`load_config`]: 2 for wrong settings, 66 when the
-/// file does not exist, 1 for anything else. Look inside the error with `downcast_ref`.
+/// Exercise 3. The minutes from `start` to `end` of one day.
+///
+/// # Errors
+///
+/// [`ShiftError`]: the start is checked first, then the end, then their order.
+pub fn shift_length(start: &str, end: &str) -> Result<u32, ShiftError> {
+    todo!()
+}
+
+/// Exercise 4. The line to show a person: `start: <reason>`, `end: <reason>` or
+/// `the shift ends before it starts`. The reasons are `no colon`, `` `x` is not a number ``
+/// (with the part in place of `x`) and `no such time`.
 #[must_use]
-pub fn exit_code(error: &anyhow::Error) -> u8 {
+pub fn explain(error: &ShiftError) -> String {
     todo!()
 }

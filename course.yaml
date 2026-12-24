@@ -14,6 +14,24 @@ blocks:
      status: draft, title: {uk: "Основи", en: "Basics"}}
   - {id: ownership, kind: lesson, level: 2, version: 2, requires: [basics], provides: [rust-ownership], tags: [rust],
      status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"}}
+  - {id: errors, kind: lesson, level: 2, version: 2, requires: [ownership], provides: [rust-error-handling], tags: [rust],
+     status: draft, title: {uk: "Обробка помилок", en: "Error handling"}}
+  - {id: web-first, kind: lesson, level: 2, requires: [errors], provides: [rust-web-first], tags: [rust, web],
+     status: draft, title: {uk: "Перший вебсервіс", en: "A first web service"}}
+  - id: errors-deep
+    kind: lesson
+    level: 3
+    requires: [errors, traits]
+    provides: [rust-error-chains]
+    tags: [rust]
+    status: draft
+    title: {uk: "Помилки: глибше", en: "Errors, deeper"}
+    importance: optional
+    needed_by:
+      - block: backend
+        when:
+          uk: "Помилка сховища має зберегти причину для журналу й сховати її від клієнта."
+          en: "A storage error must keep its cause for the log and hide it from the client."
   - {id: ownership-deep, kind: lesson, level: 2, requires: [ownership], provides: [rust-ownership-deep], tags: [rust],
      status: draft, title: {uk: "Володіння: глибше", en: "Ownership, deeper"}}
   - {id: traits, kind: lesson, level: 2, requires: [ownership-deep], provides: [rust-traits], tags: [rust],
@@ -22,9 +40,7 @@ blocks:
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"}}
   - {id: testing, kind: lesson, level: 3, requires: [traits], provides: [rust-testing], tags: [rust],
      status: draft, title: {uk: "Тестування та інструменти", en: "Testing and tooling"}}
-  - {id: errors, kind: lesson, level: 3, requires: [traits], provides: [rust-error-handling], tags: [rust],
-     status: draft, title: {uk: "Обробка помилок", en: "Error handling"}}
-  - {id: ecosystem, kind: lesson, level: 3, requires: [errors], provides: [rust-ecosystem], tags: [rust], status: draft,
+  - {id: ecosystem, kind: lesson, level: 3, requires: [errors, traits], provides: [rust-ecosystem], tags: [rust], status: draft,
      title: {uk: "Екосистема", en: "Ecosystem"}}
   - {id: concurrency, kind: lesson, level: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"}}
@@ -35,17 +51,27 @@ blocks:
   - {id: capstone, kind: practice, level: 4, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"}}
 paths:
+  - id: quick-start
+    title: {uk: "Швидкий старт", en: "Quick start"}
+    blocks:
+      - intro
+      - basics
+      - ownership
+      - errors
+      - web-first
   - id: standard
     title: {uk: "Стандартний курс", en: "Standard course"}
     blocks:
       - intro
       - basics
       - ownership
+      - errors
+      - web-first
       - ownership-deep
       - traits
+      - errors-deep
       - idioms
       - testing
-      - errors
       - ecosystem
       - concurrency
       - backend
