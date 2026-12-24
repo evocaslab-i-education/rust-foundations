@@ -24,12 +24,13 @@ The result is a part of the input, so you only need two positions: where it star
 
 ### Hint 2
 
-Look for the first and the last element that is not zero. `iter().position(..)` and `iter().rposition(..)` give
-positions.
+Count the zeros on each side. A `while` loop repeats its block as long as the condition holds: start with
+`start = 0` and increase it while `start < values.len() && values[start] == 0`. Move `end` from the other side.
 
 ### Hint 3
 
-When there is no such element, the answer is an empty slice. Remember that the end of a range is not included.
+The end of a range is not included. Do not let `end` move before `start`: then a list of only zeros also gives an
+empty slice.
 
 ## Exercise 3: `add_song`
 
@@ -39,7 +40,8 @@ Ask first whether the title is already there. How do you compare a `String` with
 
 ### Hint 2
 
-Walk over `playlist` with a loop: `song == title` compares text. Or look for a method such as `contains` or `any`.
+Walk over `playlist` with a `for` loop and compare each title: `song == title`. What do you return as soon as you
+find one?
 
 ### Hint 3
 

@@ -2,9 +2,8 @@
 
 > **You need first:** [Ownership and memory](../ownership/en.md).
 
-An optional block. Lifetimes, smart pointers, interior mutability, `Cow`, conversions and `Pin`. Open it when a struct
-has to keep borrowed text, when several parts of a program need one value, or when one list has to hold different price
-rules. The examples are in [`code/src/main.rs`](code/src/main.rs).
+Lifetimes, smart pointers, interior mutability, `Cow`, conversions and `Pin`. You need this block before "Traits and
+types", so take it right after "Ownership and memory". The examples are in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p ownership-deep

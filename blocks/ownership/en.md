@@ -120,7 +120,7 @@ Types that own nothing on the heap (numbers, `bool`, `char`, `&T` references, tu
 `Copy`: in `let b = a` the bits are copied, and both names go on working. Your own type can have
 `#[derive(Clone, Copy)]` if all its fields are `Copy`; a type with its own cleanup code (`Drop`) cannot. `clone()` is
 an explicit and possibly expensive duplicate: a new buffer on the heap. Use it when you need two independent values,
-not to silence the compiler. You can run these rules in miniature:
+not to silence the compiler. You can run these rules in miniature from the course folder (not from `meterbook`):
 
 ```bash
 cargo run -p ownership --example rules
@@ -160,7 +160,7 @@ fn add(readings: &mut Vec<Reading>, reading: Reading) -> Added {
 ```
 
 ```bash
-cargo run -- readings.txt add 2026-06-30 100
+cargo run -- readings.txt add 2026-06-30 60
 ```
 
 ```text
@@ -251,6 +251,24 @@ fn main() {
 }
 ```
 
+Now the reading stays in the file:
+
+```bash
+cargo run -- readings.txt add 2026-06-30 70
+```
+
+```text
+2026-01-31 .. 2026-02-28: used 140
+2026-02-28 .. 2026-03-31: used 150
+2026-03-31 .. 2026-04-15: new meter
+2026-04-15 .. 2026-04-30: used 60
+2026-04-30 .. 2026-06-30: used 5
+highest: 150 units, up to 2026-03-31
+```
+
+Open `readings.txt`: the line `2026-06-30 70` is at its end.
+
+- `!` before a condition means "not".
 - `let Some(reading) = ... else { ... }` names the value, and when there is none, runs the block, which must leave.
 - `add_and_save` gets `&mut Vec<Reading>` and passes it on to `add`: something borrowed can be borrowed again.
 - `fs::write` replaces the whole file. If power fails in the middle of writing, the file can be damaged; later in the
@@ -297,6 +315,8 @@ replacing `report(&readings);` in `main` for a moment with:
 ```text
 error[E0502]: cannot borrow `readings` as mutable because it is also borrowed as immutable
 ```
+
+`{:?}` prints a value in its debugging form, so you see the `Some(...)` too.
 
 With the `clone` the same program would compile: the copy would be its own. This is the usual trade: a copy gives
 freedom and costs memory, a borrow is cheap but holds the owner. Put `report(&readings);` back.
@@ -396,5 +416,5 @@ Stuck? There are [hints](hints.en.md); open one at a time.
 
 ## 7. Go deeper
 
-"Ownership, deeper" covers lifetimes, `Box`, `Rc`, `Arc`, cells, `Cow` and `Pin`. Open it when a struct has to keep
-borrowed text, or when one list has to hold different price rules. The next block of the course is "Traits and types".
+"Ownership, deeper" covers lifetimes, `Box`, `Rc`, `Arc`, cells, `Cow`, conversions and `Pin`. It is the next block
+of the course. Take it before "Traits and types", which builds on it.

@@ -42,6 +42,8 @@ Go on in your own `meterbook` package. The whole program of each step is in [`co
 
 ### Step 1: a reading has a day and a value
 
+Replace the whole of `src/main.rs`:
+
 ```rust
 struct Reading {
     day: String,
@@ -67,6 +69,9 @@ fn main() {
   `String::from` makes an own copy of it.
 - Variables do not change unless you write `let mut`. A second `let` with the same name makes a new variable, even of
   another type (this is called shadowing).
+- There are several number types: `u32` without a sign, `i32` and `i64` with one (they can be negative), `f64` for
+  fractions.
+- Rust has no `null`. When a value may be missing, the type says so: `Option`, as in the block before.
 
 ### Step 2: a list, and comparing neighbours
 
@@ -156,6 +161,8 @@ highest: 150 units, up to 2026-03-31
 > ```text
 > error[E0382]: borrow of moved value: `readings`
 > ```
+>
+> (`usize` is the type of lengths and positions in a list: a whole number without a sign.)
 >
 > To repair it, take `&[Reading]` and pass `&readings`. Why Rust does this is taught in the "Ownership and memory"
 > block, right after this one.
@@ -269,7 +276,7 @@ fn use_between(previous: &Reading, next: &Reading) -> Use {
 }
 ```
 
-`parse_line` now accepts a third word:
+`parse_line` now accepts a third word. In a condition `&&` means "and", and `||` means "or":
 
 ```rust
 fn parse_line(line: &str) -> Option<Reading> {
@@ -327,6 +334,10 @@ fn highest(readings: &[Reading]) -> Option<(String, u32)> {
     }
     best
 }
+```
+
+```bash
+cargo run -- readings.txt
 ```
 
 ```text
