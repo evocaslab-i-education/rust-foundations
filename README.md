@@ -25,7 +25,7 @@ just check
 | Path | What |
 | --- | --- |
 | `course.yaml` | the course map: blocks and paths |
-| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, examples, exercises |
+| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, hints and self-check, examples, exercises |
 | `tools/course.py` | the structure check, the site and the changelog |
 
 ## Use with AI agents

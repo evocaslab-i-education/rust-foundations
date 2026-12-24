@@ -1,7 +1,7 @@
 # Build first: a new structure for the course
 
-Status: proposal, 2026-12-24. Nothing here is built yet. It replaces the block order in [design.md](../design.md) once
-the first slice lands.
+Status: agreed direction, 2026-12-24. Slice 1 (`intro`, `basics`, `ownership`, `ownership-deep`) is built; the rest is
+not. [design.md](../design.md) says what the course is today.
 
 ## Decision
 
@@ -175,8 +175,7 @@ A path may contain optional blocks: listing one makes it part of that route.
 | Who may call it? | `auth` |
 | Can another machine run it, and can I go back? | `container`, `release` |
 
-The paid book *Zero To Production In Rust* was not opened for this design. Its owner may later compare the list above
-with the book's table of contents, only to find a missing topic.
+The book *Zero To Production In Rust* was not used for this design.
 
 ## What happens to the current blocks
 

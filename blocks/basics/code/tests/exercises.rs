@@ -1,56 +1,72 @@
 //! Tests of the exercises. They are ignored until you solve them: `cargo test -p basics -- --ignored`.
 
-use basics::{Light, first_word, fizz_buzz, min_max, next_light, sentence, sum_of_even};
+use basics::{Finish, Outcome, average_time, describe, fastest, gaps, parse_finish};
 
-#[test]
-#[ignore = "exercise"]
-fn exercise_1_sum_of_even() {
-    assert_eq!(sum_of_even(&[1, 2, 3, 4]), 6);
-    assert_eq!(sum_of_even(&[-2, -1]), -2);
-    assert_eq!(sum_of_even(&[]), 0);
+fn timed(name: &str, seconds: u32) -> Finish {
+    Finish {
+        name: name.to_string(),
+        outcome: Outcome::Time(seconds),
+    }
+}
+
+fn dnf(name: &str) -> Finish {
+    Finish {
+        name: name.to_string(),
+        outcome: Outcome::DidNotFinish,
+    }
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_2_fizz_buzz() {
-    assert_eq!(fizz_buzz(3), "Fizz");
-    assert_eq!(fizz_buzz(10), "Buzz");
-    assert_eq!(fizz_buzz(30), "FizzBuzz");
-    assert_eq!(fizz_buzz(7), "7");
+fn exercise_1_parse_finish() {
+    assert_eq!(parse_finish("ada 754"), Some(timed("ada", 754)));
+    assert_eq!(parse_finish("  bo   dnf "), Some(dnf("bo")));
+    assert_eq!(parse_finish("cy fast"), None);
+    assert_eq!(parse_finish("cy"), None);
+    assert_eq!(parse_finish("cy 10 20"), None);
+    assert_eq!(parse_finish(""), None);
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_3_first_word() {
-    assert_eq!(first_word("  hello world"), "hello");
-    assert_eq!(first_word("Привіт, світе"), "Привіт,");
-    assert_eq!(first_word("   "), "");
+fn exercise_2_describe() {
+    assert_eq!(describe(&timed("ada", 754)), "ada: 754 s");
+    assert_eq!(describe(&dnf("bo")), "bo: did not finish");
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_4_min_max() {
-    assert_eq!(min_max(&[3, -1, 8]), Some((-1, 8)));
-    assert_eq!(min_max(&[5]), Some((5, 5)));
-    assert_eq!(min_max(&[]), None);
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_5_next_light() {
-    assert_eq!(next_light(Light::Red), Light::Green);
-    assert_eq!(next_light(Light::Green), Light::Yellow);
-    assert_eq!(next_light(Light::Yellow), Light::Red);
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_6_sentence() {
-    let words = vec![
-        String::from("Rust"),
-        String::from("is"),
-        String::from("fun"),
+fn exercise_3_fastest() {
+    let results = [
+        timed("ada", 70),
+        dnf("bo"),
+        timed("cy", 64),
+        timed("di", 64),
     ];
-    assert_eq!(sentence(&words), "Rust is fun");
-    assert_eq!(sentence(&[]), "");
+    assert_eq!(fastest(&results), Some("cy".to_string()));
+    assert_eq!(fastest(&[dnf("bo")]), None);
+    assert_eq!(fastest(&[]), None);
+}
+
+#[test]
+#[ignore = "exercise"]
+fn exercise_4_average_time() {
+    let results = [
+        timed("ada", 70),
+        dnf("bo"),
+        timed("cy", 65),
+        timed("di", 68),
+    ];
+    assert_eq!(average_time(&results), Some(67));
+    assert_eq!(average_time(&[dnf("bo")]), None);
+    assert_eq!(average_time(&[]), None);
+}
+
+#[test]
+#[ignore = "exercise"]
+fn exercise_5_gaps() {
+    assert_eq!(gaps(&[60, 62, 70]), [2, 8]);
+    assert_eq!(gaps(&[60, 60]), [0]);
+    assert_eq!(gaps(&[60]), Vec::<u32>::new());
+    assert_eq!(gaps(&[]), Vec::<u32>::new());
 }

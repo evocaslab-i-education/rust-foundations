@@ -9,5 +9,23 @@ publish = false
 name = "ownership"
 path = "src/main.rs"
 
+# The program after each build step of the text, and the small demos of the rules; `test = true`
+# makes the gate run their tests. The program of the last step is `src/main.rs`.
+[[example]]
+name = "step1"
+test = true
+
+[[example]]
+name = "step2"
+test = true
+
+[[example]]
+name = "step3"
+test = true
+
+[[example]]
+name = "rules"
+test = true
+
 [lints]
 workspace = true

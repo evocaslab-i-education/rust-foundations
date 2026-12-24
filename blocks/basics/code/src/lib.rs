@@ -1,4 +1,4 @@
-//! Exercises of the basics block: replace each `todo!()` with your code.
+//! Exercises of the basics block: a table of race results. Replace each `todo!()`.
 //!
 //! Check your work with `cargo test -p basics -- --ignored`.
 #![allow(
@@ -6,49 +6,51 @@
     reason = "a `todo!()` body does not read its arguments"
 )]
 
-/// Exercise 1. The sum of the even numbers in `values`; 0 when there are none.
+/// How a runner's race ended.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Outcome {
+    /// Finished, in this many seconds.
+    Time(u32),
+    DidNotFinish,
+}
+
+/// One line of the results.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Finish {
+    pub name: String,
+    pub outcome: Outcome,
+}
+
+/// Exercise 1. Read a line of two words: a name, then the seconds or `dnf`.
+/// `None` for any other line.
 #[must_use]
-pub fn sum_of_even(values: &[i64]) -> i64 {
+pub fn parse_finish(line: &str) -> Option<Finish> {
     todo!()
 }
 
-/// Exercise 2. "Fizz" for a multiple of 3, "Buzz" for a multiple of 5, "`FizzBuzz`" for both,
-/// otherwise the number itself as text.
+/// Exercise 2. "ada: 754 s" for a finisher, "bo: did not finish" otherwise.
 #[must_use]
-pub fn fizz_buzz(number: u32) -> String {
+pub fn describe(finish: &Finish) -> String {
     todo!()
 }
 
-/// Exercise 3. The first word of `text` (words are separated by whitespace), or "" when there is none.
-/// The result borrows from `text`: do not build a new `String`.
+/// Exercise 3. The name of the fastest finisher; the one listed first on a tie.
+/// `None` when nobody finished.
 #[must_use]
-pub fn first_word(text: &str) -> &str {
+pub fn fastest(results: &[Finish]) -> Option<String> {
     todo!()
 }
 
-/// Exercise 4. The smallest and the largest value, or `None` for an empty slice.
+/// Exercise 4. The average time of the finishers in whole seconds, rounded down.
+/// `None` when nobody finished.
 #[must_use]
-pub fn min_max(values: &[i32]) -> Option<(i32, i32)> {
+pub fn average_time(results: &[Finish]) -> Option<u32> {
     todo!()
 }
 
-/// A traffic light.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Light {
-    Red,
-    Yellow,
-    Green,
-}
-
-/// Exercise 5. The light that follows `light`: red, green, yellow, then red again.
+/// Exercise 5. `times` are in order of arrival, so they never go down.
+/// Return the gap between each two neighbours: `[60, 62, 70]` gives `[2, 8]`.
 #[must_use]
-pub fn next_light(light: Light) -> Light {
-    todo!()
-}
-
-/// Exercise 6. Join the words with one space between them. Take `words` by reference: the caller
-/// keeps the list.
-#[must_use]
-pub fn sentence(words: &[String]) -> String {
+pub fn gaps(times: &[u32]) -> Vec<u32> {
     todo!()
 }
