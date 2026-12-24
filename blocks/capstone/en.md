@@ -1,6 +1,6 @@
 # Capstone project
 
-> **You need first:** [Production service](../service/en.md).
+> **You need first:** [Ecosystem](../ecosystem/en.md), [Testing and tooling](../testing/en.md).
 
 In the capstone you build a program of your own, from idea to presentation. Pick something you would use: a
 personal tool with a command line, or a small web service. Keep it small enough to finish. The example in
@@ -60,7 +60,7 @@ Use it on your own code before a reviewer does:
 - What happens with empty input, very long input, a missing file, a second run?
 - Does a test fail if you break the main rule? Try it.
 - Are dependencies few and each one justified?
-- For a service: timeouts, size limits, health check and graceful shutdown (see the previous block).
+- For a service: timeouts, size limits, health check and graceful shutdown (the block "Production service").
 
 ## Presentation
 
