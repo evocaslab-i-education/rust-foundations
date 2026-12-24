@@ -10,8 +10,8 @@ languages: [uk, en]
 blocks:
   - {id: intro, kind: lesson, level: 1, version: 2, requires: [], provides: [rust-first-program], tags: [rust],
      status: draft, title: {uk: "Вступ", en: "Intro"}}
-  - {id: basics, kind: lesson, level: 1, requires: [intro], provides: [rust-basics], tags: [rust], status: draft,
-     title: {uk: "Основи", en: "Basics"}}
+  - {id: basics, kind: lesson, level: 1, version: 2, requires: [intro], provides: [rust-basics], tags: [rust],
+     status: draft, title: {uk: "Основи", en: "Basics"}}
   - {id: ownership, kind: lesson, level: 2, requires: [basics], provides: [rust-ownership], tags: [rust],
      status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"}}
   - {id: traits, kind: lesson, level: 2, requires: [ownership], provides: [rust-traits], tags: [rust],
