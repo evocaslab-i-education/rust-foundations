@@ -7,7 +7,7 @@ The path of a change; the picture is the Atlas model in [architecture/dev-flow](
 | T0 commit | the `prek` hooks of `.pre-commit-config.yaml` on the changed files |
 | T1 push | `just check`, advisory |
 | T2 landing | `just check` on the merged tree; CI runs `.github/workflows/check.yml` |
-| T3 after merge | none: the course is released by a tag, nothing is deployed |
+| T3 after merge | `.github/workflows/pages.yml` publishes the site from `main` |
 | T4 nightly | none |
 | Pull request | `.github/workflows/autofix.yml` commits what the fixers change and runs `check.yml` on that commit; fork pull requests are check-only |
 
