@@ -12,9 +12,11 @@ blocks:
      status: draft, title: {uk: "Вступ", en: "Intro"}}
   - {id: basics, kind: lesson, level: 1, version: 2, requires: [intro], provides: [rust-basics], tags: [rust],
      status: draft, title: {uk: "Основи", en: "Basics"}}
-  - {id: ownership, kind: lesson, level: 2, requires: [basics], provides: [rust-ownership], tags: [rust],
+  - {id: ownership, kind: lesson, level: 2, version: 2, requires: [basics], provides: [rust-ownership], tags: [rust],
      status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"}}
-  - {id: traits, kind: lesson, level: 2, requires: [ownership], provides: [rust-traits], tags: [rust],
+  - {id: ownership-deep, kind: lesson, level: 2, requires: [ownership], provides: [rust-ownership-deep], tags: [rust],
+     status: draft, title: {uk: "Володіння: глибше", en: "Ownership, deeper"}}
+  - {id: traits, kind: lesson, level: 2, requires: [ownership-deep], provides: [rust-traits], tags: [rust],
      status: draft, title: {uk: "Трейти й типи", en: "Traits and types"}}
   - {id: idioms, kind: lesson, level: 3, requires: [traits], provides: [rust-idioms], tags: [rust],
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"}}
@@ -39,6 +41,7 @@ paths:
       - intro
       - basics
       - ownership
+      - ownership-deep
       - traits
       - idioms
       - testing

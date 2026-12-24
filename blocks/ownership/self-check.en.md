@@ -26,31 +26,24 @@ heap; two owners would free it twice.
 
 ### Answer
 
-At its last use. That is why you can push to a vector after the last line that uses a reference to one of its elements.
+At its last use. That is why `add` can push a reading after the line where `last` is used for the last time.
 
-## What does `'a` in `fn longest<'a>(left: &'a str, right: &'a str) -> &'a str` promise?
-
-### Answer
-
-That the result is valid only while both inputs are. It describes a relation between references; it does not make any
-value live longer.
-
-## You need a list with two owners in one thread. And with owners in several threads?
+## `highest` still returns a reference, and you call `add` between the call and the print. What happens?
 
 ### Answer
 
-`Rc<Vec<T>>` in one thread. `Arc<Vec<T>>` for several: its counter is atomic. Both give only shared access to the list.
+The program does not compile (E0502): the result is borrowed from `readings`, and `add` wants `&mut`. With the `clone`
+back you would have your own day, and the program would build.
 
-## Two `borrow_mut()` of one `RefCell` are alive at the same time. What happens, and when?
-
-### Answer
-
-The program compiles and panics while it runs: `RefCell` checks the borrow rules at run time. `try_borrow_mut` returns
-an error instead of the panic.
-
-## Why does a function that usually changes nothing return `Cow<str>` and not `String`?
+## Why does `add` take a `Reading` while `use_between` takes only `&Reading`?
 
 ### Answer
 
-It can return `Cow::Borrowed` with the input and allocate nothing. It allocates a `String` for `Cow::Owned` only when it
-has something to change.
+`add` keeps the reading in the list, so it has to own it. `use_between` only reads and does not need to take the value.
+
+## Which lines of this block were a recipe?
+
+### Answer
+
+`collect()` for the arguments, `join(" ")` and `as_str()`: they are clear from the example, and more about them comes
+later.

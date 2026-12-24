@@ -1,6 +1,6 @@
 # Traits and types
 
-> **You need first:** [Ownership and memory](../ownership/en.md).
+> **You need first:** [Ownership, deeper](../ownership-deep/en.md).
 
 A trait names a behaviour that types can have. Generics let you write code once for every type with that behaviour.
 The examples are in [`code/src/main.rs`](code/src/main.rs).

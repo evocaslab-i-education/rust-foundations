@@ -1,0 +1,13 @@
+[package]
+name = "ownership-deep"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "ownership-deep"
+path = "src/main.rs"
+
+[lints]
+workspace = true

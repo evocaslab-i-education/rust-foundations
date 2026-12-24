@@ -1,230 +1,215 @@
-//! Examples of the ownership block: run them with `cargo run -p ownership`.
+//! Meterbook: `add` puts a reading into the file, and the report shows it.
+//!
+//! Run it with `cargo run -p ownership -- <file> [add <day> <value> [new]]`.
 
-use std::borrow::Cow;
-use std::cell::{Cell, RefCell};
-use std::rc::Rc;
-use std::sync::Arc;
-use std::thread;
+use std::env;
+use std::fs;
 
-/// A point is small and has no owned memory, so it can be `Copy`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Point {
-    x: i32,
-    y: i32,
+enum Kind {
+    Ordinary,
+    NewMeter,
 }
 
-/// Takes the vector over and drops it at the end of the function.
-fn consume(values: Vec<i32>) -> i32 {
-    values.into_iter().sum()
+struct Reading {
+    day: String,
+    value: u32,
+    kind: Kind,
 }
 
-/// Borrows mutably: the caller keeps the vector and sees the change.
-fn add_total(values: &mut Vec<i32>) {
-    let total = values.iter().sum();
-    values.push(total);
+/// What the difference between two neighbouring readings means.
+#[derive(Debug, PartialEq)]
+enum Use {
+    Units(u32),
+    NewMeter,
+    WentDown,
 }
 
-/// The result borrows from the input, so it cannot outlive it.
-fn first_line(text: &str) -> &str {
-    text.lines().next().unwrap_or("")
+#[derive(Debug, PartialEq)]
+enum Added {
+    Yes,
+    WentDown,
 }
 
-/// Two inputs, one output: the signature has to say where the result comes from.
-fn longest<'a>(left: &'a str, right: &'a str) -> &'a str {
-    if right.len() > left.len() {
-        right
-    } else {
-        left
+fn use_between(previous: &Reading, next: &Reading) -> Use {
+    match next.kind {
+        Kind::NewMeter => Use::NewMeter,
+        Kind::Ordinary => match next.value.checked_sub(previous.value) {
+            Some(units) => Use::Units(units),
+            None => Use::WentDown,
+        },
     }
 }
 
-/// A recursive type needs `Box`: without it its size would be infinite.
-enum List {
-    Cons(i32, Box<List>),
-    Nil,
-}
-
-fn sum(list: &List) -> i32 {
-    match list {
-        List::Cons(value, rest) => value + sum(rest),
-        List::Nil => 0,
-    }
-}
-
-/// Count how many owners a value has after two cheap `Rc` clones.
-fn owners() -> usize {
-    let name = Rc::new(String::from("shared"));
-    let second = Rc::clone(&name);
-    let third = Rc::clone(&name);
-    let count = Rc::strong_count(&name);
-    drop((second, third));
-    count
-}
-
-/// `Arc` lets several threads own the same data.
-fn sum_in_threads(values: Vec<u64>) -> u64 {
-    let shared = Arc::new(values);
-    let handles: Vec<_> = (0..2)
-        .map(|_| {
-            let shared = Arc::clone(&shared);
-            thread::spawn(move || shared.iter().sum::<u64>())
-        })
-        .collect();
-    handles
-        .into_iter()
-        .map(|handle| handle.join().unwrap_or(0))
-        .sum()
-}
-
-/// Change data behind a shared reference: the borrow rules are checked while the program runs.
-struct Journal {
-    reads: Cell<u32>,
-    lines: RefCell<Vec<String>>,
-}
-
-impl Journal {
-    fn add(&self, line: &str) {
-        self.lines.borrow_mut().push(line.to_owned());
-    }
-
-    fn count(&self) -> usize {
-        self.reads.set(self.reads.get() + 1);
-        self.lines.borrow().len()
-    }
-}
-
-/// Copy only when there is something to change.
-fn without_tabs(text: &str) -> Cow<'_, str> {
-    if text.contains('\t') {
-        Cow::Owned(text.replace('\t', " "))
-    } else {
-        Cow::Borrowed(text)
-    }
-}
-
-/// An age that is known to be plausible.
-#[derive(Debug)]
-struct Age(u8);
-
-impl TryFrom<i64> for Age {
-    type Error = String;
-
-    fn try_from(value: i64) -> Result<Self, Self::Error> {
-        match u8::try_from(value) {
-            Ok(age) if age <= 130 => Ok(Self(age)),
-            _ => Err(format!("{value} is not an age")),
+/// Put `reading` at the end of the list, unless it is smaller than the last one.
+fn add(readings: &mut Vec<Reading>, reading: Reading) -> Added {
+    match readings.last() {
+        Some(last) if use_between(last, &reading) == Use::WentDown => Added::WentDown,
+        _ => {
+            readings.push(reading);
+            Added::Yes
         }
     }
 }
 
-/// Accepts `String`, `&str` and anything else that can be viewed as text.
-fn count_bytes(text: impl AsRef<str>) -> usize {
-    text.as_ref().len()
+fn parse_line(line: &str) -> Option<Reading> {
+    let parts: Vec<&str> = line.split_whitespace().collect();
+    let kind = if parts.len() == 2 {
+        Kind::Ordinary
+    } else if parts.len() == 3 && parts[2] == "new" {
+        Kind::NewMeter
+    } else {
+        return None;
+    };
+    match parts[1].parse::<u32>() {
+        Ok(value) => Some(Reading {
+            day: parts[0].to_string(),
+            value,
+            kind,
+        }),
+        Err(_) => None,
+    }
+}
+
+/// All readings, or `None` when some line is not a reading: saving must not lose it.
+fn parse_text(text: &str) -> Option<Vec<Reading>> {
+    let mut readings = Vec::new();
+    for line in text.lines() {
+        let Some(reading) = parse_line(line) else {
+            eprintln!("not a reading: {line}");
+            return None;
+        };
+        readings.push(reading);
+    }
+    Some(readings)
+}
+
+fn to_line(reading: &Reading) -> String {
+    match reading.kind {
+        Kind::Ordinary => format!("{} {}\n", reading.day, reading.value),
+        Kind::NewMeter => format!("{} {} new\n", reading.day, reading.value),
+    }
+}
+
+fn to_text(readings: &[Reading]) -> String {
+    let mut text = String::new();
+    for reading in readings {
+        text.push_str(&to_line(reading));
+    }
+    text
+}
+
+fn report(readings: &[Reading]) {
+    for pair in readings.windows(2) {
+        let previous = &pair[0];
+        let next = &pair[1];
+        let text = match use_between(previous, next) {
+            Use::Units(units) => format!("used {units}"),
+            Use::NewMeter => "new meter".to_string(),
+            Use::WentDown => "the reading went down".to_string(),
+        };
+        println!("{} .. {}: {text}", previous.day, next.day);
+    }
+    match highest(readings) {
+        Some((day, units)) => println!("highest: {units} units, up to {day}"),
+        None => println!("nothing to compare yet"),
+    }
+}
+
+/// The day that ends the period with the most units, borrowed from `readings`.
+fn highest(readings: &[Reading]) -> Option<(&str, u32)> {
+    let mut best = None;
+    for pair in readings.windows(2) {
+        if let Use::Units(units) = use_between(&pair[0], &pair[1]) {
+            let is_higher = match best {
+                Some((_, most)) => units > most,
+                None => true,
+            };
+            if is_higher {
+                best = Some((pair[1].day.as_str(), units));
+            }
+        }
+    }
+    best
+}
+
+fn load(path: &str) -> Option<Vec<Reading>> {
+    match fs::read_to_string(path) {
+        Ok(text) => parse_text(&text),
+        Err(error) => {
+            eprintln!("cannot read {path}: {error}");
+            None
+        }
+    }
+}
+
+/// Add the reading that `words` describe and save the file. `false` when nothing was saved.
+fn add_and_save(path: &str, readings: &mut Vec<Reading>, words: &[String]) -> bool {
+    let Some(reading) = parse_line(&words.join(" ")) else {
+        eprintln!("give a day, a value and, after a replacement, the word new");
+        return false;
+    };
+    if add(readings, reading) == Added::WentDown {
+        eprintln!("not added: the value is smaller than the last one");
+        return false;
+    }
+    if let Err(error) = fs::write(path, to_text(readings)) {
+        eprintln!("cannot write {path}: {error}");
+        return false;
+    }
+    true
 }
 
 fn main() {
-    let origin = Point { x: 0, y: 0 };
-    let copy = origin;
-    println!("{origin:?} and {copy:?} are both usable");
-
-    let numbers = vec![1, 2, 3];
-    let mut own = numbers.clone();
-    println!("sum of the consumed values: {}", consume(numbers));
-    add_total(&mut own);
-    println!("with total: {own:?}, middle: {:?}", &own[1..3]);
-
-    let poem = String::from("first\nsecond");
-    println!("{}", first_line(&poem));
-    println!("{}", longest("short", "a longer one"));
-
-    let list = List::Cons(1, Box::new(List::Cons(2, Box::new(List::Nil))));
-    println!("list sum: {}", sum(&list));
-    println!("owners: {}", owners());
-    println!("sum from two threads: {}", sum_in_threads(vec![1, 2, 3]));
-
-    let journal = Journal {
-        reads: Cell::new(0),
-        lines: RefCell::new(Vec::new()),
-    };
-    journal.add("started");
-    println!("lines: {}", journal.count());
-    println!("reads: {}", journal.reads.get());
-
-    println!("{}", without_tabs("a\tb"));
-    match Age::try_from(200) {
-        Ok(Age(years)) => println!("age {years}"),
-        Err(message) => println!("{message}"),
+    let args: Vec<String> = env::args().skip(1).collect();
+    if args.is_empty() || (args.len() > 1 && args[1] != "add") {
+        eprintln!("usage: <file> [add <day> <value> [new]]");
+        return;
     }
-    println!("{} and {}", count_bytes("hi"), count_bytes(poem));
+    let path = &args[0];
+    let Some(mut readings) = load(path) else {
+        return;
+    };
+    if args.len() > 1 && !add_and_save(path, &mut readings, &args[2..]) {
+        return;
+    }
+    report(&readings);
 }
 
 #[cfg(test)]
 mod tests {
-    use std::borrow::Cow;
-    use std::cell::{Cell, RefCell};
-
-    use super::{
-        Age, Journal, List, Point, add_total, consume, count_bytes, first_line, longest, owners,
-        sum, sum_in_threads, without_tabs,
-    };
+    use super::{Added, add, highest, parse_line, parse_text, to_text};
 
     #[test]
-    fn copy_types_stay_usable() {
-        let point = Point { x: 1, y: 2 };
-        let copy = point;
-        assert_eq!(point, copy);
+    fn a_smaller_value_is_not_added() {
+        let mut readings = Vec::new();
+        for (line, expected) in [
+            ("a 100", Added::Yes),
+            ("b 90", Added::WentDown),
+            ("c 100", Added::Yes),
+            ("d 5 new", Added::Yes),
+            ("e 4", Added::WentDown),
+        ] {
+            let added = parse_line(line).map(|reading| add(&mut readings, reading));
+            assert_eq!(added, Some(expected), "{line}");
+        }
+        assert_eq!(readings.len(), 3);
     }
 
     #[test]
-    fn moved_and_borrowed_vectors() {
-        assert_eq!(consume(vec![1, 2]), 3);
-        let mut values = vec![1, 2, 3];
-        add_total(&mut values);
-        assert_eq!(values, [1, 2, 3, 6]);
+    fn saved_text_reads_back() {
+        let text = "a 100\nb 5 new\n";
+        let saved = parse_text(text).map(|readings| to_text(&readings));
+        assert_eq!(saved.as_deref(), Some(text));
     }
 
     #[test]
-    fn results_borrow_from_inputs() {
-        assert_eq!(first_line("a\nb"), "a");
-        assert_eq!(first_line(""), "");
-        assert_eq!(longest("ab", "abc"), "abc");
-        assert_eq!(longest("ab", "cd"), "ab");
+    fn a_bad_line_stops_the_load() {
+        assert!(parse_text("a 100\nnoise\n").is_none());
     }
 
     #[test]
-    fn boxed_list_has_a_sum() {
-        let list = List::Cons(1, Box::new(List::Cons(2, Box::new(List::Nil))));
-        assert_eq!(sum(&list), 3);
-    }
-
-    #[test]
-    fn rc_and_arc_share() {
-        assert_eq!(owners(), 3);
-        assert_eq!(sum_in_threads(vec![1, 2, 3]), 12);
-    }
-
-    #[test]
-    fn cells_change_through_shared_references() {
-        let journal = Journal {
-            reads: Cell::new(0),
-            lines: RefCell::new(Vec::new()),
-        };
-        journal.add("a");
-        assert_eq!(journal.count(), 1);
-        assert_eq!(journal.reads.get(), 1);
-    }
-
-    #[test]
-    fn cow_borrows_when_it_can() {
-        assert!(matches!(without_tabs("a b"), Cow::Borrowed(_)));
-        assert_eq!(without_tabs("a\tb"), "a b");
-    }
-
-    #[test]
-    fn conversions() {
-        assert!(Age::try_from(30).is_ok_and(|age| age.0 == 30));
-        assert!(Age::try_from(-1).is_err());
-        assert!(Age::try_from(131).is_err());
-        assert_eq!(count_bytes(String::from("abc")), 3);
+    fn highest_borrows_the_day() {
+        let readings = parse_text("a 100\nb 140\n").unwrap_or_default();
+        assert_eq!(highest(&readings), Some(("b", 40)));
     }
 }

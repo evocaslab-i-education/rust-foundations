@@ -1,10 +1,10 @@
 //! Tests of the exercises. They are ignored until you solve them: `cargo test -p ownership -- --ignored`.
 
-use std::borrow::Cow;
+use ownership::{add_song, append_total, longest_title, take_next, trim_zeros};
 
-use ownership::{
-    Chain, Log, OutOfRange, Percent, append_total, longer, squeeze_spaces, trim_zeros,
-};
+fn songs(titles: &[&str]) -> Vec<String> {
+    titles.iter().map(ToString::to_string).collect()
+}
 
 #[test]
 #[ignore = "exercise"]
@@ -15,17 +15,7 @@ fn exercise_1_append_total() {
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_2_longer() {
-    assert_eq!(longer("a", "abc"), "abc");
-    assert_eq!(longer("мир", "hello"), "hello");
-    // "мир" has 3 characters and 6 bytes.
-    assert_eq!(longer("мир", "four"), "four");
-    assert_eq!(longer("ab", "cd"), "ab");
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_3_trim_zeros() {
+fn exercise_2_trim_zeros() {
     assert_eq!(trim_zeros(&[0, 0, 1, 0, 2, 0]), [1, 0, 2]);
     assert_eq!(trim_zeros(&[5]), [5]);
     assert_eq!(trim_zeros(&[0, 0]), []);
@@ -34,38 +24,35 @@ fn exercise_3_trim_zeros() {
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_4_squeeze_spaces() {
-    assert_eq!(squeeze_spaces("a   b  c"), "a b c");
-    assert_eq!(squeeze_spaces("   "), " ");
-    assert!(matches!(squeeze_spaces("a b c"), Cow::Borrowed("a b c")));
-    assert!(matches!(squeeze_spaces("a  b"), Cow::Owned(_)));
+fn exercise_3_add_song() {
+    let mut playlist = songs(&["Dawn"]);
+    assert!(add_song(&mut playlist, "Rain"));
+    assert!(!add_song(&mut playlist, "Dawn"));
+    assert!(add_song(&mut playlist, "rain"));
+    assert_eq!(playlist, ["Dawn", "Rain", "rain"]);
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_5_percent() {
-    assert_eq!(Percent::try_from(0).map(Percent::value), Ok(0));
-    assert_eq!(Percent::try_from(100).map(Percent::value), Ok(100));
-    assert_eq!(Percent::try_from(101), Err(OutOfRange(101)));
-    assert_eq!(Percent::try_from(-1), Err(OutOfRange(-1)));
-    // 256 would become 0 with `as u8`.
-    assert_eq!(Percent::try_from(256), Err(OutOfRange(256)));
+fn exercise_4_take_next() {
+    let mut queue = songs(&["one", "two", "three"]);
+    let text = queue[0].as_ptr();
+    let taken = take_next(&mut queue);
+    assert_eq!(taken.as_deref(), Some("one"));
+    assert_eq!(
+        taken.map(|title| title.as_ptr()),
+        Some(text),
+        "the text was copied"
+    );
+    assert_eq!(queue, ["two", "three"]);
+    assert_eq!(take_next(&mut Vec::new()), None);
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_6_log() {
-    let log = Log::default();
-    let shared = &log;
-    log.record("start");
-    shared.record("stop");
-    assert_eq!(log.lines(), ["start", "stop"]);
-}
-
-#[test]
-#[ignore = "exercise"]
-fn exercise_7_chain_sum() {
-    let chain = Chain::Link(2, Box::new(Chain::Link(40, Box::new(Chain::End))));
-    assert_eq!(chain.sum(), 42);
-    assert_eq!(Chain::End.sum(), 0);
+fn exercise_5_longest_title() {
+    // "мир" has 3 characters and 6 bytes.
+    assert_eq!(longest_title(&songs(&["мир", "four"])), Some("four"));
+    assert_eq!(longest_title(&songs(&["ab", "cd", "e"])), Some("ab"));
+    assert_eq!(longest_title(&songs(&[])), None);
 }

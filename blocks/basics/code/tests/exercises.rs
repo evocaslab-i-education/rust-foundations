@@ -51,7 +51,12 @@ fn exercise_3_fastest() {
 #[test]
 #[ignore = "exercise"]
 fn exercise_4_average_time() {
-    let results = [timed("ada", 70), dnf("bo"), timed("cy", 65)];
+    let results = [
+        timed("ada", 70),
+        dnf("bo"),
+        timed("cy", 65),
+        timed("di", 68),
+    ];
     assert_eq!(average_time(&results), Some(67));
     assert_eq!(average_time(&[dnf("bo")]), None);
     assert_eq!(average_time(&[]), None);
