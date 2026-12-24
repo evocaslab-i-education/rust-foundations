@@ -277,8 +277,8 @@ slice 3 and correct the shape before writing more.
 
 ### Slice 1 in detail
 
-It starts after the open change "real prerequisites", which touches the same files and adds hints and a self-check for
-`ownership`. It does not need the format change.
+It builds on the real prerequisites, hints and self-check for `ownership` that landed on 2026-12-24, and does not need the
+format change.
 
 - **`intro`.** Step 1: print the difference of two fixed numbers. Step 2: a function `used(before, after)`. Step 3: read
   the two numbers from the arguments with `match`. Break it: swap the numbers; unsigned subtraction stops the program,
