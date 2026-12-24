@@ -1,5 +1,6 @@
 # Brand source of truth for the course. Text only for now: no logo is designed.
 schema: 1
+profile: docs
 
 languages:
   - {code: uk, label: Укр, name: Українська}
