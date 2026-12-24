@@ -10,7 +10,7 @@ The function owns `values`: nobody else sees it any more. What do you need to wr
 
 ### Hint 2
 
-Compute the sum before you push. If you do both in one expression, read which borrow the compiler complains about.
+Two steps: the sum of the values that are in the list now, then one new element at its end. In which order, and why?
 
 ### Hint 3
 
