@@ -35,7 +35,8 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
 - Teaching text exists in Ukrainian (`uk.md`, the default) and English (`en.md`), kept in sync in the same commit.
   Code, identifiers, comments and file names are English.
 - A block starts with `# <title>`, a blank line and the "you need first" box that links its `requires`.
-- Blocks stand alone: a block never refers to another block's code or example files.
+- Blocks stand alone in their files: a block never refers to another block's code or example files. A core text may
+  name the previous program ("last time the report came from a file").
 - Every example runs and has a test.
 - `slot` (default: the id) is the stable identity that progress in an LMS attaches to: never rename it. Raise
   `version` when a learner who finished the block should look again.

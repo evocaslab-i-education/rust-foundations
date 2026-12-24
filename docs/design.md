@@ -2,14 +2,21 @@
 
 ## Blocks
 
-Planned, in order: 01 basics, 02 ownership and memory, 03 traits and types, 04 idioms, 05 testing and tooling,
-06 error handling, 07 ecosystem, 08 concurrency and async, 09 backend, 10 production service, 11 capstone.
-A block is added to `course.yaml` when its first text lands. Block ids have no numbers: the order is the path's.
+The course is moving to one small program that grows, Meterbook (household meter readings):
+[build first](design/build-first.md) has the target map. Today's order is the `standard` path: intro, basics,
+ownership and memory, ownership deeper, traits and types, idioms, testing and tooling, error handling, ecosystem,
+concurrency and async, backend, production service, capstone. A block is added to `course.yaml` when its first text
+lands. Block ids have no numbers: the order is the path's.
+
+Built in the new shape: `intro`, `basics`, `ownership`. Such a block has, in this order: run it, predict, build in
+shown steps, break it, your turn, check yourself, go deeper. Its hints and self-check are separate pages,
+`hints.<lang>.md` and `self-check.<lang>.md`, that the text links to.
 
 ## Exercises
 
 - Each block's crate (`blocks/<id>/code`) has `src/main.rs` with runnable examples and their tests, and
-  `src/lib.rs` with the exercises.
+  `src/lib.rs` with the exercises. In a block of the new shape `src/main.rs` is the finished program of the block,
+  `examples/stepN.rs` the program after each build step (with tests), and the exercises are on another subject.
 - An exercise is a public function whose body is `todo!()`, with a doc comment that states the task.
 - Its tests are in `tests/exercises.rs`, each marked `#[ignore = "exercise"]`. The gate and CI compile them but do not
   run them, so an unsolved exercise keeps the repo green.
