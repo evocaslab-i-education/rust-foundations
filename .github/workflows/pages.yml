@@ -32,4 +32,4 @@ jobs:
         with:
           path: build/site
       - id: deployment
-        uses: actions/deploy-pages@368ba60e2eaae4f00ef8cef6dbdf80d6d1a7a9a4 # v5.0.0
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
