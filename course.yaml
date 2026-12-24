@@ -16,6 +16,8 @@ blocks:
      status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"}}
   - {id: errors, kind: lesson, level: 2, version: 2, requires: [ownership], provides: [rust-error-handling], tags: [rust],
      status: draft, title: {uk: "Обробка помилок", en: "Error handling"}}
+  - {id: web-first, kind: lesson, level: 2, requires: [errors], provides: [rust-web-first], tags: [rust, web],
+     status: draft, title: {uk: "Перший вебсервіс", en: "A first web service"}}
   - id: errors-deep
     kind: lesson
     level: 3
@@ -49,6 +51,14 @@ blocks:
   - {id: capstone, kind: practice, level: 4, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"}}
 paths:
+  - id: quick-start
+    title: {uk: "Швидкий старт", en: "Quick start"}
+    blocks:
+      - intro
+      - basics
+      - ownership
+      - errors
+      - web-first
   - id: standard
     title: {uk: "Стандартний курс", en: "Standard course"}
     blocks:
@@ -56,6 +66,7 @@ paths:
       - basics
       - ownership
       - errors
+      - web-first
       - ownership-deep
       - traits
       - errors-deep
