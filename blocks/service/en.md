@@ -98,8 +98,8 @@ docker run --rm -p 127.0.0.1:3000:3000 seat-booking
 Points to notice:
 
 - **Copy narrowly.** The build stage copies only the manifest, the lock file and the crates, not `COPY . .`.
-  `Dockerfile.dockerignore` keeps everything else out, so a new file at the root cannot slip into the image and a
-  changed document does not start a new build.
+  `Dockerfile.dockerignore` keeps everything else out, so a new file at the root does not reach the build stage and a
+  changed document does not start a new build. The final image only ever gets the binary.
 - **A small runtime.** The distroless image has the C library and certificates, but no shell and no package
   manager: less to update and less for an intruder to use. The service runs as a user that is not root. You cannot
   open a shell in it, so make the logs good enough.
