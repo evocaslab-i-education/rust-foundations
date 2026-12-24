@@ -38,6 +38,8 @@ FOREIGN_REF = re.compile(r"\.\./([a-z0-9-]+)/([^)\s]*)")
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CHANGE_LINE = re.compile(r"^changelog:[ \t]*(?P<text>.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 SEPARATOR = "\x1e"
+# Pages beside a block text: <name>.<lang>.md.
+COMPANIONS = ("hints", "self-check")
 PAGE = """<!doctype html>
 <html lang="{lang}">
 <head>
@@ -261,6 +263,32 @@ def page(lang: str, title: str, nav: str, body: str) -> str:
     return PAGE.format(lang=lang, title=html.escape(title), nav=nav, body=body)
 
 
+def build_companions(root: Path, out: Path, course: Course, block: Block, lang: str) -> int:
+    """Write the pages a block text links to (hints, self-check). Return their count."""
+    pages = 0
+    for name in COMPANIONS:
+        source = root / "blocks" / block["id"] / f"{name}.{lang}.md"
+        if not source.is_file():
+            continue
+        links = [f'<a href="{lang}.html">{html.escape(block["title"].get(lang, block["id"]))}</a>']
+        links += [
+            f'<a href="{name}.{other}.html">{other}</a>'
+            for other in course["languages"]
+            if other != lang
+        ]
+        text = page(
+            lang,
+            block["title"].get(lang, block["id"]),
+            " · ".join(links),
+            render(source.read_text(encoding="utf-8")),
+        )
+        _ = (out / "blocks" / block["id"] / f"{name}.{lang}.html").write_text(
+            text, encoding="utf-8"
+        )
+        pages += 1
+    return pages
+
+
 def build_site(root: Path, out: Path) -> int:
     """Write the site: index.html per language and one page per block. Return the page count."""
     course = load(root)
@@ -317,7 +345,7 @@ def build_site(root: Path, out: Path) -> int:
             )
             target.parent.mkdir(parents=True, exist_ok=True)
             _ = target.write_text(text, encoding="utf-8")
-            pages += 1
+            pages += 1 + build_companions(root, out, course, block, lang)
     _ = shutil.copyfile(out / f"index.{course['language']}.html", out / "index.html")
     return pages
 
