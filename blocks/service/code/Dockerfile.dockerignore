@@ -1,7 +1,6 @@
-.git
-.worktrees
-.claude
-target
-build
-# The base image already has a toolchain; without this file rustup would download another one.
-rust-toolchain.toml
+# Everything stays out of the build, except what is listed with `!`.
+*
+!Cargo.toml
+!Cargo.lock
+!blocks
+blocks/**/*.md

@@ -1,22 +1,25 @@
-//! Example of the service block: a ticket queue for a help desk.
+//! Example of the service block: seat bookings for a workshop.
 //!
 //! `cargo run -p service` sends a few requests inside the program.
-//! `cargo run -p service -- serve` listens on `BIND_ADDR` (default `127.0.0.1:3000`).
+//! `cargo run -p service -- serve` listens on `BOOKINGS__BIND_ADDR` (default `127.0.0.1:3000`).
+//! `cargo run -p service -- healthcheck` asks the running service whether it is ready.
 
-use std::collections::VecDeque;
-use std::net::SocketAddr;
+use std::collections::BTreeMap;
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
-use axum::extract::{DefaultBodyLimit, Request, State};
+use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tower::ServiceExt;
 use tower_http::timeout::TimeoutLayer;
 use tracing_subscriber::EnvFilter;
@@ -25,7 +28,7 @@ use tracing_subscriber::EnvFilter;
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Config {
     bind: SocketAddr,
-    max_queue: usize,
+    seats: usize,
     timeout: Duration,
 }
 
@@ -53,45 +56,50 @@ impl Config {
     fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
         let localhost = SocketAddr::from(([127, 0, 0, 1], 3000));
         Ok(Self {
-            bind: setting(&lookup, "BIND_ADDR", localhost)?,
-            max_queue: setting(&lookup, "MAX_QUEUE", 100)?,
-            timeout: Duration::from_millis(setting(&lookup, "TIMEOUT_MS", 2_000)?),
+            bind: setting(&lookup, "BOOKINGS__BIND_ADDR", localhost)?,
+            seats: setting(&lookup, "BOOKINGS__SEATS", 30)?,
+            timeout: Duration::from_secs(setting(&lookup, "BOOKINGS__TIMEOUT_SECONDS", 5)?),
         })
     }
 }
 
 #[derive(Debug, Clone, Serialize)]
-struct Ticket {
-    number: u64,
-    topic: String,
+struct Booking {
+    seat: usize,
+    name: String,
 }
 
+/// The body of a request. An unknown field is refused, so a misspelled one is not lost silently.
 #[derive(Debug, Deserialize)]
-struct NewTicket {
-    topic: String,
+#[serde(deny_unknown_fields)]
+struct NewBooking {
+    name: String,
 }
 
 /// What all requests share.
 #[derive(Debug)]
 struct App {
-    queue: Mutex<VecDeque<Ticket>>,
-    max_queue: usize,
-    issued: AtomicU64,
+    /// Seat number to the name of the person who booked it.
+    booked: Mutex<BTreeMap<usize, String>>,
+    seats: usize,
     ready: AtomicBool,
     requests: AtomicU64,
     failures: AtomicU64,
 }
 
 impl App {
-    fn new(max_queue: usize) -> Self {
+    fn new(seats: usize) -> Self {
         Self {
-            queue: Mutex::default(),
-            max_queue,
-            issued: AtomicU64::new(0),
+            booked: Mutex::default(),
+            seats,
             ready: AtomicBool::new(true),
             requests: AtomicU64::new(0),
             failures: AtomicU64::new(0),
         }
+    }
+
+    fn booked(&self) -> MutexGuard<'_, BTreeMap<usize, String>> {
+        self.booked.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
 
@@ -100,38 +108,31 @@ fn problem(status: StatusCode, message: &str) -> Response {
     (status, Json(serde_json::json!({ "error": message }))).into_response()
 }
 
-async fn create_ticket(State(app): State<Arc<App>>, Json(new): Json<NewTicket>) -> Response {
-    let topic = new.topic.trim();
-    if topic.is_empty() || topic.chars().count() > 80 {
-        return problem(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "topic: 1 to 80 characters",
-        );
+async fn book_seat(State(app): State<Arc<App>>, Json(new): Json<NewBooking>) -> Response {
+    let name = new.name.trim();
+    if name.is_empty() || name.chars().count() > 80 {
+        return problem(StatusCode::UNPROCESSABLE_ENTITY, "name: 1 to 80 characters");
     }
-    // The lock is released at the end of the block, never held across an await.
-    let mut queue = app.queue.lock().unwrap_or_else(PoisonError::into_inner);
-    if queue.len() >= app.max_queue {
-        return problem(StatusCode::SERVICE_UNAVAILABLE, "the queue is full");
-    }
-    let ticket = Ticket {
-        number: app.issued.fetch_add(1, Ordering::Relaxed) + 1,
-        topic: topic.to_owned(),
+    // The lock is released at the end of the function and never held across an await.
+    let mut booked = app.booked();
+    let Some(seat) = (1..=app.seats).find(|seat| !booked.contains_key(seat)) else {
+        return problem(StatusCode::CONFLICT, "no free seat");
     };
-    queue.push_back(ticket.clone());
-    tracing::info!(number = ticket.number, "ticket issued");
-    (StatusCode::CREATED, Json(ticket)).into_response()
+    booked.insert(seat, name.to_owned());
+    tracing::info!(seat, "seat booked");
+    let booking = Booking {
+        seat,
+        name: name.to_owned(),
+    };
+    (StatusCode::CREATED, Json(booking)).into_response()
 }
 
-async fn next_ticket(State(app): State<Arc<App>>) -> Response {
-    let ticket = app
-        .queue
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .pop_front();
-    ticket.map_or_else(
-        || StatusCode::NO_CONTENT.into_response(),
-        |ticket| Json(ticket).into_response(),
-    )
+async fn cancel_booking(State(app): State<Arc<App>>, Path(seat): Path<usize>) -> Response {
+    if app.booked().remove(&seat).is_some() {
+        StatusCode::NO_CONTENT.into_response()
+    } else {
+        problem(StatusCode::NOT_FOUND, "this seat is not booked")
+    }
 }
 
 /// Liveness: the process answers. A failing liveness check means "restart me".
@@ -175,8 +176,8 @@ async fn observe(State(app): State<Arc<App>>, request: Request, next: Next) -> R
 /// The routes with their limits: a small body, a time limit, then logging around both.
 fn router(app: Arc<App>, timeout: Duration) -> Router {
     Router::new()
-        .route("/tickets", post(create_ticket))
-        .route("/tickets/next", post(next_ticket))
+        .route("/bookings", post(book_seat))
+        .route("/bookings/{seat}", delete(cancel_booking))
         .route("/healthz", get(live))
         .route("/readyz", get(ready))
         .route("/metrics", get(metrics))
@@ -187,6 +188,30 @@ fn router(app: Arc<App>, timeout: Duration) -> Router {
         ))
         .layer(middleware::from_fn_with_state(Arc::clone(&app), observe))
         .with_state(app)
+}
+
+/// Ask `/readyz` of the service that listens on `bind`. The container runs this as its health
+/// check, so the image needs no `curl` and no shell.
+async fn healthy(mut address: SocketAddr) -> bool {
+    // `0.0.0.0` means "listen everywhere"; to connect, use the loopback address.
+    if address.ip().is_unspecified() {
+        address.set_ip(match address {
+            SocketAddr::V4(_) => Ipv4Addr::LOCALHOST.into(),
+            SocketAddr::V6(_) => Ipv6Addr::LOCALHOST.into(),
+        });
+    }
+    let ask = async {
+        let mut stream = TcpStream::connect(address).await?;
+        stream
+            .write_all(b"GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await?;
+        // The status line starts with these 12 bytes; nothing else is needed.
+        let mut start = [0; 12];
+        stream.read_exact(&mut start).await?;
+        std::io::Result::Ok(start)
+    };
+    let answer = tokio::time::timeout(Duration::from_secs(2), ask).await;
+    matches!(answer, Ok(Ok(start)) if &start == b"HTTP/1.1 200")
 }
 
 /// Wait for Ctrl+C or, on Unix, the `SIGTERM` that `docker stop` sends.
@@ -215,7 +240,7 @@ async fn stop_signal() {
 }
 
 async fn serve(config: Config) -> std::io::Result<()> {
-    let app = Arc::new(App::new(config.max_queue));
+    let app = Arc::new(App::new(config.seats));
     let listener = tokio::net::TcpListener::bind(config.bind).await?;
     tracing::info!(address = %listener.local_addr()?, "listening");
     let draining = Arc::clone(&app);
@@ -255,25 +280,31 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
         .init();
     let config = Config::from_lookup(|name| std::env::var(name).ok())?;
-    if std::env::args().nth(1).as_deref() == Some("serve") {
-        serve(config).await?;
-        return Ok(());
-    }
-    let router = router(Arc::new(App::new(config.max_queue)), config.timeout);
-    for (method, uri, body) in [
-        ("POST", "/tickets", r#"{"topic":"printer"}"#),
-        ("POST", "/tickets/next", ""),
-        ("GET", "/metrics", ""),
-    ] {
-        let (status, text) = call(&router, method, uri, body).await?;
-        println!("{method} {uri} -> {status} {}", text.trim_end());
+    match std::env::args().nth(1).as_deref() {
+        Some("serve") => serve(config).await?,
+        Some("healthcheck") => {
+            if !healthy(config.bind).await {
+                return Err("the service is not ready".into());
+            }
+        }
+        _ => {
+            let router = router(Arc::new(App::new(config.seats)), config.timeout);
+            for (method, uri, body) in [
+                ("POST", "/bookings", r#"{"name":"Ada"}"#),
+                ("DELETE", "/bookings/1", ""),
+                ("GET", "/metrics", ""),
+            ] {
+                let (status, text) = call(&router, method, uri, body).await?;
+                println!("{method} {uri} -> {status} {}", text.trim_end());
+            }
+        }
     }
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{App, Config, ConfigError, TimeoutLayer, call, router};
+    use super::{App, Config, ConfigError, TimeoutLayer, call, healthy, router};
     use axum::Router;
     use axum::http::StatusCode;
     use axum::routing::get;
@@ -290,41 +321,46 @@ mod tests {
     fn config_takes_defaults_and_names_bad_values() {
         let config = Config::from_lookup(|_| None).unwrap();
         assert_eq!(config.bind.port(), 3000);
-        assert_eq!(config.max_queue, 100);
-        let error = Config::from_lookup(|name| (name == "MAX_QUEUE").then(|| "many".into()));
+        assert_eq!(config.seats, 30);
+        let error = Config::from_lookup(|name| (name == "BOOKINGS__SEATS").then(|| "many".into()));
         assert_eq!(
             error,
             Err(ConfigError {
-                name: "MAX_QUEUE",
+                name: "BOOKINGS__SEATS",
                 value: String::from("many")
             })
         );
     }
 
     #[tokio::test]
-    async fn tickets_come_out_in_order_until_the_queue_is_empty() {
+    async fn seats_are_booked_until_none_is_free_and_a_cancelled_one_returns() {
         let (_, router) = app();
-        for topic in ["a", "b"] {
-            let body = format!(r#"{{"topic":"{topic}"}}"#);
-            let (status, _) = call(&router, "POST", "/tickets", &body).await.unwrap();
+        for name in ["Ada", "Grace"] {
+            let body = format!(r#"{{"name":"{name}"}}"#);
+            let (status, _) = call(&router, "POST", "/bookings", &body).await.unwrap();
             assert_eq!(status, StatusCode::CREATED);
         }
-        let full = call(&router, "POST", "/tickets", r#"{"topic":"c"}"#).await;
-        assert_eq!(full.unwrap().0, StatusCode::SERVICE_UNAVAILABLE);
-        let (_, first) = call(&router, "POST", "/tickets/next", "").await.unwrap();
-        assert!(first.contains(r#""topic":"a""#), "{first}");
-        call(&router, "POST", "/tickets/next", "").await.unwrap();
-        let empty = call(&router, "POST", "/tickets/next", "").await.unwrap();
-        assert_eq!(empty.0, StatusCode::NO_CONTENT);
+        let third = r#"{"name":"Alan"}"#;
+        let full = call(&router, "POST", "/bookings", third).await.unwrap();
+        assert_eq!(full.0, StatusCode::CONFLICT);
+        let cancelled = call(&router, "DELETE", "/bookings/1", "").await.unwrap();
+        assert_eq!(cancelled.0, StatusCode::NO_CONTENT);
+        let again = call(&router, "DELETE", "/bookings/1", "").await.unwrap();
+        assert_eq!(again.0, StatusCode::NOT_FOUND);
+        let (_, booking) = call(&router, "POST", "/bookings", third).await.unwrap();
+        assert!(booking.contains(r#""seat":1"#), "{booking}");
     }
 
     #[tokio::test]
     async fn input_is_limited() {
         let (_, router) = app();
-        let blank = call(&router, "POST", "/tickets", r#"{"topic":" "}"#).await;
+        let blank = call(&router, "POST", "/bookings", r#"{"name":" "}"#).await;
         assert_eq!(blank.unwrap().0, StatusCode::UNPROCESSABLE_ENTITY);
-        let huge = format!(r#"{{"topic":"{}"}}"#, "x".repeat(10_000));
-        let (status, _) = call(&router, "POST", "/tickets", &huge).await.unwrap();
+        let misspelled = r#"{"name":"Ada","nmae":"Grace"}"#;
+        let unknown = call(&router, "POST", "/bookings", misspelled).await;
+        assert_eq!(unknown.unwrap().0, StatusCode::UNPROCESSABLE_ENTITY);
+        let huge = format!(r#"{{"name":"{}"}}"#, "x".repeat(10_000));
+        let (status, _) = call(&router, "POST", "/bookings", &huge).await.unwrap();
         assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
     }
 
@@ -347,6 +383,21 @@ mod tests {
         let (_, text) = call(&router, "GET", "/metrics", "").await.unwrap();
         assert!(text.contains("http_requests_total 3"), "{text}");
         assert!(text.contains("http_server_errors_total 1"), "{text}");
+    }
+
+    #[tokio::test]
+    async fn the_health_check_follows_readiness() {
+        let (app, router) = app();
+        // Port 0: the system picks a free one.
+        let listener = tokio::net::TcpListener::bind("0.0.0.0:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, router).await });
+        assert!(healthy(address).await);
+        app.ready.store(false, Ordering::Relaxed);
+        assert!(!healthy(address).await);
+        server.abort();
+        assert!(server.await.unwrap_err().is_cancelled());
+        assert!(!healthy(address).await);
     }
 
     #[tokio::test(start_paused = true)]

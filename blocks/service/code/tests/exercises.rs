@@ -15,19 +15,19 @@ fn exercise_1_config() {
     assert_eq!(defaults.max_queue, 100);
     assert_eq!(defaults.timeout, Duration::from_secs(2));
     let set = Config::from_lookup(|name| match name {
-        "MAX_QUEUE" => Some("7".into()),
-        "TIMEOUT_MS" => Some("50".into()),
+        "TICKET_QUEUE__MAX_QUEUE" => Some("7".into()),
+        "TICKET_QUEUE__TIMEOUT_MS" => Some("50".into()),
         _ => None,
     })
     .unwrap();
     assert_eq!(set.max_queue, 7);
     assert_eq!(set.timeout, Duration::from_millis(50));
     for (variable, value) in [
-        ("MAX_QUEUE", "0"),
-        ("MAX_QUEUE", "10001"),
-        ("MAX_QUEUE", "x"),
-        ("TIMEOUT_MS", "0"),
-        ("TIMEOUT_MS", "-5"),
+        ("TICKET_QUEUE__MAX_QUEUE", "0"),
+        ("TICKET_QUEUE__MAX_QUEUE", "10001"),
+        ("TICKET_QUEUE__MAX_QUEUE", "x"),
+        ("TICKET_QUEUE__TIMEOUT_MS", "0"),
+        ("TICKET_QUEUE__TIMEOUT_MS", "-5"),
     ] {
         let result = Config::from_lookup(|name| (name == variable).then(|| value.into()));
         assert_eq!(

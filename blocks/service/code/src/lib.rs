@@ -27,8 +27,8 @@ pub struct ConfigError {
 
 impl Config {
     /// Exercise 1. Read the settings through `lookup` (in a program: `std::env::var`).
-    /// `MAX_QUEUE` is a number from 1 to 10000, default 100. `TIMEOUT_MS` is a number of
-    /// milliseconds, at least 1, default 2000.
+    /// `TICKET_QUEUE__MAX_QUEUE` is a number from 1 to 10000, default 100.
+    /// `TICKET_QUEUE__TIMEOUT_MS` is a number of milliseconds, at least 1, default 2000.
     ///
     /// # Errors
     ///

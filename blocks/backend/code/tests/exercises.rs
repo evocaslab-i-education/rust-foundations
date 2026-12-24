@@ -90,6 +90,8 @@ async fn exercise_5_create_note() {
     assert_eq!(note.text, "hello");
     let (status, _) = send(&app, post(r#"{"text":""}"#)).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = send(&app, post(r#"{"text":"a","txet":"b"}"#)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "unknown field");
 }
 
 #[tokio::test]

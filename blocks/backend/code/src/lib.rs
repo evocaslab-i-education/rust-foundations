@@ -28,6 +28,7 @@ pub struct Note {
 
 /// The body of a request that creates a note.
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct NewNote {
     pub text: String,
 }
