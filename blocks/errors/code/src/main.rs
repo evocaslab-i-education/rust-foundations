@@ -1,156 +1,247 @@
-//! Examples of the errors block: run them with `cargo run -p errors`.
+//! Meterbook: a damaged file gives the line number, the reason and exit code 2.
+//!
+//! Run it with `cargo run -p errors -- <file> [add <day> <value> [new]]`.
 
-use std::error::Error;
-use std::fmt;
-use std::num::ParseIntError;
+use std::env;
+use std::fs;
+use std::io;
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, bail, ensure};
+enum Kind {
+    Ordinary,
+    NewMeter,
+}
 
-/// A custom error written by hand: `Debug`, `Display` and `Error`.
+struct Reading {
+    day: String,
+    value: u32,
+    kind: Kind,
+}
+
+/// What the difference between two neighbouring readings means.
+#[derive(Debug, PartialEq)]
+enum Use {
+    Units(u32),
+    NewMeter,
+    WentDown,
+}
+
+fn use_between(previous: &Reading, next: &Reading) -> Use {
+    match next.kind {
+        Kind::NewMeter => Use::NewMeter,
+        Kind::Ordinary => match next.value.checked_sub(previous.value) {
+            Some(units) => Use::Units(units),
+            None => Use::WentDown,
+        },
+    }
+}
+
+/// Put `reading` at the end of the list, unless it is smaller than the last one.
+fn add(readings: &mut Vec<Reading>, reading: Reading) -> Result<(), AppError> {
+    match readings.last() {
+        Some(last) if use_between(last, &reading) == Use::WentDown => {
+            Err(AppError::WentDown(last.value))
+        }
+        _ => {
+            readings.push(reading);
+            Ok(())
+        }
+    }
+}
+
+/// Why a line is not a reading.
+#[derive(Debug, PartialEq)]
+enum LineError {
+    WrongWords,
+    NotANumber(String),
+    NotNew(String),
+}
+
+fn reason(error: &LineError) -> String {
+    match error {
+        LineError::WrongWords => "expected a day, a value and maybe the word new".to_string(),
+        LineError::NotANumber(word) => format!("`{word}` is not a value"),
+        LineError::NotNew(word) => format!("`{word}` should be `new`"),
+    }
+}
+
+/// Everything that can stop the program.
 #[derive(Debug)]
-enum AgeError {
-    NotANumber(ParseIntError),
-    TooBig(u32),
+enum AppError {
+    Usage,
+    Read(io::Error),
+    Line(usize, LineError),
+    Input(LineError),
+    WentDown(u32),
+    Write(io::Error),
 }
 
-impl fmt::Display for AgeError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            AgeError::NotANumber(_) => write!(f, "the age is not a number"),
-            AgeError::TooBig(age) => write!(f, "{age} is too old"),
+fn describe(error: &AppError) -> String {
+    match error {
+        AppError::Usage => "usage: <file> [add <day> <value> [new]]".to_string(),
+        AppError::Read(cause) => format!("cannot read the file: {cause}"),
+        AppError::Line(number, error) => format!("line {number}: {}", reason(error)),
+        AppError::Input(error) => reason(error),
+        AppError::WentDown(last) => format!("not added: the last value is already {last}"),
+        AppError::Write(cause) => format!("cannot write the file: {cause}"),
+    }
+}
+
+/// 2: what the program was given is wrong. 1: the system failed.
+fn exit_code(error: &AppError) -> u8 {
+    match error {
+        AppError::Usage | AppError::Line(..) | AppError::Input(_) | AppError::WentDown(_) => 2,
+        AppError::Read(_) | AppError::Write(_) => 1,
+    }
+}
+
+fn parse_line(line: &str) -> Result<Reading, LineError> {
+    let parts: Vec<&str> = line.split_whitespace().collect();
+    let kind = if parts.len() == 2 {
+        Kind::Ordinary
+    } else if parts.len() == 3 {
+        if parts[2] != "new" {
+            return Err(LineError::NotNew(parts[2].to_string()));
+        }
+        Kind::NewMeter
+    } else {
+        return Err(LineError::WrongWords);
+    };
+    let Ok(value) = parts[1].parse::<u32>() else {
+        return Err(LineError::NotANumber(parts[1].to_string()));
+    };
+    Ok(Reading {
+        day: parts[0].to_string(),
+        value,
+        kind,
+    })
+}
+
+/// All readings, or the first line that is not a reading: saving must not lose it.
+fn parse_text(text: &str) -> Result<Vec<Reading>, AppError> {
+    let mut readings = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let reading = parse_line(line).map_err(|error| AppError::Line(index + 1, error))?;
+        readings.push(reading);
+    }
+    Ok(readings)
+}
+
+fn to_line(reading: &Reading) -> String {
+    match reading.kind {
+        Kind::Ordinary => format!("{} {}\n", reading.day, reading.value),
+        Kind::NewMeter => format!("{} {} new\n", reading.day, reading.value),
+    }
+}
+
+fn to_text(readings: &[Reading]) -> String {
+    let mut text = String::new();
+    for reading in readings {
+        text.push_str(&to_line(reading));
+    }
+    text
+}
+
+fn report(readings: &[Reading]) {
+    for pair in readings.windows(2) {
+        let previous = &pair[0];
+        let next = &pair[1];
+        let text = match use_between(previous, next) {
+            Use::Units(units) => format!("used {units}"),
+            Use::NewMeter => "new meter".to_string(),
+            Use::WentDown => "the reading went down".to_string(),
+        };
+        println!("{} .. {}: {text}", previous.day, next.day);
+    }
+    match highest(readings) {
+        Some((day, units)) => println!("highest: {units} units, up to {day}"),
+        None => println!("nothing to compare yet"),
+    }
+}
+
+/// The day that ends the period with the most units, borrowed from `readings`.
+fn highest(readings: &[Reading]) -> Option<(&str, u32)> {
+    let mut best = None;
+    for pair in readings.windows(2) {
+        if let Use::Units(units) = use_between(&pair[0], &pair[1]) {
+            let is_higher = match best {
+                Some((_, most)) => units > most,
+                None => true,
+            };
+            if is_higher {
+                best = Some((pair[1].day.as_str(), units));
+            }
         }
     }
+    best
 }
 
-impl Error for AgeError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        match self {
-            AgeError::NotANumber(cause) => Some(cause),
-            AgeError::TooBig(_) => None,
-        }
+fn load(path: &str) -> Result<Vec<Reading>, AppError> {
+    let text = fs::read_to_string(path).map_err(AppError::Read)?;
+    parse_text(&text)
+}
+
+fn save(path: &str, readings: &[Reading]) -> Result<(), AppError> {
+    fs::write(path, to_text(readings)).map_err(AppError::Write)
+}
+
+/// Add the reading that `words` describe and save the file.
+fn add_and_save(path: &str, readings: &mut Vec<Reading>, words: &[String]) -> Result<(), AppError> {
+    let reading = parse_line(&words.join(" ")).map_err(AppError::Input)?;
+    add(readings, reading)?;
+    save(path, readings)
+}
+
+fn run(args: &[String]) -> Result<(), AppError> {
+    if args.is_empty() || (args.len() > 1 && args[1] != "add") {
+        return Err(AppError::Usage);
     }
-}
-
-/// `From` is what lets `?` turn a `ParseIntError` into an `AgeError`.
-impl From<ParseIntError> for AgeError {
-    fn from(cause: ParseIntError) -> Self {
-        AgeError::NotANumber(cause)
+    let path = &args[0];
+    let mut readings = load(path)?;
+    if args.len() > 1 {
+        add_and_save(path, &mut readings, &args[2..])?;
     }
-}
-
-fn parse_age(text: &str) -> Result<u32, AgeError> {
-    let age: u32 = text.trim().parse()?;
-    if age > 130 {
-        return Err(AgeError::TooBig(age));
-    }
-    Ok(age)
-}
-
-/// The same kind of error, derived with `thiserror`.
-#[derive(Debug, thiserror::Error)]
-enum QuantityError {
-    #[error("the quantity is not a number")]
-    NotANumber(#[from] ParseIntError),
-    #[error("the quantity must be above zero")]
-    Zero,
-}
-
-fn parse_quantity(text: &str) -> Result<u32, QuantityError> {
-    match text.parse()? {
-        0 => Err(QuantityError::Zero),
-        quantity => Ok(quantity),
-    }
-}
-
-/// The messages of an error and of all its causes.
-fn chain(error: &dyn Error) -> Vec<String> {
-    std::iter::successors(Some(error), |current| (*current).source())
-        .map(ToString::to_string)
-        .collect()
-}
-
-/// In an application `anyhow` collects errors of any type and adds context.
-fn order(text: &str) -> Result<u32> {
-    let (count, item) = text.split_once(' ').context("expected `<count> <item>`")?;
-    let count = parse_quantity(count).with_context(|| format!("bad order for {item}"))?;
-    ensure!(count <= 10, "at most 10 {item} per order");
-    if item.is_empty() {
-        bail!("no item named");
-    }
-    Ok(count)
-}
-
-fn run(input: &str) -> Result<()> {
-    let count = order(input)?;
-    println!("ordered {count}");
+    report(&readings);
     Ok(())
 }
 
 fn main() -> ExitCode {
-    match parse_age("17") {
-        Ok(age) => println!("age {age}"),
-        Err(error) => println!("{error}"),
-    }
-    if let Err(error) = parse_age("x") {
-        println!("{:?}", chain(&error));
-    }
-    if let Err(error) = run("0 tea") {
-        // `{:#}` prints the context and all causes on one line.
-        println!("error: {error:#}");
-    }
-    match run("2 tea") {
+    let args: Vec<String> = env::args().skip(1).collect();
+    match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("error: {error:#}");
-            ExitCode::FAILURE
+            eprintln!("error: {}", describe(&error));
+            ExitCode::from(exit_code(&error))
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{AgeError, chain, order, parse_age, parse_quantity, run};
+    use super::{AppError, describe, exit_code, load, parse_text, run, to_text};
 
     #[test]
-    fn custom_error_variants() {
-        assert!(matches!(parse_age("200"), Err(AgeError::TooBig(200))));
-        assert!(matches!(parse_age("x"), Err(AgeError::NotANumber(_))));
-        assert!(parse_age(" 5 ").is_ok_and(|age| age == 5));
+    fn saved_text_reads_back() {
+        let saved = parse_text("a 100\nb 5 new\n").map(|readings| to_text(&readings));
+        assert_eq!(saved.ok().as_deref(), Some("a 100\nb 5 new\n"));
     }
 
     #[test]
-    fn chain_keeps_the_cause() {
-        let messages = parse_age("x").map_err(|error| chain(&error));
-        assert_eq!(
-            messages,
-            Err(vec![
-                String::from("the age is not a number"),
-                String::from("invalid digit found in string"),
-            ])
-        );
+    fn a_damaged_line_has_a_number_and_exit_code_2() {
+        let error = parse_text("a 100\nb 1x\n").err();
+        let said = error
+            .as_ref()
+            .map(|error| (describe(error), exit_code(error)));
+        assert_eq!(said, Some(("line 2: `1x` is not a value".to_string(), 2)));
     }
 
     #[test]
-    fn derived_error_messages() {
-        let message = parse_quantity("0").map_err(|error| error.to_string());
-        assert_eq!(
-            message,
-            Err(String::from("the quantity must be above zero"))
-        );
-    }
-
-    #[test]
-    fn anyhow_adds_context() {
-        let message = order("0 tea").map_err(|error| format!("{error:#}"));
-        assert_eq!(
-            message,
-            Err(String::from(
-                "bad order for tea: the quantity must be above zero"
-            ))
-        );
-        assert!(order("tea").is_err());
-        assert!(order("11 tea").is_err());
-        assert!(run("2 tea").is_ok());
+    fn a_missing_file_has_exit_code_1() {
+        let code = load("no-such-file.txt")
+            .err()
+            .map(|error| exit_code(&error));
+        assert_eq!(code, Some(1));
+        assert_eq!(run(&[]).map_err(|error| exit_code(&error)), Err(2));
+        assert_eq!(exit_code(&AppError::WentDown(1)), 2);
     }
 }

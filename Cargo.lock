@@ -425,6 +425,10 @@ dependencies = [
 [[package]]
 name = "errors"
 version = "0.1.0"
+
+[[package]]
+name = "errors-deep"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "thiserror",

@@ -1,6 +1,6 @@
 # Ecosystem
 
-> **You need first:** [Error handling](../errors/en.md).
+> **You need first:** [Error handling](../errors/en.md), [Traits and types](../traits/en.md).
 
 The language is small on purpose. Much of everyday work comes from the standard library and from crates on
 [crates.io](https://crates.io). This block visits the tools most programs need: macros, collections, data formats,

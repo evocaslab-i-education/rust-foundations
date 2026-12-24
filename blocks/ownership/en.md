@@ -416,5 +416,5 @@ Stuck? There are [hints](hints.en.md); open one at a time.
 
 ## 7. Go deeper
 
-"Ownership, deeper" covers lifetimes, `Box`, `Rc`, `Arc`, cells, `Cow`, conversions and `Pin`. It is the next block
-of the course. Take it before "Traits and types", which builds on it.
+The next block of the course is "Error handling". "Ownership, deeper" covers lifetimes, `Box`, `Rc`, `Arc`, cells,
+`Cow`, conversions and `Pin`: take it before "Traits and types", which builds on it.
