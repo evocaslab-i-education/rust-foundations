@@ -1,0 +1,6 @@
+id: main
+kind: component
+name: "main"
+tags: [tier, final]
+lane: Main
+description: "Student-facing course materials; no deploy. A release is a `v*` tag: .github/workflows/release.yml builds the site and creates the GitHub release with notes generated from the commit lines."

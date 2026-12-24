@@ -1,0 +1,19 @@
+# Brand source of truth for the course. Text only for now: no logo is designed.
+schema: 1
+
+languages:
+  - {code: uk, label: Укр, name: Українська}
+  - {code: en, label: Eng, name: English}
+default_language: uk
+
+name:
+  uk: Rust Foundations
+  en: Rust Foundations
+tagline:
+  uk: Практичний курс Rust з нуля.
+  en: A practical Rust course from the start.
+
+roles:
+  paper: {light: "#F6F7FB", dark: "#111219", meaning: {en: Page background}}
+  ink: {light: "#14151F", dark: "#ECEEF8", meaning: {en: Body text}}
+  primary: {light: "#8A3B12", dark: "#F0A070", meaning: {en: Accent and links}}

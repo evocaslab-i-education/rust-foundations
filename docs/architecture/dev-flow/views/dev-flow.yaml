@@ -1,0 +1,6 @@
+id: dev-flow
+title: "rust-foundations dev flow"
+include: ["kind = component"]
+style: flow
+direction: LR
+legend: true

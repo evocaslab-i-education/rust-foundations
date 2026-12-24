@@ -1,0 +1,22 @@
+# The repo dossier: which documents explain this repo. Checked by `dossier check`.
+schema: 1
+kind: web
+parts:
+  identity:
+    present: [brand/brand.yaml, docs/brand.md]
+  purpose:
+    present: [README.md]
+  reasoning:
+    present: [docs/design.md]
+  design:
+    present: [docs/design.md, docs/architecture.md, docs/use-cases.md]
+  contract:
+    present: [README.md, CHANGELOG.md]
+  trust:
+    present: [LICENSE-MIT, LICENSE-APACHE, LICENSE-CONTENT.md, SECURITY.md]
+  help:
+    present: [CONTRIBUTING.md, SUPPORT.md]
+  agents:
+    present: [AGENTS.md, skills/rust-foundations/SKILL.md]
+boundaries: # block order and paths of course.yaml, and that the blocks and their files agree
+  cmd: [uv, run, --script, tools/course.py, check]

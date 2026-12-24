@@ -1,0 +1,8 @@
+# rust-foundations: path of a change as an Atlas model (HQ practices/dev-flow.md). Hand-written.
+format: atlas/0
+workspace: dev-flow
+title: "rust-foundations dev flow: prek hooks and one local gate"
+sources:
+  - {repo: rust-foundations, path: ., model: docs/architecture/dev-flow/}
+imports: []
+exports: []

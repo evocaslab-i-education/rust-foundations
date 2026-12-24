@@ -1,0 +1,46 @@
+# Release: a pushed `v*` tag runs the gate, builds the site and creates the GitHub release with the archived pages.
+# GitHub-hosted runner only. Actions are pinned by commit SHA (the tag in the comment).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # runner-exception(release): this org has no own runner; hosted within the free quota, the $0 budget stops any overrun
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the release and upload its files
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.59.0"
+      - name: The tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - run: cargo test --workspace --locked
+      - run: just site
+      - name: Archive the pages
+        run: tar -czf rust-foundations-site.tar.gz -C build/site .
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          previous="$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)"
+          just changelog "$TAG" "$previous" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" rust-foundations-site.tar.gz --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

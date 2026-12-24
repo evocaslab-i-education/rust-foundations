@@ -1,0 +1,13 @@
+[package]
+name = "traits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "traits"
+path = "src/main.rs"
+
+[lints]
+workspace = true
