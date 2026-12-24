@@ -4,14 +4,14 @@
 
 A program that answers requests on your machine is not yet a service you can run for others. A service has to start
 with the right settings, say what it is doing, say whether it is healthy, stop without losing work and survive bad
-input. This block builds all of that around a small ticket queue for a help desk. The example is in
+input. This block builds all of that around a small service that books seats for a workshop. The example is in
 [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p service                 # sends a few requests inside the program
 cargo run -p service -- serve        # listens on 127.0.0.1:3000
 cargo test -p service
-curl -X POST -H 'content-type: application/json' -d '{"topic":"printer"}' http://127.0.0.1:3000/tickets
+curl -X POST -H 'content-type: application/json' -d '{"name":"Ada"}' http://127.0.0.1:3000/bookings
 ```
 
 ## Configuration
@@ -27,6 +27,11 @@ let config = Config::from_lookup(|name| std::env::var(name).ok())?;
 
 A test passes a closure, so tests do not change the real environment (which all tests share). The default address
 is `127.0.0.1`; listen on `0.0.0.0` only when you mean to accept outside traffic, as in a container.
+
+Start each name with the name of your program, then two underscores: `BOOKINGS__BIND_ADDR`,
+`BOOKINGS__SEATS`, `BOOKINGS__TIMEOUT_SECONDS`. A bare name such as `PORT` or `TIMEOUT` may already mean
+something to another program, and the prefix lets one `env | grep ^BOOKINGS__` list all your settings. Names that
+a library defines, such as `RUST_LOG`, stay as they are.
 
 ## Structured logs
 
@@ -56,10 +61,11 @@ router
     .layer(TimeoutLayer::with_status_code(StatusCode::SERVICE_UNAVAILABLE, timeout))
 ```
 
-The body limit refuses large requests (413). The timeout stops waiting for a slow handler. The queue has a maximum
-length; when it is full the service answers 503 instead of growing until it runs out of memory. Outgoing calls
+The body limit refuses large requests (413). The timeout stops waiting for a slow handler. The number of seats
+bounds the list; when all are taken the service answers 409 instead of growing until it runs out of memory. Outgoing calls
 (database, other services) need their own timeouts too. Validate input at the edge: trim it, check its length and
-characters, then trust your own types.
+characters, then trust your own types. A request type also refuses fields that it does not know
+(`#[serde(deny_unknown_fields)]`), so that a misspelled field is an error and is not lost silently.
 
 In middleware order, the last `.layer` is the outermost, so the logging layer sees the timeout's answer too.
 
@@ -82,16 +88,25 @@ a `JoinSet` with a deadline).
 ## Building a container
 
 The [`Dockerfile`](code/Dockerfile) has two stages: the first compiles with the Rust toolchain, the second copies
-only the binary into a small Debian image. Build from the repository root:
+only the binary into a small distroless image. Build from the repository root:
 
 ```bash
-docker build -f blocks/service/code/Dockerfile -t ticket-queue .
-docker run --rm -p 127.0.0.1:3000:3000 ticket-queue
+docker build -f blocks/service/code/Dockerfile -t seat-booking .
+docker run --rm -p 127.0.0.1:3000:3000 seat-booking
 ```
 
-Points to notice: the build uses `--locked` so that it gets the recorded versions; the service runs as its own user,
-not root; `ENTRYPOINT` uses the list form, so the program receives `SIGTERM` itself; the file
-`Dockerfile.dockerignore` keeps `target/` out of the build. Do not copy secrets into an image: pass them when the container runs.
+Points to notice:
+
+- **Copy narrowly.** The build stage copies only the manifest, the lock file and the crates, not `COPY . .`.
+  `Dockerfile.dockerignore` keeps everything else out, so a new file at the root cannot slip into the image and a
+  changed document does not start a new build.
+- **A small runtime.** The distroless image has the C library and certificates, but no shell and no package
+  manager: less to update and less for an intruder to use. The service runs as a user that is not root. You cannot
+  open a shell in it, so make the logs good enough.
+- **A health check.** `HEALTHCHECK` tells Docker whether the service is ready, not only whether the process
+  exists. There is no `curl` here, so the same program has a `healthcheck` command that asks `/readyz`.
+- The build uses `--locked` to get the recorded versions. `ENTRYPOINT` uses the list form, so the program receives
+  `SIGTERM` itself. Do not copy secrets into an image: pass them when the container runs.
 
 The `--mount=type=cache` lines make the next build faster: Docker keeps the downloaded crates and the compiled
 dependencies on your machine, outside the image, so a change in your code recompiles only your code.

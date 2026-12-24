@@ -38,6 +38,10 @@ Use separate types for input and output: `NewBook` has no `id`, so a client cann
 meaningful status: 200 for data, 201 for something created, 204 for nothing to return, 4xx when the client must
 change the request, 5xx when the server failed.
 
+Put `#[serde(deny_unknown_fields)]` on every request type. By default serde drops a field that it does not know. A
+client that misspells an optional field then gets a success answer, and the value is lost without a word. With the
+attribute the answer is 422, and the client can fix the name.
+
 Check input **before** you use it. Serde checks the shape; you check the meaning (not empty, not too long, within
 range).
 
