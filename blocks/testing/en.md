@@ -1,6 +1,6 @@
 # Testing and tooling
 
-> **You need first:** [Idioms and type safety](../idioms/en.md).
+> **You need first:** [Traits and types](../traits/en.md).
 
 Tests tell you the program still works; the tools around Cargo keep the code tidy and the dependencies under control.
 The examples are in [`code/src/main.rs`](code/src/main.rs), and a documentation test is in

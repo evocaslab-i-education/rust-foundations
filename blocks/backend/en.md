@@ -1,6 +1,6 @@
 # Backend
 
-> **You need first:** [Concurrency and async](../concurrency/en.md).
+> **You need first:** [Concurrency and async](../concurrency/en.md), [Ecosystem](../ecosystem/en.md).
 
 A backend receives requests, checks them, reads or writes data and answers. This block builds a small HTTP API with
 [axum](https://docs.rs/axum) and a database with [sqlx](https://docs.rs/sqlx) and SQLite, so nothing needs a

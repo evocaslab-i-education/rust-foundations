@@ -1,6 +1,6 @@
 # Error handling
 
-> **You need first:** [Testing and tooling](../testing/en.md).
+> **You need first:** [Traits and types](../traits/en.md).
 
 Rust has no exceptions: an operation that can fail returns a value that says so. The examples are in
 [`code/src/main.rs`](code/src/main.rs).

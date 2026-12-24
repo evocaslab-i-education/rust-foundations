@@ -1,6 +1,6 @@
 # Concurrency and async
 
-> **You need first:** [Ecosystem](../ecosystem/en.md).
+> **You need first:** [Traits and types](../traits/en.md).
 
 Concurrency means several pieces of work in progress at once. Rust offers two tools: operating system threads and
 `async` tasks. The ownership rules you know make data races a compile error in safe code. Deadlocks and wrong

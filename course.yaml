@@ -1,5 +1,7 @@
 # The course map (format course/1): a catalogue of atomic blocks and the paths through it.
-# kind: lesson, practice, setup, reference. level: 1 and up. status: stub, draft, ready. requires: block ids.
+# kind: lesson, practice, setup, reference. level: 1 and up. status: stub, draft, ready. requires: ids of the
+# blocks whose content the text or the exercises really use, without those that another required block already needs; the
+# order of reading stands in `paths`.
 # provides: skill names. Optional: coverage (covered, partial, missing), slot, variant, version.
 format: course/1
 course: rust-foundations
@@ -16,19 +18,19 @@ blocks:
      status: draft, title: {uk: "Трейти й типи", en: "Traits and types"}}
   - {id: idioms, kind: lesson, level: 3, requires: [traits], provides: [rust-idioms], tags: [rust],
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"}}
-  - {id: testing, kind: lesson, level: 3, requires: [idioms], provides: [rust-testing], tags: [rust],
+  - {id: testing, kind: lesson, level: 3, requires: [traits], provides: [rust-testing], tags: [rust],
      status: draft, title: {uk: "Тестування та інструменти", en: "Testing and tooling"}}
-  - {id: errors, kind: lesson, level: 3, requires: [testing], provides: [rust-error-handling], tags: [rust],
+  - {id: errors, kind: lesson, level: 3, requires: [traits], provides: [rust-error-handling], tags: [rust],
      status: draft, title: {uk: "Обробка помилок", en: "Error handling"}}
   - {id: ecosystem, kind: lesson, level: 3, requires: [errors], provides: [rust-ecosystem], tags: [rust], status: draft,
      title: {uk: "Екосистема", en: "Ecosystem"}}
-  - {id: concurrency, kind: lesson, level: 3, requires: [ecosystem], provides: [rust-concurrency], tags: [rust],
+  - {id: concurrency, kind: lesson, level: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"}}
-  - {id: backend, kind: lesson, level: 3, requires: [concurrency], provides: [rust-backend], tags: [rust, web],
-     status: draft, title: {uk: "Бекенд", en: "Backend"}}
+  - {id: backend, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
+     tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"}}
   - {id: service, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Промисловий сервіс", en: "Production service"}}
-  - {id: capstone, kind: practice, level: 4, requires: [service], provides: [rust-project], tags: [rust],
+  - {id: capstone, kind: practice, level: 4, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"}}
 paths:
   - id: standard
