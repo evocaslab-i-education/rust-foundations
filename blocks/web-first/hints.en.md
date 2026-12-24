@@ -46,7 +46,8 @@ returns.
 
 ### Hint 3
 
-`board.lock().await.clone()` makes an own copy of the list. `Json(...)` wraps it.
+What you hold after the lock only gives access to the list. Which method from the ownership block makes a value of
+your own? The return type tells you what to wrap it in.
 
 ## Exercise 4: `post_points`
 

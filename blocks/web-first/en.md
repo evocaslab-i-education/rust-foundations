@@ -539,7 +539,9 @@ error[E0277]: the trait bound `fn(Json<NewReading>, State<_>) -> _ {add_reading}
 ```
 
 It means: "this function cannot be a handler". Why? A parameter that reads the **body** uses it up, so only the last
-one may do it. The compiler does not say that here; remember it when `post(...)` refuses your function. Swap them back.
+one may do it. The compiler does not say that here; remember it when `post(...)` refuses your function. It also suggests
+`#[axum::debug_handler]`, which explains more but exists only with `axum`'s `macros` feature
+(`cargo add axum@0.8.9 --features macros`). Swap them back.
 
 ## 5. Your turn
 

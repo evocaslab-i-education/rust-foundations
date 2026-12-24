@@ -85,6 +85,10 @@ async fn exercise_4_post_points() {
         Some((201, String::from(r#"{"team":"owls","points":4}"#)))
     );
     assert_eq!(
+        send(&board, "POST", r#"{"team":"owls","points":3}"#).await,
+        Some((201, String::from(r#"{"team":"owls","points":7}"#)))
+    );
+    assert_eq!(
         send(&board, "POST", r#"{"team":"owls","points":40}"#).await,
         Some((400, String::from("40 points at once is more than 10")))
     );

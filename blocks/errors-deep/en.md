@@ -22,6 +22,25 @@ fn total(a: &str, b: &str) -> Result<i64, std::num::ParseIntError> {
 Before returning, `?` converts the error with `From::from`, so a `From` implementation lets one function collect
 several error types. When none exists you get E0277 ("`?` couldn't convert the error").
 
+## Two more helpers
+
+`ok_or_else` turns an `Option` into a `Result` like `ok_or`, but builds the error only when there is no value: use it
+when building costs something, such as a `format!`. And `collect` can gather an iterator of results into one
+`Result<Vec<_>, _>`: it stops at the first `Err`.
+
+```rust
+fn key(line: &str) -> Result<&str, String> {
+    let (key, _) = line.split_once('=').ok_or_else(|| format!("no `=` in {line}"))?;
+    Ok(key)
+}
+
+fn quantities(text: &str) -> Result<Vec<u32>, QuantityError> {
+    text.split_whitespace().map(parse_quantity).collect()
+}
+```
+
+`QuantityError` and `parse_quantity` come from the examples below.
+
 ## Your own error type
 
 A library usually has an `enum` with one variant per way to fail, so callers can `match` on it. It implements

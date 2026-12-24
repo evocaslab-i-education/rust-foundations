@@ -56,7 +56,8 @@ The result needs the line number, so count the lines as you walk them.
 
 ### Hint 3
 
-`std::iter::successors(Some(error), |e| (*e).source())` walks the chain.
+Either a `while let` loop, or `std::iter::successors`, which builds an iterator from a first item and a rule for the
+next one. What are these two here?
 
 ## Exercise 5: `parse_config`
 
@@ -84,7 +85,8 @@ Two steps can fail, and each needs its own context.
 
 ### Hint 3
 
-`.with_context(|| format!("cannot read {}", path.display()))?`
+`with_context` takes a closure that returns the message. What should a person learn from each of the two messages? A
+path cannot be put into `{}` as it is: look for a method of `Path` that makes it printable.
 
 ## Exercise 7: `exit_code`
 
@@ -98,4 +100,5 @@ Ask first for your `ConfigError`, then for `std::io::Error`.
 
 ### Hint 3
 
-`error.downcast_ref::<std::io::Error>().is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound)`
+`downcast_ref` returns an `Option`. For a file, the type of the error is not enough: which method of `std::io::Error`
+says what went wrong?

@@ -15,6 +15,7 @@ fn exercise_1_parse_time() {
     assert_eq!(parse_time("0930"), Err(TimeError::NoColon));
     assert_eq!(parse_time("ab:cd"), Err(not_a_number("ab")));
     assert_eq!(parse_time("09:"), Err(not_a_number("")));
+    assert_eq!(parse_time("12:30:15"), Err(not_a_number("30:15")));
     assert_eq!(parse_time("24:00"), Err(TimeError::OutOfRange));
     assert_eq!(parse_time("10:60"), Err(TimeError::OutOfRange));
 }
@@ -58,6 +59,10 @@ fn exercise_4_explain() {
     assert_eq!(
         explain(&ShiftError::Start(TimeError::NoColon)),
         "start: no colon"
+    );
+    assert_eq!(
+        explain(&ShiftError::Start(not_a_number("x"))),
+        "start: `x` is not a number"
     );
     assert_eq!(
         explain(&ShiftError::End(not_a_number("half"))),

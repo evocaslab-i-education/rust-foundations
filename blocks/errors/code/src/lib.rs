@@ -38,7 +38,7 @@ pub enum ShiftError {
 }
 
 /// Exercise 1. Read a time such as `09:30` and return the minutes since midnight. There are no
-/// spaces to remove.
+/// spaces to remove. The text is split at its first `:`.
 ///
 /// # Errors
 ///

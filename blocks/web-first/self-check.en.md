@@ -13,8 +13,9 @@ the file, and the next start would fail to read it.
 
 ### Answer
 
-The memory would hold a reading that the file does not. The report would show it until the server stops, and then it
-would be gone, although the client had been told that the request failed.
+The memory would hold a reading that the file does not, although the client was told that the request failed, and the
+report would show it. The next save that works writes the whole list, the refused reading too; if the client sent it
+again, it is there twice. Only a restart before such a save would drop it.
 
 ## A client gets 409, another one 500. What should each do?
 

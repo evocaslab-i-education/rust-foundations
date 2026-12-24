@@ -36,8 +36,9 @@ from other reasons why a read fails.
 
 For a bug, something that cannot happen. A missing file or bad input can happen, so it is a `Result`.
 
-## Which lines of this block were a recipe?
+## You add a variant `AppError::Empty` for a file with no readings. What will the compiler make you change?
 
 ### Answer
 
-`std::process::ExitCode` and `io::Error` are used as they are: more about such types comes with traits.
+`describe` and `exit_code` both list every variant and have no `_` arm, so each is refused (E0004) until the new
+variant has an arm: you cannot forget its message or its exit code.

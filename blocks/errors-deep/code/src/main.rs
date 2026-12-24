@@ -63,6 +63,19 @@ fn parse_quantity(text: &str) -> Result<u32, QuantityError> {
     }
 }
 
+/// `ok_or_else` builds the message only when there is no `=`.
+fn key(line: &str) -> std::result::Result<&str, String> {
+    let (key, _) = line
+        .split_once('=')
+        .ok_or_else(|| format!("no `=` in {line}"))?;
+    Ok(key)
+}
+
+/// `collect` stops at the first error.
+fn quantities(text: &str) -> std::result::Result<Vec<u32>, QuantityError> {
+    text.split_whitespace().map(parse_quantity).collect()
+}
+
 /// The messages of an error and of all its causes.
 fn chain(error: &dyn Error) -> Vec<String> {
     std::iter::successors(Some(error), |current| (*current).source())
@@ -88,6 +101,7 @@ fn run(input: &str) -> Result<()> {
 }
 
 fn main() -> ExitCode {
+    println!("{:?} {:?}", key("port=80"), quantities("1 2"));
     match parse_age("17") {
         Ok(age) => println!("age {age}"),
         Err(error) => println!("{error}"),
@@ -110,7 +124,7 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{AgeError, chain, order, parse_age, parse_quantity, run};
+    use super::{AgeError, chain, key, order, parse_age, parse_quantity, quantities, run};
 
     #[test]
     fn custom_error_variants() {
@@ -138,6 +152,14 @@ mod tests {
             message,
             Err(String::from("the quantity must be above zero"))
         );
+    }
+
+    #[test]
+    fn helpers() {
+        assert_eq!(key("port=80"), Ok("port"));
+        assert_eq!(key("port"), Err(String::from("no `=` in port")));
+        assert!(quantities("1 2").is_ok_and(|all| all == [1, 2]));
+        assert!(quantities("1 0 x").is_err());
     }
 
     #[test]
