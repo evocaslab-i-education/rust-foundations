@@ -4,6 +4,7 @@ All notable changes to the course materials. Newest first.
 
 ## Unreleased
 
+- The course is public and has a site: <https://evocaslab-i-education.github.io/rust-foundations/>.
 - Course texts are now under CC BY 4.0 (were CC BY-SA 4.0): share, translate, change or sell them with credit.
 
 ## v0.1.0 (2026-12-22)
