@@ -40,7 +40,8 @@ tells it how to run a block and to give hints rather than solutions.
 ## Licence
 
 Code: [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your choice. Course texts (the Markdown files):
-[CC BY-SA 4.0](LICENSE-CONTENT.md).
+[CC BY 4.0](LICENSE-CONTENT.md): share, translate, change and even sell them, as long as you credit the course.
+The name and logo are not licensed.
 
 ## How this is built
 

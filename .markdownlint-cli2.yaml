@@ -12,5 +12,5 @@ ignores:
   - ".venv/**"
   - ".worktrees/**"
   - "node_modules/**"
-  # The legal text of CC BY-SA 4.0, kept as published.
+  # The legal text of CC BY 4.0, kept as published.
   - "LICENSE-CONTENT.md"
