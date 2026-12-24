@@ -5,6 +5,8 @@ Course materials in Ukrainian and English. The course is a catalogue of atomic b
 
 Status: beta
 
+Read it online: <https://evocaslab-i-education.github.io/rust-foundations/>
+
 ## Quick start
 
 Install [rustup](https://rustup.rs), [uv](https://docs.astral.sh/uv/getting-started/installation/) and `just`
