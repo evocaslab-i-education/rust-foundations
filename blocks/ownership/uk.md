@@ -111,8 +111,8 @@ cargo run -- readings.txt add 2026-05-31 180
 
 ```rust
 let a = String::from("hi");
-let b = a;              // переміщення: копіюється лише заголовок, текст лишається на місці
-println!("{a}");        // помилка E0382: borrow of moved value: `a`
+let b = a;              // a move: only the header is copied, the text stays where it is
+println!("{a}");        // error E0382: borrow of moved value: `a`
 println!("{b}");
 ```
 
