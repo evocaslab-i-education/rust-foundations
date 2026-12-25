@@ -82,7 +82,7 @@ questions:
   - id: unknown-keys
     section: 4
     kind: apply
-    prompt: {en: "A typo in a configuration key must be an error. What do you add to the type?", uk: "Помилка в назві ключа налаштувань має бути помилкою. Що додати типу?"}
+    prompt: {en: "A typo in a configuration key must be an error. What do you add to the type?", uk: "Одрук у назві ключа налаштувань має ставати помилкою. Що додати типу?"}
     choices:
       - id: deny
         correct: true

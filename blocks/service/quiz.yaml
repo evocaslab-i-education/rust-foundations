@@ -53,12 +53,12 @@ questions:
   - id: liveness-database
     section: 3
     kind: apply
-    prompt: {en: "Why should the liveness check not ask the database?", uk: "Чому перевірка живості (liveness) не має питати базу даних?"}
+    prompt: {en: "Why should the liveness check not ask the database?", uk: "Чому перевірка «чи живий процес» (liveness) не має питати базу даних?"}
     choices:
       - id: restart
         correct: true
         text: {en: "One database fault restarts all", uk: "Один збій бази перезапустить усе"}
-        why: {en: "A failed liveness check restarts the process; readiness is the place for dependencies.", uk: "Невдала перевірка живості перезапускає процес; для залежностей є перевірка готовності."}
+        why: {en: "A failed liveness check restarts the process; readiness is the place for dependencies.", uk: "Невдала перевірка «чи живий» перезапускає процес; для залежностей є перевірка готовності."}
       - id: slow
         text: {en: "A database is not able to answer such a question", uk: "База даних узагалі не вміє на таке відповідати"}
         why: {en: "It could; the trouble is what the platform does next.", uk: "Уміє; біда в тому, що платформа зробить далі."}

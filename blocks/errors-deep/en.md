@@ -55,7 +55,7 @@ impl std::error::Error for AgeError {
 }
 ```
 
-## The source chain
+## The chain of causes
 
 `source()` returns the error that caused this one. A good error says what happened at its own level and leaves the
 cause to `source`; a report walks the chain and prints "cannot load settings: bad port: the port is empty". Do not

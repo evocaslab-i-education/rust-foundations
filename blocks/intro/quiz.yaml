@@ -60,15 +60,15 @@ questions:
   - id: panic-or-wrap
     section: 4
     kind: recall
-    prompt: {en: "`after - before` gets a smaller `after` in a release build with default settings. What happens?", uk: "`after - before` отримує менше `after` у release-збірці з типовими налаштуваннями. Що станеться?"}
+    prompt: {en: "`after - before` gets a smaller `after` in a release build with default settings. What happens?", uk: "`after - before` отримує менше `after` у збірці для випуску (release) з типовими налаштуваннями. Що станеться?"}
     choices:
       - id: wraps
         correct: true
         text: {en: "A huge wrong number, and no error", uk: "Величезне хибне число без жодної помилки"}
-        why: {en: "A release build does not check overflow by default, so the value wraps around.", uk: "Release-збірка типово не перевіряє переповнення, тож значення «перекручується»."}
+        why: {en: "A release build does not check overflow by default, so the value wraps around.", uk: "Збірка для випуску типово не перевіряє переповнення, тож значення «перекручується»."}
       - id: panics
         text: {en: "The program stops in the middle with a panic", uk: "Програма зупиняється на півдорозі з панікою"}
-        why: {en: "That is the debug build.", uk: "Так поводиться debug-збірка."}
+        why: {en: "That is the debug build.", uk: "Так поводиться налагоджувальна збірка."}
       - id: negative
         text: {en: "It prints a negative number", uk: "Надрукується від'ємне число"}
         why: {en: "A `u32` is never negative.", uk: "`u32` не буває від'ємним."}
