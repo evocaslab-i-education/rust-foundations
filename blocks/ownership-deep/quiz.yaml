@@ -20,7 +20,7 @@ questions:
       - line: 2
         why: {en: "The body is fine; the signature says too little.", uk: "Тіло правильне; замало каже сигнатура."}
       - line: 6
-        why: {en: "String literals live for the whole program.", uk: "Рядкові літерали живуть усю програму."}
+        why: {en: "String literals live for the whole program.", uk: "Рядкові літерали живуть увесь час роботи програми."}
   - id: rc-count
     section: 2
     kind: predict

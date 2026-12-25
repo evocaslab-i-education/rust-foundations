@@ -88,7 +88,7 @@ questions:
       - id: name
         correct: true
         text: {en: "The name a user typed", uk: "Ім'я, яке ввів користувач"}
-        why: {en: "Every new value makes a new series, without a bound.", uk: "Кожне нове значення створює новий ряд, і меж цьому немає."}
+        why: {en: "Every new value makes a new series, without a bound.", uk: "Кожне нове значення створює новий часовий ряд, і меж цьому немає."}
       - id: method
         text: {en: "The HTTP method of the request", uk: "Метод HTTP, яким прийшов запит"}
         why: {en: "There are only a few of them.", uk: "Їх лише кілька."}

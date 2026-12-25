@@ -17,7 +17,7 @@ questions:
         why: {en: "Borrowing for reading is allowed on its own.", uk: "Сама позика для читання дозволена."}
       - line: 4
         correct: true
-        why: {en: "`push` needs the list exclusively while `first` still borrows it; the buffer could move.", uk: "`push` потребує список сам-один, поки `first` ще його позичає; буфер міг би переїхати."}
+        why: {en: "`push` needs the list exclusively while `first` still borrows it; the buffer could move.", uk: "`push` потребує виняткового доступу до списку, поки `first` ще його позичає; буфер міг би переїхати."}
       - line: 5
         why: {en: "Printing is the last use that keeps the borrow alive; the line that changes the list is the offender.", uk: "Друк є останнім використанням, яке тримає позику; порушує той рядок, що змінює список."}
   - id: last-use

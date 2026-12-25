@@ -25,7 +25,7 @@ questions:
         why: {en: "This builds a `UserId` correctly.", uk: "Тут `UserId` створено правильно."}
       - line: 11
         correct: true
-        why: {en: "The arguments are swapped; with bare `u64` the compiler would not notice.", uk: "Аргументи переставлені; з голими `u64` компілятор цього не помітив би."}
+        why: {en: "The arguments are swapped; with bare `u64` the compiler would not notice.", uk: "Аргументи переставлені; зі звичайними `u64` компілятор цього не помітив би."}
   - id: mem-take
     section: 4
     kind: predict

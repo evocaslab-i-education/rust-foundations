@@ -25,7 +25,7 @@ questions:
           b2
           a2
         why: {en: "A `BTreeMap` keeps the keys sorted, not in the order of insertion.", uk: "`BTreeMap` тримає ключі відсортованими, а не в порядку додавання."}
-    why: {en: "`entry` inserts 0 for a new key, then the count grows.", uk: "`entry` вставляє 0 для нового ключа, а далі лічба росте."}
+    why: {en: "`entry` inserts 0 for a new key, then the count grows.", uk: "`entry` вставляє 0 для нового ключа, а далі лічильник росте."}
   - id: macro-twice
     section: 2
     kind: predict
@@ -120,7 +120,7 @@ questions:
         why: {en: "It never goes backwards.", uk: "Він ніколи не йде назад."}
       - id: system
         text: {en: "`std::time::SystemTime`", uk: "`std::time::SystemTime`"}
-        why: {en: "The wall clock may jump.", uk: "Настінний годинник може стрибати."}
+        why: {en: "The wall clock may jump.", uk: "Системний годинник може стрибати."}
       - id: date
         text: {en: "`jiff::civil::Date`", uk: "`jiff::civil::Date`"}
         why: {en: "It is a calendar day.", uk: "Це календарний день."}

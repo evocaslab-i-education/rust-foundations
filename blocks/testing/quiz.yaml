@@ -86,7 +86,7 @@ questions:
         why: {en: "Two users of one library get the union of what they ask for.", uk: "Двоє користувачів однієї бібліотеки отримують об'єднання того, що просили."}
       - id: lock
         text: {en: "`Cargo.lock` cannot store less", uk: "`Cargo.lock` не зберігає меншого"}
-        why: {en: "The lock file records versions.", uk: "Файл фіксації записує версії."}
+        why: {en: "The lock file records versions.", uk: "`Cargo.lock` записує версії."}
       - id: tests
         text: {en: "Tests always turn all of them on", uk: "Тести завжди вмикають усі"}
         why: {en: "They turn on only the default ones unless told otherwise.", uk: "Без вказівки вмикаються лише типові."}
