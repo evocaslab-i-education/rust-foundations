@@ -1,0 +1,23 @@
+# The picture of docs/architecture.md; `course architecture` of the course template draws parts.svg from it.
+format: pictures/1
+pictures:
+  - id: parts
+    words:
+      en: >-
+        The course tool, tools/course.py, reads the catalogue course.yaml and the blocks: texts, examples and exercises
+        in blocks/. It builds the site, static pages in build/site. A cargo workspace holds the tests of the examples
+        and exercises, and CI runs `just check`, which runs those tests and the tool.
+    elements:
+      - {id: map, name: {en: course.yaml}}
+      - {id: blocks, name: {en: "blocks/ID: texts,\nexamples, exercises"}}
+      - {id: tool, icon: gear, name: {en: tools/course.py}}
+      - {id: cargo, name: {en: "cargo workspace:\ntests"}}
+      - {id: site, shape: terminal, icon: globe, name: {en: "build/site:\nstatic pages"}}
+      - {id: ci, shape: terminal, icon: check, name: {en: "CI: just check"}}
+    relations:
+      - {from: map, to: tool}
+      - {from: blocks, to: tool}
+      - {from: tool, to: site}
+      - {from: blocks, to: cargo}
+      - {from: cargo, to: ci}
+      - {from: tool, to: ci}
