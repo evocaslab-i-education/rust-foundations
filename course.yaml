@@ -76,11 +76,14 @@ blocks:
      title: {uk: "Екосистема", en: "Ecosystem"}}
   - {id: concurrency, kind: lesson, level: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"}}
-  - {id: backend, version: 2, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
+  - {id: backend, version: 3, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
      tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"},
      changes: [{version: 2, date: "2026-12-24", kind: added, text: {
        uk: "Типи запитів тепер відхиляють невідомі поля (serde deny_unknown_fields), і текст пояснює чому.",
-       en: "Request types now refuse unknown fields (serde deny_unknown_fields), and the text explains why."}}]}
+       en: "Request types now refuse unknown fields (serde deny_unknown_fields), and the text explains why."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано малюнок: хто відповідає на вебзапит.",
+       en: "Added a picture of who answers a web request."}}]}
   - {id: service, version: 2, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Сервіс для реальних користувачів", en: "A service for real users"},
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
