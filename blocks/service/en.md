@@ -93,6 +93,15 @@ balancer it helps to report "not ready" first and to wait a few seconds before y
 stops accepting at once, to stay short. Tasks you spawned yourself need their own shutdown (a cancellation token or
 a `JoinSet` with a deadline).
 
+[How a service stops after `SIGTERM`](pictures.yaml#shutdown)
+
+> When a supermarket closes at 22:00, staff lock the entrance a few minutes early so no new shoppers walk in
+> (`/readyz` says not ready), while cashiers finish serving everyone already in the aisles (draining open requests).
+> They switch off the lights only after the last receipt instead of pulling the main breaker at ten (`SIGKILL`)
+> mid-checkout. Checking whether the building has power (`/healthz`) is also separate from checking whether the card
+> reader is online (`/readyz`). Where the picture breaks: a shop closes on a schedule, while `SIGTERM` can arrive at
+> any second during a deploy, so draining and timeouts must happen automatically.
+
 ## Building a container
 
 The [`Dockerfile`](code/Dockerfile) has two stages: the first compiles with the Rust toolchain, the second copies

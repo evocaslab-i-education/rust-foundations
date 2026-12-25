@@ -48,6 +48,12 @@ E0597. `'static` means "valid for the whole program", as string literals are.
 `Rc` and `Arc` give only shared access. Two values that own each other through `Rc` are never freed; `Weak` breaks
 such a cycle.
 
+> In a shared office, several people hold a key: nobody turns off the lights while anyone else is still inside, and
+> the last person out switches them off — that is how `Rc` and `Arc` count owners. A visitor pass valid only while the
+> host is in the building is like a lifetime `'a`: it does not keep the host in the building longer, it only states
+> that the pass stops being valid once the host leaves. Where the picture breaks: a person can forget the light
+> switch, while Rust counts owners automatically and checks lifetimes at compile time.
+
 ## Interior mutability: `Cell` and `RefCell`
 
 Sometimes a value must change behind a `&T`, for example a cache or a counter.
@@ -59,6 +65,8 @@ Sometimes a value must change behind a `&T`, for example a cache or a counter.
 
 `Rc<RefCell<T>>` is "several owners that may change it". Neither cell can be shared between threads; there you use
 a lock such as `Mutex`, or an atomic.
+
+[How to choose a wrapper for a heap value](pictures.yaml#smart-pointers)
 
 ## `Cow`: copy on write
 

@@ -59,3 +59,17 @@ Write a second small function that turns a `&TimeError` into its words, and use 
 ### Hint 3
 
 `format!("start: {}", reason(cause))` builds the line, if your small function is called `reason`.
+
+## Exercise 5: `total_minutes`
+
+### Hint 1
+
+`shift_length` of exercise 3 already counts one shift. What is left is to walk over all of them and add.
+
+### Hint 2
+
+`shifts.iter().enumerate()` gives the position of a shift. It counts from 0, the error counts from 1.
+
+### Hint 3
+
+`map_err` adds the number to the error, and `?` returns it from the function at once.

@@ -42,3 +42,18 @@ when something is wrong. `||` ("or") joins conditions.
 ### Hint 3
 
 After the checks what is left is the same subtraction that can return `None`.
+
+## Exercise 4: `buy_two`
+
+### Hint 1
+
+The two purchases happen one after the other: pay the first price, then pay the second from what is left.
+
+### Hint 2
+
+Adding the prices is risky: the sum may not fit in a `u32`. `checked_sub` subtracts and tells you whether it worked.
+
+### Hint 3
+
+`match` on the first `checked_sub`: with nothing left the answer is `None`; otherwise subtract the second price from
+the rest in the same way.

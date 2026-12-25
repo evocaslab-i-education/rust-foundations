@@ -62,6 +62,14 @@ methods, no method that returns `Self`, and no `Sized` supertrait. Breaking this
 Choose generics when the set of types is known at compile time and speed matters; choose `dyn` for a mixed
 collection, plug-ins, or to keep compile time and binary size down.
 
+[Static and dynamic dispatch](pictures.yaml#dispatch)
+
+> A wall socket does not care whether you plug in a kettle, a lamp or a charger: it only asks that the plug match the
+> standard shape. That shape is a trait. A cable wired straight to one fixed appliance is like a generic (`T: Trait`),
+> while a multi-socket strip holding a lamp and a charger side by side is like `Vec<Box<dyn Trait>>`. Where the
+> picture breaks: you can jam a bad adapter into a real socket and trip the breaker, while Rust checks every trait
+> bound before the program runs.
+
 ## `Sized`
 
 A type is `Sized` when its size is known at compile time. Every generic parameter has an implicit `T: Sized` bound.

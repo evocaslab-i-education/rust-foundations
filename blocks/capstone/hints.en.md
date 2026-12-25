@@ -1,6 +1,6 @@
 # Hints: capstone project
 
-These hints are for the five exercises of the starter; your own project has none. Try first. Open one hint, go back
+These hints are for the six exercises of the starter; your own project has none. Try first. Open one hint, go back
 to the code, and open the next one only when you are stuck again.
 
 ## Exercise 1: `add`
@@ -57,3 +57,14 @@ This is the opposite direction of exercise 4, with the matching function of the 
 ### Hint 2
 
 The compiler knows which type to build from the return type of the method.
+
+## Exercise 6: `remove`
+
+### Hint 1
+
+First find the place in the list where the task with this id stands.
+
+### Hint 2
+
+`iter().position(..)` gives that place, and `Vec::remove` takes the element at a place and keeps the order of the
+others. When there is no such task, return the error.

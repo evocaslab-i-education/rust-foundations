@@ -33,3 +33,10 @@ pub fn minutes_between(
 ) -> Option<u32> {
     todo!()
 }
+
+/// Exercise 4. What is left of `budget` after you pay `first` and then `second`, all in cents.
+/// `None` when the budget is not enough for both.
+#[must_use]
+pub fn buy_two(budget: u32, first: u32, second: u32) -> Option<u32> {
+    todo!()
+}

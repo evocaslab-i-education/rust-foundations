@@ -12,43 +12,62 @@ description:
   uk: "Після курсу ви зможете написати на Rust вебсервіс, який зберігає дані, покритий тестами й готовий працювати для інших."
   en: "By the end you can build a web service in Rust that stores data, is covered by tests and is ready to run for others."
 blocks:
-  - {id: intro, kind: lesson, level: 1, version: 3, requires: [], provides: [rust-first-program], tags: [rust],
+  - {id: intro, kind: lesson, level: 1, version: 4, requires: [], provides: [rust-first-program], tags: [rust],
      status: draft, title: {uk: "Вступ", en: "Intro"},
      changes: [{version: 2, date: "2026-12-24", kind: added, text: {
        uk: "Тепер ви крок за кроком пишете першу програму Meterbook, з вправами, підказками та самоперевіркою.",
        en: "You now build the first Meterbook program step by step, with exercises, hints and a self-check."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Перед вправами пояснено, як створити текст.",
-       en: "Explained how to make a text before the exercises."}}]}
-  - {id: basics, kind: lesson, level: 1, version: 2, requires: [intro], provides: [rust-basics], tags: [rust],
+       en: "Explained how to make a text before the exercises."}},
+     {version: 4, date: "2026-12-25", kind: added, text: {
+       uk: "Додано нову вправу та приклад із життя.",
+       en: "Added a new exercise and an everyday example."}}]}
+  - {id: basics, kind: lesson, level: 1, version: 3, requires: [intro], provides: [rust-basics], tags: [rust],
      status: draft, title: {uk: "Основи", en: "Basics"},
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Урок перебудовано: ви крок за кроком робите звіт із файлу показників, з новими вправами та підказками.",
-       en: "The lesson was rebuilt: you build a report from a file of readings step by step, with new exercises and hints."}}]}
-  - {id: ownership, kind: lesson, level: 2, version: 3, requires: [basics], provides: [rust-ownership], tags: [rust],
+       en: "The lesson was rebuilt: you build a report from a file of readings step by step, with new exercises and hints."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}}]}
+  - {id: ownership, kind: lesson, level: 2, version: 4, requires: [basics], provides: [rust-ownership], tags: [rust],
      status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"},
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Урок тепер про додавання показників у файл; часи життя, розумні вказівники та інше — у блоці «Володіння: глибше».",
        en: "The lesson now adds readings to a file; lifetimes, smart pointers and more moved to “Ownership, deeper”."}},
      {version: 3, date: "2026-12-25", kind: fix, text: {
        uk: "Сказано повернути функцію `add` після експерименту. Команди запуску тепер самі створюють папку `target`.",
-       en: "Said to restore the `add` function after the experiment. The run commands now create the `target` folder themselves."}}]}
-  - {id: errors, kind: lesson, level: 2, version: 3, requires: [ownership], provides: [rust-error-handling], tags: [rust],
+       en: "Said to restore the `add` function after the experiment. The run commands now create the `target` folder themselves."}},
+     {version: 4, date: "2026-12-25", kind: added, text: {
+       uk: "Додано схему та приклад із життя.",
+       en: "Added a picture and an everyday example."}}]}
+  - {id: errors, kind: lesson, level: 2, version: 4, requires: [ownership], provides: [rust-error-handling], tags: [rust],
      status: draft, title: {uk: "Обробка помилок", en: "Error handling"},
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Блок перебудовано й поставлено одразу після володіння; thiserror, anyhow і причини — у «Помилки: глибше».",
        en: "The block was rebuilt and now follows ownership; thiserror, anyhow and cause chains are in “Errors, deeper”."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Перед вправами згадано split_once.",
-       en: "Mentioned split_once before the exercises."}}]}
-  - {id: web-first, kind: lesson, level: 2, version: 2, requires: [errors], provides: [rust-web-first], tags: [rust, web],
+       en: "Mentioned split_once before the exercises."}},
+     {version: 4, date: "2026-12-25", kind: added, text: {
+       uk: "Додано нову вправу та приклад із життя.",
+       en: "Added a new exercise and an everyday example."}}]}
+  - {id: web-first, kind: lesson, level: 2, version: 3, requires: [errors], provides: [rust-web-first], tags: [rust, web],
      status: draft, title: {uk: "Перший вебсервіс", en: "A first web service"},
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Перед вправами згадано trim та iter_mut. Команди запуску тепер самі створюють папку `target`.",
-       en: "Mentioned trim and iter_mut before the exercises. The run commands now create the `target` folder themselves."}}]}
+       en: "Mentioned trim and iter_mut before the exercises. The run commands now create the `target` folder themselves."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано нову вправу та приклад із життя.",
+       en: "Added a new exercise and an everyday example."}}]}
   - id: errors-deep
     kind: lesson
     level: 3
+    version: 2
+    changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+      uk: "Додано приклад із життя.",
+      en: "Added an everyday example."}}]
     requires: [errors, traits]
     provides: [rust-error-chains]
     tags: [rust]
@@ -69,10 +88,13 @@ blocks:
     kind: lesson
     level: 2
     requires: [ownership]
-    version: 2
+    version: 3
     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
       uk: "Коротко пояснено методи, self, трейти й потоки, потрібні в цьому блоці. Уточнено, коли проходити цей блок.",
-      en: "Briefly explained methods, self, traits and threads that this block uses. Made clear when to take this block."}}]
+      en: "Briefly explained methods, self, traits and threads that this block uses. Made clear when to take this block."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+      uk: "Додано схему та приклад із життя.",
+      en: "Added a picture and an everyday example."}}]
     provides: [rust-ownership-deep]
     tags: [rust]
     status: draft
@@ -82,43 +104,67 @@ blocks:
       adds:
         uk: "Часи життя, `Box`, `Rc` та `Arc`, комірки, `Cow`, перетворення типів і `Pin`."
         en: "Lifetimes, `Box`, `Rc` and `Arc`, cells, `Cow`, conversions and `Pin`."
-  - {id: traits, kind: lesson, level: 2, version: 2, requires: [ownership-deep], provides: [rust-traits], tags: [rust],
+  - {id: traits, kind: lesson, level: 2, version: 3, requires: [ownership-deep], provides: [rust-traits], tags: [rust],
      status: draft, title: {uk: "Трейти й типи", en: "Traits and types"},
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Пояснено модулі та pub, гонку даних і показано, як написати Display.",
-       en: "Explained modules and pub, a data race, and showed how to write Display."}}]}
-  - {id: idioms, kind: lesson, level: 3, version: 2, requires: [traits], provides: [rust-idioms], tags: [rust],
+       en: "Explained modules and pub, a data race, and showed how to write Display."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано схему та приклад із життя.",
+       en: "Added a picture and an everyday example."}}]}
+  - {id: idioms, kind: lesson, level: 3, version: 3, requires: [traits], provides: [rust-idioms], tags: [rust],
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"},
      changes: [{version: 2, date: "2026-12-25", kind: fix, text: {
        uk: "Виправлено формулювання про будівник.",
-       en: "Fixed the wording about the builder."}}]}
-  - {id: testing, kind: lesson, level: 3, requires: [traits], provides: [rust-testing], tags: [rust],
-     status: draft, title: {uk: "Тестування та інструменти", en: "Testing and tooling"}}
-  - {id: ecosystem, kind: lesson, level: 3, requires: [errors, traits], provides: [rust-ecosystem], tags: [rust], status: draft,
-     title: {uk: "Екосистема", en: "Ecosystem"}}
-  - {id: concurrency, kind: lesson, level: 3, version: 2, requires: [traits], provides: [rust-concurrency], tags: [rust],
+       en: "Fixed the wording about the builder."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}}]}
+  - {id: testing, kind: lesson, level: 3, version: 2, requires: [traits], provides: [rust-testing], tags: [rust],
+     status: draft, title: {uk: "Тестування та інструменти", en: "Testing and tooling"},
+     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}}]}
+  - {id: ecosystem, kind: lesson, level: 3, version: 2, requires: [errors, traits], provides: [rust-ecosystem], tags: [rust], status: draft,
+     title: {uk: "Екосистема", en: "Ecosystem"},
+     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}}]}
+  - {id: concurrency, kind: lesson, level: 3, version: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"},
      changes: [{version: 2, date: "2026-12-25", kind: fix, text: {
        uk: "Виправлено формулювання про блокування під час .await.",
-       en: "Fixed the wording about a lock held across .await."}}]}
-  - {id: backend, version: 3, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
+       en: "Fixed the wording about a lock held across .await."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано схему та приклад із життя.",
+       en: "Added a picture and an everyday example."}}]}
+  - {id: backend, version: 4, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
      tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"},
      changes: [{version: 2, date: "2026-12-24", kind: added, text: {
        uk: "Типи запитів тепер відхиляють невідомі поля (serde deny_unknown_fields), і текст пояснює чому.",
        en: "Request types now refuse unknown fields (serde deny_unknown_fields), and the text explains why."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Додано малюнок: хто відповідає на вебзапит.",
-       en: "Added a picture of who answers a web request."}}]}
-  - {id: service, version: 3, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
+       en: "Added a picture of who answers a web request."}},
+     {version: 4, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}}]}
+  - {id: service, version: 4, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Сервіс для реальних користувачів", en: "A service for real users"},
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Приклад тепер бронює місця: префікси в назвах налаштувань, суворі запити, менший контейнер із перевіркою працездатності.",
        en: "The example now books seats, with prefixed settings, strict requests and a smaller container with a health check."}},
      {version: 3, date: "2026-12-25", kind: fix, text: {
        uk: "Команди розділено: сервер і запит запускають у різних терміналах.",
-       en: "Split the commands: the server and the request run in different terminals."}}]}
-  - {id: capstone, kind: practice, level: 4, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
-     status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"}}
+       en: "Split the commands: the server and the request run in different terminals."}},
+     {version: 4, date: "2026-12-25", kind: added, text: {
+       uk: "Додано схему та приклад із життя.",
+       en: "Added a picture and an everyday example."}}]}
+  - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
+     status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
+     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+       uk: "Додано нову вправу та приклад із життя.",
+       en: "Added a new exercise and an everyday example."}}]}
 paths:
   - id: quick-start
     title: {uk: "Швидкий старт", en: "Quick start"}

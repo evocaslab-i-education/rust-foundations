@@ -74,3 +74,12 @@ pub fn shift_length(start: &str, end: &str) -> Result<u32, ShiftError> {
 pub fn explain(error: &ShiftError) -> String {
     todo!()
 }
+
+/// Exercise 5. The total minutes of all `(start, end)` shifts.
+///
+/// # Errors
+///
+/// The number of the first wrong shift, counting from 1, and its [`ShiftError`].
+pub fn total_minutes(shifts: &[(&str, &str)]) -> Result<u32, (usize, ShiftError)> {
+    todo!()
+}

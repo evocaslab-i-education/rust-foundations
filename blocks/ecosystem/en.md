@@ -171,6 +171,13 @@ Settings usually come in layers, the later one winning: defaults in code, then a
 environment variables, then command line flags. Load them once at start, check them, and stop with a clear message
 if they are wrong. Secrets do not belong in a file that is committed to git.
 
+> When setting up a kitchen, you do not wind copper wire to build your own toaster: you pick a well-maintained
+> appliance with a clear manual and check how much counter space it takes — the same way you choose a crate on
+> crates.io and inspect `cargo tree`. Layered configuration works like a room thermostat: a factory default of 20 °C,
+> your saved schedule of 21 °C, and a manual turn of the dial overriding both. Where the picture breaks: an unused
+> gadget just sits in a cupboard, while every crate you add is code that runs during build or execution and becomes
+> yours to maintain.
+
 ## Exercises
 
 Solve the seven functions in [`code/src/lib.rs`](code/src/lib.rs): word counts, a duration parser, JSON filtering,

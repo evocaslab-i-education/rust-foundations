@@ -61,6 +61,12 @@ impl std::error::Error for AgeError {
 cause to `source`; a report walks the chain and prints "cannot load settings: bad port: the port is empty". Do not
 also put the cause text into `Display`, or it appears twice.
 
+> When a parcel does not arrive, the buyer sees "delivery failed", the dispatcher looks one step deeper at "courier
+> could not reach the street", and under that sits the root cause: "road closed for repairs". Each level states only
+> what happened at its own step and leaves the rest to `source()`, so a report reads the whole chain without saying
+> anything twice. Where the picture breaks: people retell details differently each time, while `Error::source()` keeps
+> each original error intact so logs show the full chain and code can inspect a specific type with `downcast_ref`.
+
 ## `thiserror` and `anyhow`
 
 [`thiserror`](https://docs.rs/thiserror) writes the boilerplate for your own types:

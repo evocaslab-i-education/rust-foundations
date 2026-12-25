@@ -1,0 +1,29 @@
+format: pictures/1
+pictures:
+  - id: shutdown
+    words:
+      en: >-
+        When the platform deploys a new version, it sends SIGTERM (or you press Ctrl+C). First, a service behind a load
+        balancer reports not ready on /readyz so new requests go elsewhere. Next, it stops accepting new requests and
+        waits for open requests (bounded by a timeout) and its own spawned tasks to finish. If all of them finish within
+        the grace period, the process exits cleanly. If time runs out, the platform sends SIGKILL, cutting off any
+        remaining work.
+      uk: >-
+        Під час розгортання нової версії платформа надсилає SIGTERM (або ви натискаєте Ctrl+C). За балансувальником
+        сервіс спершу відповідає «не готовий» на /readyz, щоб нові запити йшли в інше місце. Далі припиняє приймати
+        нові запити й чекає завершення відкритих (обмежених тайм-аутом) та власних породжених задач. Якщо все встигло
+        за відведений час, процес виходить чисто. Коли час минає, платформа надсилає SIGKILL, і незавершена робота
+        обривається.
+    elements:
+      - {id: signal, shape: terminal, name: {en: "SIGTERM\nor Ctrl+C", uk: "SIGTERM\nабо Ctrl+C"}}
+      - {id: ready, shape: step, name: {en: "/readyz\nnot ready", uk: "/readyz\nне готовий"}}
+      - {id: close, shape: step, name: {en: "stop taking\nnew requests", uk: "не приймати\nнових запитів"}}
+      - {id: drain, shape: decision, name: {en: "open work done\nin time?", uk: "відкриті задачі\nвстигли?"}}
+      - {id: clean, shape: terminal, icon: check, name: {en: "clean exit", uk: "чистий вихід"}}
+      - {id: kill, shape: terminal, name: {en: "SIGKILL\nwork cut off", uk: "SIGKILL\nроботу обірвано"}}
+    relations:
+      - {from: signal, to: ready}
+      - {from: ready, to: close}
+      - {from: close, to: drain}
+      - {from: drain, to: clean, label: {en: "yes", uk: "так"}}
+      - {from: drain, to: kill, kind: bad, label: {en: "no", uk: "ні"}}
