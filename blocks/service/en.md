@@ -1,11 +1,11 @@
-# Production service
+# A service for real users
 
 > **You need first:** [Backend](../backend/en.md).
 
-A program that answers requests on your machine is not yet a service you can run for others. A service has to start
-with the right settings, say what it is doing, say whether it is healthy, stop without losing work and survive bad
-input. This block builds all of that around a small service that books seats for a workshop. The example is in
-[`code/src/main.rs`](code/src/main.rs).
+A program that answers requests on your machine is not yet a service you can run for others ("in production", as
+developers say). A service has to start with the right settings, say what it is doing, say whether it is healthy, stop
+without losing work and survive bad input. This block builds all of that around a small service that books seats for a
+workshop. The example is in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p service                 # sends a few requests inside the program
@@ -26,7 +26,7 @@ let config = Config::from_lookup(|name| std::env::var(name).ok())?;
 ```
 
 A test passes a closure, so tests do not change the real environment (which all tests share). The default address
-is `127.0.0.1`; listen on `0.0.0.0` only when you mean to accept outside traffic, as in a container.
+is `127.0.0.1`; listen on `0.0.0.0` only when you mean to accept requests from outside, as in a container.
 
 Start each name with the name of your program, then two underscores: `BOOKINGS__BIND_ADDR`,
 `BOOKINGS__SEATS`, `BOOKINGS__TIMEOUT_SECONDS`. A bare name such as `PORT` or `TIMEOUT` may already mean
@@ -45,11 +45,11 @@ strings with secrets. Personal data in logs is hard to remove later.
 
 - **Liveness** (`/healthz`): the process answers. When it fails, the platform restarts the process. Keep it cheap
   and do not check the database here, or one database problem restarts every instance.
-- **Readiness** (`/readyz`): send new traffic here? It may check what a request needs, and it says no during
+- **Readiness** (`/readyz`): send new requests here? It may check what a request needs, and it says no during
   shutdown.
-- **Metrics** (`/metrics`): numbers over time, such as request and error counts, latency and queue length. The
-  example writes the Prometheus text format by hand; real services use a metrics crate. Watch for errors, latency,
-  traffic and how full the resources are. Never put user input into a label: every new value makes a new series.
+- **Metrics** (`/metrics`): numbers over time, such as request and error counts, latency and queue length. The example
+  writes the Prometheus text format by hand; real services use a metrics crate. Watch for errors, latency, the number of
+  requests and how full the resources are. Never put user input into a label: every new value makes a new series.
 
 ## Limits, timeouts and input
 
