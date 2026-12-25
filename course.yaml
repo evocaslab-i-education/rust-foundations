@@ -7,6 +7,10 @@ format: course/1
 course: rust-foundations
 language: uk
 languages: [uk, en]
+title: {uk: "Основи Rust", en: "Rust Foundations"}
+description:
+  uk: "Після курсу ви зможете написати на Rust вебсервіс, який зберігає дані, покритий тестами й готовий працювати для інших."
+  en: "By the end you can build a web service in Rust that stores data, is covered by tests and is ready to run for others."
 blocks:
   - {id: intro, kind: lesson, level: 1, version: 2, requires: [], provides: [rust-first-program], tags: [rust],
      status: draft, title: {uk: "Вступ", en: "Intro"}}
