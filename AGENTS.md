@@ -38,5 +38,21 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
 - Blocks stand alone in their files: a block never refers to another block's code or example files. A core text may
   name the previous program ("last time the report came from a file").
 - Every example runs and has a test.
+- `requires` names only what the text or its exercises really use; the reading order stands in `paths`, and a path
+  keeps the order of `requires`.
+- A deep dive is a block with `importance: optional` and `needed_by` (which blocks make it useful, and when); a core
+  block never requires an optional one.
+- A topic may come back: the first block teaches enough to use it, a later one has
+  `deepens: {block: <first>, adds: {<lang>: ...}}` and requires the first, directly or not. The first text may leave
+  things out, never say something the later one takes back. Put another block between the two, and give the first a
+  `quiz.yaml`.
+- `quiz.yaml` (`format: quiz/1`): an `id` is never renamed or reused; raise `rev` when a question means something
+  else. Ask only what the block teaches, explain each answer, and keep the right choice from being the longest. Code in
+  a question compiles, fails or prints exactly as stated: run it with the course's toolchain first. A question never
+  reuses the name of an exercise function.
+- `self-check.<lang>.md` and `hints.<lang>.md` exist in every language with the same questions; a `quiz.yaml` can take
+  the place of the self-check, and a hint never holds code of the solution.
+- An exercise is a function with a doc comment `/// Exercise <n>.` and only `todo!()`; its test is `exercise_<n>_..`
+  in a test file with `exercise` in the name.
 - `slot` (default: the id) is the stable identity that progress in an LMS attaches to: never rename it. Raise
   `version` when a learner who finished the block should look again.

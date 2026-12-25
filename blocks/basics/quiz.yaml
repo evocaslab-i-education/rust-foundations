@@ -1,0 +1,94 @@
+format: quiz/1
+questions:
+  - id: windows-pairs
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let values: Vec<u32> = vec![10, 15, 12];
+          for pair in values.windows(2) {
+              match pair[1].checked_sub(pair[0]) {
+                  Some(units) => println!("used {units}"),
+                  None => println!("went down"),
+              }
+          }
+      }
+    answer: |
+      used 5
+      went down
+    traps:
+      - answer: |
+          used 5
+          used 3
+        why: {en: "12 − 15 is below zero, so `checked_sub` gives `None`.", uk: "12 − 15 менше нуля, тож `checked_sub` дає `None`."}
+    why: {en: "`windows(2)` gives the pairs (10, 15) and (15, 12).", uk: "`windows(2)` дає пари (10, 15) і (15, 12)."}
+  - id: moved-list
+    section: 3
+    kind: apply
+    type: line
+    prompt: {en: "The compiler reports E0382, borrow of moved value. Which line moves the list away?", uk: "Компілятор повідомляє E0382, borrow of moved value. Який рядок забирає список?"}
+    code: |
+      fn count(readings: Vec<u32>) -> usize {
+          readings.len()
+      }
+
+      fn main() {
+          let readings = vec![1200, 1340];
+          let n = count(readings);
+          println!("{n} {}", readings[0]);
+      }
+    choices:
+      - line: 6
+        why: {en: "It only creates the list.", uk: "Він лише створює список."}
+      - line: 7
+        correct: true
+        why: {en: "`count` takes a `Vec<u32>`, so the list moves into it. Take `&[u32]` and pass `&readings`.", uk: "`count` бере `Vec<u32>`, тож список переміщується в неї. Візьміть `&[u32]` і передайте `&readings`."}
+      - line: 8
+        why: {en: "The error shows up here, but the list was given away earlier.", uk: "Помилка видна тут, але список віддано раніше."}
+  - id: struct-or-enum
+    section: 3
+    kind: apply
+    prompt: {en: "A result of a comparison is one of: some units, a new meter, or the reading went down. Which type says this best?", uk: "Результат порівняння є одним із трьох: кількість одиниць, новий лічильник або показник зменшився. Який тип скаже це найкраще?"}
+    choices:
+      - id: enum
+        correct: true
+        text: {en: "An `enum` with three variants", uk: "`enum` з трьома варіантами"}
+        why: {en: "A value is exactly one of the variants, and `match` must handle them all.", uk: "Значення є рівно одним із варіантів, а `match` мусить обробити всі."}
+      - id: struct
+        text: {en: "A `struct` with three fields in it", uk: "`struct`, що має всередині три поля"}
+        why: {en: "A struct holds all its fields at once, not one of several.", uk: "Структура тримає всі поля одразу, а не одне з кількох."}
+      - id: option
+        text: {en: "An `Option<u32>`", uk: "`Option<u32>`"}
+        why: {en: "It has two cases, so two of the three would look the same.", uk: "У нього два випадки, тож два з трьох стали б однаковими."}
+  - id: bytes-not-letters
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let word = "Київ";
+          println!("{} {}", word.len(), word.chars().count());
+      }
+    answer: "8 4"
+    traps:
+      - answer: "4 4"
+        why: {en: "`len()` counts bytes, and each of these letters takes two.", uk: "`len()` рахує байти, а кожна з цих літер займає два."}
+    why: {en: "Text is stored as UTF-8: 8 bytes, 4 characters.", uk: "Текст зберігається в UTF-8: 8 байтів, 4 символи."}
+  - id: if-let
+    section: 3
+    kind: recall
+    prompt: {en: "When does the block of `if let Some(units) = found { ... }` run?", uk: "Коли виконується блок `if let Some(units) = found { ... }`?"}
+    choices:
+      - id: some
+        correct: true
+        text: {en: "Only when `found` holds a value", uk: "Лише коли у `found` є значення"}
+        why: {en: "It is a short `match` with one arm that matters; `units` names the value inside.", uk: "Це коротший `match` з однією важливою гілкою; `units` називає значення всередині."}
+      - id: none
+        text: {en: "Only when `found` turns out to be `None`", uk: "Лише коли у `found` виявиться саме `None`"}
+        why: {en: "The pattern is `Some`, so `None` does not fit it.", uk: "Зразок тут `Some`, і `None` йому не відповідає."}
+      - id: always
+        text: {en: "Every time, with 0 for `None`", uk: "Щоразу, а для `None` з нулем"}
+        why: {en: "No value is made up for `None`.", uk: "Для `None` ніхто не вигадує значення."}

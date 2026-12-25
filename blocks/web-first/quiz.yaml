@@ -1,0 +1,108 @@
+format: quiz/1
+questions:
+  - id: option-map
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let highest: Option<(&str, u32)> = Some(("2026-03-31", 150));
+          let nothing: Option<(&str, u32)> = None;
+          println!("{:?}", highest.map(|(_, units)| units));
+          println!("{:?}", nothing.map(|(_, units)| units));
+      }
+    answer: |
+      Some(150)
+      None
+    traps:
+      - answer: |
+          150
+          None
+        why: {en: "`map` changes the value inside `Some` and keeps the `Some`.", uk: "`map` змінює значення всередині `Some`, а сам `Some` лишається."}
+    why: {en: "`map` works on the value only when there is one.", uk: "`map` працює зі значенням, лише коли воно є."}
+  - id: borrow-each-period
+    section: 3
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0382. Which line takes the list away?", uk: "Ця програма не компілюється з E0382. Який рядок забирає список?"}
+    code: |
+      struct Report {
+          periods: Vec<String>,
+      }
+
+      fn main() {
+          let report = Report { periods: vec![String::from("used 140")] };
+          for period in report.periods {
+              println!("{period}");
+          }
+          println!("{}", report.periods.len());
+      }
+    choices:
+      - line: 6
+        why: {en: "It only builds the report.", uk: "Він лише створює звіт."}
+      - line: 7
+        correct: true
+        why: {en: "Without `&` the loop takes each element for itself; write `&report.periods`.", uk: "Без `&` цикл забирає елементи собі; напишіть `&report.periods`."}
+      - line: 10
+        why: {en: "The error shows up here, but the list was moved earlier.", uk: "Помилка видна тут, але список переміщено раніше."}
+  - id: get-or-post
+    section: 1
+    kind: recall
+    prompt: {en: "Which request sends a new reading to the server of this block?", uk: "Який запит надсилає серверу цього блоку новий показник?"}
+    choices:
+      - id: post
+        correct: true
+        text: {en: "`POST /readings`", uk: "`POST /readings`"}
+        why: {en: "`POST` sends data, and `/readings` is the route for it.", uk: "`POST` надсилає дані, і маршрут для них `/readings`."}
+      - id: get-report
+        text: {en: "`GET /report`", uk: "`GET /report`"}
+        why: {en: "It asks for the report and sends no reading.", uk: "Він просить звіт і показника не надсилає."}
+      - id: get-readings
+        text: {en: "`GET /readings`", uk: "`GET /readings`"}
+        why: {en: "`GET` asks, and no route was made for it.", uk: "`GET` лише питає, і такого маршруту ми не робили."}
+  - id: conflict-code
+    section: 3
+    kind: apply
+    prompt: {en: "The new value is lower than the saved one. Which status does the finished server send?", uk: "Нове значення менше за збережене. Який код стану надішле готовий сервер?"}
+    choices:
+      - id: n409
+        correct: true
+        text: {en: "409", uk: "409"}
+        why: {en: "The request disagrees with the data that is there.", uk: "Запит суперечить даним, які вже є."}
+      - id: n422
+        text: {en: "422", uk: "422"}
+        why: {en: "That is for a body that was read but makes no sense by itself.", uk: "Це для тіла, яке прочитано, але яке саме по собі не має сенсу."}
+      - id: n500
+        text: {en: "500", uk: "500"}
+        why: {en: "5xx means the server failed; here the client has to change the request.", uk: "5xx означає збій сервера, а тут запит має змінити клієнт."}
+  - id: body-last
+    section: 4
+    kind: recall
+    prompt: {en: "Why must `Json(input)` be the last parameter of a handler?", uk: "Чому `Json(input)` має бути останнім параметром обробника?"}
+    choices:
+      - id: body
+        correct: true
+        text: {en: "Reading the body uses it up", uk: "Читання тіла забирає його"}
+        why: {en: "Only one parameter may consume the body, and it comes last.", uk: "Тіло може спожити лише один параметр, і він стоїть останнім."}
+      - id: order
+        text: {en: "Parameters are filled by name", uk: "Параметри заповнюються за назвою"}
+        why: {en: "Names do not matter to axum; types do.", uk: "Для axum назви не важать, важать типи."}
+      - id: json
+        text: {en: "JSON is slower than the state", uk: "JSON повільніший за стан"}
+        why: {en: "Speed plays no part in it.", uk: "Швидкість тут ні до чого."}
+  - id: input-check
+    section: 3
+    kind: apply
+    prompt: {en: "Why does `to_reading` build a line and run `parse_line` on input from the network?", uk: "Навіщо `to_reading` складає з даних із мережі рядок і пропускає його через `parse_line`?"}
+    choices:
+      - id: trust
+        correct: true
+        text: {en: "So bad input cannot damage the file", uk: "Щоб хибні дані не зіпсували файл"}
+        why: {en: "A space or a new line inside `day` would break the format; the same rules as for the file apply.", uk: "Пробіл чи новий рядок у `day` зламав би формат; діють ті самі правила, що й для файлу."}
+      - id: serde
+        text: {en: "Because serde cannot read numbers from JSON", uk: "Бо serde не вміє читати числа з JSON"}
+        why: {en: "It reads `value` as a `u32` just fine.", uk: "Він чудово читає `value` як `u32`."}
+      - id: speed
+        text: {en: "Because text is faster than structs", uk: "Бо текст швидший за структури"}
+        why: {en: "The reason is correctness, not speed.", uk: "Причина в правильності, а не у швидкості."}

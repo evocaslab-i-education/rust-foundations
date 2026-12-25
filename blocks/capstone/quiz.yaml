@@ -1,0 +1,103 @@
+format: quiz/1
+questions:
+  - id: parse-apply
+    section: 1
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      enum Request {
+          Add(u32),
+          Total,
+      }
+
+      fn parse(line: &str) -> Option<Request> {
+          match line.split_once(' ') {
+              Some(("add", number)) => number.parse().ok().map(Request::Add),
+              None if line == "total" => Some(Request::Total),
+              _ => None,
+          }
+      }
+
+      fn main() {
+          let mut total = 0;
+          for line in ["add 5", "add x", "total"] {
+              match parse(line) {
+                  Some(Request::Add(n)) => total += n,
+                  Some(Request::Total) => println!("{total}"),
+                  None => println!("?"),
+              }
+          }
+      }
+    answer: |
+      ?
+      5
+    traps:
+      - answer: "5"
+        why: {en: "`add x` is not a request, and the program says so.", uk: "`add x` не є запитом, і програма про це каже."}
+    why: {en: "`parse` turns text into a typed request; bad input becomes `None`, not a panic.", uk: "`parse` перетворює текст на типізований запит; хибні дані стають `None`, а не панікою."}
+  - id: unwrap-input
+    section: 2
+    kind: apply
+    type: line
+    prompt: {en: "Which line breaks the requirement for data from outside?", uk: "Який рядок порушує вимогу щодо даних ззовні?"}
+    code: |
+      fn main() {
+          let mut line = String::new();
+          std::io::stdin().read_line(&mut line).expect("standard input is open");
+          let number: u32 = line.trim().parse().unwrap();
+          println!("{number}");
+      }
+    choices:
+      - line: 2
+        why: {en: "An empty buffer for the line is fine.", uk: "Порожній буфер для рядка тут доречний."}
+      - line: 4
+        correct: true
+        why: {en: "`unwrap` on outside data panics on a typo; handle the `Err` and say what was wrong.", uk: "`unwrap` на даних ззовні панікує від однієї описки; обробіть `Err` і скажіть, що не так."}
+      - line: 5
+        why: {en: "Printing a checked number is fine.", uk: "Друкувати перевірене число можна."}
+  - id: apply-pure
+    section: 1
+    kind: recall
+    prompt: {en: "In the shape of the example, which part does no input or output?", uk: "Яка частина в будові прикладу не робить вводу-виводу?"}
+    choices:
+      - id: apply
+        correct: true
+        text: {en: "`apply`, the rules", uk: "`apply`, правила"}
+        why: {en: "That is what makes the rules easy to test.", uk: "Саме тому правила легко тестувати."}
+      - id: run
+        text: {en: "`run`, the shell", uk: "`run`, оболонка"}
+        why: {en: "It reads and writes.", uk: "Вона читає й пише."}
+      - id: main
+        text: {en: "`main`, the entry", uk: "`main`, точка входу"}
+        why: {en: "It connects the program to the real input and output.", uk: "Вона під'єднує програму до справжнього вводу-виводу."}
+  - id: walking-skeleton
+    section: 1
+    kind: apply
+    prompt: {en: "What do you build first in your project?", uk: "Що зробити в проєкті насамперед?"}
+    choices:
+      - id: path
+        correct: true
+        text: {en: "One thin path with a test", uk: "Один тонкий шлях із тестом"}
+        why: {en: "Input, rules, output and a test of it; then grow it.", uk: "Ввід, правила, вивід і тест на це; далі нарощуйте."}
+      - id: types
+        text: {en: "All the data types at once", uk: "Одразу всі типи даних"}
+        why: {en: "Without a working path you do not know which you need.", uk: "Без робочого шляху невідомо, які з них потрібні."}
+      - id: readme
+        text: {en: "All features, then the tests", uk: "Усі можливості, а тоді тести"}
+        why: {en: "Problems would show up late, when changes are expensive.", uk: "Проблеми з'явилися б пізно, коли зміни дорогі."}
+  - id: rule-test
+    section: 4
+    kind: apply
+    prompt: {en: "How do you check that a test really guards your main rule?", uk: "Як перевірити, що тест справді стереже головне правило?"}
+    choices:
+      - id: break
+        correct: true
+        text: {en: "Break the rule and run it", uk: "Зламати правило й запустити тест"}
+        why: {en: "A test that stays green guards nothing.", uk: "Тест, який лишається зеленим, нічого не стереже."}
+      - id: twice
+        text: {en: "Run the test twice", uk: "Запустити тест двічі"}
+        why: {en: "The same result twice says nothing about what it checks.", uk: "Два однакові результати не кажуть, що саме він перевіряє."}
+      - id: lines
+        text: {en: "Count the lines of the test", uk: "Порахувати рядки тесту"}
+        why: {en: "Length is no sign of what is checked.", uk: "Довжина не свідчить про те, що перевірено."}

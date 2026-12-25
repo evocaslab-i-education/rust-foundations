@@ -1,0 +1,126 @@
+format: quiz/1
+questions:
+  - id: entry-count
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      use std::collections::BTreeMap;
+
+      fn main() {
+          let mut counts = BTreeMap::new();
+          for letter in "baab".chars() {
+              *counts.entry(letter).or_insert(0) += 1;
+          }
+          for (letter, count) in &counts {
+              println!("{letter}{count}");
+          }
+      }
+    answer: |
+      a2
+      b2
+    traps:
+      - answer: |
+          b2
+          a2
+        why: {en: "A `BTreeMap` keeps the keys sorted, not in the order of insertion.", uk: "`BTreeMap` тримає ключі відсортованими, а не в порядку додавання."}
+    why: {en: "`entry` inserts 0 for a new key, then the count grows.", uk: "`entry` вставляє 0 для нового ключа, а далі лічба росте."}
+  - id: macro-twice
+    section: 2
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      macro_rules! twice {
+          ($x:expr) => {
+              $x + $x
+          };
+      }
+
+      fn five() -> u32 {
+          println!("called");
+          5
+      }
+
+      fn main() {
+          let total = twice!(five());
+          println!("{total}");
+      }
+    answer: |
+      called
+      called
+      10
+    traps:
+      - answer: |
+          called
+          10
+        why: {en: "A macro copies the expression, so `$x` written twice runs twice.", uk: "Макрос копіює вираз, тож `$x`, записаний двічі, виконується двічі."}
+    why: {en: "Bind the argument with `let` when you need it more than once.", uk: "Якщо аргумент потрібен кілька разів, зв'яжіть його через `let`."}
+  - id: question-mark-option
+    section: 6
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0277. Which line is the mistake?", uk: "Ця програма не компілюється з E0277. У якому рядку помилка?"}
+    code: |
+      fn point(text: &str) -> Option<(i32, i32)> {
+          let (x, y) = text.split_once(',')?;
+          Some((x.parse()?, y.parse().ok()?))
+      }
+
+      fn main() {
+          println!("{:?}", point("1,2"));
+      }
+    choices:
+      - line: 2
+        why: {en: "`split_once` returns an `Option`, so `?` fits.", uk: "`split_once` повертає `Option`, тож `?` пасує."}
+      - line: 3
+        correct: true
+        why: {en: "`x.parse()` gives a `Result`; in a function returning `Option`, add `.ok()` before `?`.", uk: "`x.parse()` дає `Result`; у функції з `Option` перед `?` потрібне `.ok()`."}
+      - line: 7
+        why: {en: "Printing the `Option` with `{:?}` is fine.", uk: "Друкувати `Option` через `{:?}` можна."}
+  - id: unknown-keys
+    section: 4
+    kind: apply
+    prompt: {en: "A typo in a configuration key must be an error. What do you add to the type?", uk: "Помилка в назві ключа налаштувань має бути помилкою. Що додати типу?"}
+    choices:
+      - id: deny
+        correct: true
+        text: {en: "`#[serde(deny_unknown_fields)]`", uk: "`#[serde(deny_unknown_fields)]`"}
+        why: {en: "By default unknown keys are ignored.", uk: "Типово невідомі ключі ігноруються."}
+      - id: default
+        text: {en: "`#[serde(default)]`", uk: "`#[serde(default)]`"}
+        why: {en: "It fills a missing field, which hides the typo.", uk: "Він заповнює пропущене поле й тим ховає помилку."}
+      - id: nothing
+        text: {en: "Nothing, serde refuses them", uk: "Нічого, serde їх відхиляє"}
+        why: {en: "It does not, unless you ask.", uk: "Не відхиляє, доки не попросите."}
+  - id: password-hash
+    section: 7
+    kind: recall
+    prompt: {en: "What should you use to store passwords?", uk: "Чим зберігати паролі?"}
+    choices:
+      - id: argon
+        correct: true
+        text: {en: "Argon2", uk: "Argon2"}
+        why: {en: "It is slow and salted, so guessing is expensive.", uk: "Він повільний і з сіллю, тож перебір дорогий."}
+      - id: sha
+        text: {en: "SHA-256", uk: "SHA-256"}
+        why: {en: "It is fast, so an attacker tries billions of guesses.", uk: "Він швидкий, тож зловмисник перебирає мільярди варіантів."}
+      - id: hmac
+        text: {en: "HMAC", uk: "HMAC"}
+        why: {en: "It proves who sent a message with a shared key.", uk: "Він доводить, хто надіслав повідомлення, за спільним ключем."}
+  - id: instant
+    section: 5
+    kind: recall
+    prompt: {en: "What measures how long something took?", uk: "Чим виміряти, скільки щось тривало?"}
+    choices:
+      - id: instant
+        correct: true
+        text: {en: "`std::time::Instant`", uk: "`std::time::Instant`"}
+        why: {en: "It never goes backwards.", uk: "Він ніколи не йде назад."}
+      - id: system
+        text: {en: "`std::time::SystemTime`", uk: "`std::time::SystemTime`"}
+        why: {en: "The wall clock may jump.", uk: "Настінний годинник може стрибати."}
+      - id: date
+        text: {en: "`jiff::civil::Date`", uk: "`jiff::civil::Date`"}
+        why: {en: "It is a calendar day.", uk: "Це календарний день."}

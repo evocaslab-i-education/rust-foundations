@@ -1,0 +1,112 @@
+format: quiz/1
+questions:
+  - id: missing-lifetime
+    section: 1
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0106, missing lifetime specifier. Which line needs a lifetime?", uk: "Ця програма не компілюється з E0106, missing lifetime specifier. Якому рядку потрібен час життя?"}
+    code: |
+      fn longest(left: &str, right: &str) -> &str {
+          if right.len() > left.len() { right } else { left }
+      }
+
+      fn main() {
+          println!("{}", longest("ab", "abc"));
+      }
+    choices:
+      - line: 1
+        correct: true
+        why: {en: "With two input references the compiler cannot tell which one the result borrows from: write `<'a>`.", uk: "З двома вхідними посиланнями компілятор не знає, з якого позичено результат: напишіть `<'a>`."}
+      - line: 2
+        why: {en: "The body is fine; the signature says too little.", uk: "Тіло правильне; замало каже сигнатура."}
+      - line: 6
+        why: {en: "String literals live for the whole program.", uk: "Рядкові літерали живуть усю програму."}
+  - id: rc-count
+    section: 2
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      use std::rc::Rc;
+
+      fn main() {
+          let first = Rc::new(String::from("a"));
+          let second = Rc::clone(&first);
+          println!("{}", Rc::strong_count(&first));
+          drop(second);
+          println!("{}", Rc::strong_count(&first));
+      }
+    answer: |
+      2
+      1
+    traps:
+      - answer: |
+          2
+          2
+        why: {en: "Dropping an owner lowers the counter.", uk: "Коли власник зникає, лічильник зменшується."}
+    why: {en: "`Rc::clone` only adds to the counter; the string is not copied.", uk: "`Rc::clone` лише збільшує лічильник; рядок не копіюється."}
+  - id: refcell-twice
+    section: 3
+    kind: predict
+    prompt: {en: "What happens to `cell: RefCell<i32>` after `let a = cell.borrow_mut(); let b = cell.borrow_mut();`?", uk: "Що станеться з `cell: RefCell<i32>` після `let a = cell.borrow_mut(); let b = cell.borrow_mut();`?"}
+    choices:
+      - id: panic
+        correct: true
+        text: {en: "A panic while running", uk: "Паніка під час виконання"}
+        why: {en: "`RefCell` checks the borrow rules at run time; `try_borrow_mut` would return an error instead.", uk: "`RefCell` перевіряє правила позичання під час роботи; `try_borrow_mut` повернув би помилку."}
+      - id: compile
+        text: {en: "A compile error", uk: "Помилка компіляції"}
+        why: {en: "The compiler does not track these borrows.", uk: "Компілятор ці позики не відстежує."}
+      - id: waits
+        text: {en: "The second call waits", uk: "Другий виклик чекає"}
+        why: {en: "Waiting is what a lock such as `Mutex` does.", uk: "Чекає замок, як-от `Mutex`."}
+  - id: cow-when
+    section: 4
+    kind: apply
+    prompt: {en: "A function usually returns its input unchanged and sometimes has to change it. Which return type avoids needless allocation?", uk: "Функція зазвичай повертає вхід без змін, а інколи мусить його змінити. Який тип результату не виділяє пам'ять даремно?"}
+    choices:
+      - id: cow
+        correct: true
+        text: {en: "`Cow<'a, str>`", uk: "`Cow<'a, str>`"}
+        why: {en: "It borrows in the usual case and owns a new string only after a change.", uk: "Зазвичай він позичає, а власний рядок тримає лише після зміни."}
+      - id: string
+        text: {en: "`String`", uk: "`String`"}
+        why: {en: "It allocates even when nothing changes.", uk: "Він виділяє пам'ять, навіть коли нічого не змінилося."}
+      - id: str
+        text: {en: "`&'a str`", uk: "`&'a str`"}
+        why: {en: "A changed text is new and has no owner to borrow from.", uk: "Змінений текст новий, і позичати його нема в кого."}
+  - id: as-cuts
+    section: 5
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let big: i64 = 258;
+          println!("{}", big as u8);
+          println!("{}", u8::try_from(big).is_err());
+      }
+    answer: |
+      2
+      true
+    traps:
+      - answer: |
+          255
+          true
+        why: {en: "`as` does not stop at the largest value; it drops the higher bits.", uk: "`as` не зупиняється на найбільшому значенні, а відкидає старші біти."}
+    why: {en: "`as` silently cuts 258 to 2; `try_from` reports that it does not fit.", uk: "`as` мовчки обрізає 258 до 2; `try_from` повідомляє, що число не вміщується."}
+  - id: rc-threads
+    section: 2
+    kind: recall
+    prompt: {en: "Which type gives shared ownership of a value across threads?", uk: "Який тип дає спільне володіння значенням між потоками?"}
+    choices:
+      - id: arc
+        correct: true
+        text: {en: "`Arc<T>`", uk: "`Arc<T>`"}
+        why: {en: "Its counter is atomic, so threads may share it.", uk: "Його лічильник атомарний, тож ним можуть ділитися потоки."}
+      - id: rc
+        text: {en: "`Rc<T>`", uk: "`Rc<T>`"}
+        why: {en: "Sending it to a thread is error E0277.", uk: "Передати його в потік не вийде: помилка E0277."}
+      - id: box
+        text: {en: "`Box<T>`", uk: "`Box<T>`"}
+        why: {en: "A box has a single owner.", uk: "У `Box` лише один власник."}

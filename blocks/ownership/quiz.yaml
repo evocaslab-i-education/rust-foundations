@@ -1,0 +1,89 @@
+format: quiz/1
+questions:
+  - id: borrow-then-push
+    section: 4
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0502. Which line breaks the rule?", uk: "Ця програма не компілюється з E0502. Який рядок порушує правило?"}
+    code: |
+      fn main() {
+          let mut list = vec![1, 2, 3];
+          let first = &list[0];
+          list.push(4);
+          println!("{first}");
+      }
+    choices:
+      - line: 3
+        why: {en: "Borrowing for reading is allowed on its own.", uk: "Сама позика для читання дозволена."}
+      - line: 4
+        correct: true
+        why: {en: "`push` needs the list exclusively while `first` still borrows it; the buffer could move.", uk: "`push` потребує список сам-один, поки `first` ще його позичає; буфер міг би переїхати."}
+      - line: 5
+        why: {en: "Printing is the last use that keeps the borrow alive; the line that changes the list is the offender.", uk: "Друк є останнім використанням, яке тримає позику; порушує той рядок, що змінює список."}
+  - id: last-use
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "This program compiles. What does it print?", uk: "Ця програма компілюється. Що вона надрукує?"}
+    code: |
+      fn main() {
+          let mut list = vec![10, 20];
+          let last = &list[list.len() - 1];
+          println!("{last}");
+          list.push(30);
+          println!("{}", list.len());
+      }
+    answer: |
+      20
+      3
+    traps:
+      - answer: |
+          30
+          3
+        why: {en: "`last` was taken and printed before the `push`.", uk: "`last` взяли й надрукували ще до `push`."}
+    why: {en: "The borrow ends at the last use of `last`, so `push` is allowed after it.", uk: "Позика закінчується на останньому використанні `last`, тому `push` після нього дозволено."}
+  - id: copy-or-move
+    section: 3
+    kind: apply
+    prompt: {en: "After `let b = a;` for which `a` can you still use `a`?", uk: "Після `let b = a;` для якого `a` ним ще можна користуватися?"}
+    choices:
+      - id: number
+        correct: true
+        text: {en: "`let a = 5_u32;`", uk: "`let a = 5_u32;`"}
+        why: {en: "A number is `Copy`: the bits are copied and both names work.", uk: "Число має `Copy`: біти копіюються, і працюють обидва імені."}
+      - id: string
+        text: {en: "`let a = String::from(\"x\");`", uk: "`let a = String::from(\"x\");`"}
+        why: {en: "A `String` owns heap memory, so it moves.", uk: "`String` володіє пам'яттю в купі, тож переміщується."}
+      - id: vector
+        text: {en: "`let a = vec![5_u32];`", uk: "`let a = vec![5_u32];`"}
+        why: {en: "A `Vec` moves even when its elements are `Copy`.", uk: "`Vec` переміщується, навіть коли його елементи `Copy`."}
+  - id: parameter-meaning
+    section: 3
+    kind: recall
+    prompt: {en: "What does the parameter `readings: &mut Vec<Reading>` say?", uk: "Що означає параметр `readings: &mut Vec<Reading>`?"}
+    choices:
+      - id: lend
+        correct: true
+        text: {en: "Lend me the list to change it", uk: "Позичте мені список, щоб змінити"}
+        why: {en: "The caller stays the owner and uses the list after the call.", uk: "Власником лишається той, хто викликає, і після виклику користується списком."}
+      - id: give
+        text: {en: "Give me the list and do not expect it back", uk: "Віддайте мені список і не чекайте його назад"}
+        why: {en: "That is `readings: Vec<Reading>`, without `&`.", uk: "Це було б `readings: Vec<Reading>`, без `&`."}
+      - id: copy
+        text: {en: "Make me a copy to change", uk: "Зробіть мені копію, щоб змінювати"}
+        why: {en: "A reference copies nothing.", uk: "Посилання нічого не копіює."}
+  - id: slice-bytes
+    section: 3
+    kind: recall
+    prompt: {en: "Why does `&\"Привіт\"[0..1]` panic?", uk: "Чому `&\"Привіт\"[0..1]` викликає паніку?"}
+    choices:
+      - id: inside
+        correct: true
+        text: {en: "Position 1 is inside a letter", uk: "Позиція 1 всередині літери"}
+        why: {en: "Text is sliced at byte positions, and the first letter takes two bytes.", uk: "Текст ріжуть за позиціями байтів, а перша літера займає два."}
+      - id: literal
+        text: {en: "A fixed text cannot be sliced", uk: "Сталий текст не можна різати"}
+        why: {en: "It can: `&\"Привіт\"[0..2]` is fine.", uk: "Можна: `&\"Привіт\"[0..2]` працює."}
+      - id: short
+        text: {en: "A range needs at least two", uk: "Діапазон мусить мати щонайменше два"}
+        why: {en: "The length is not the problem: in Latin text `[0..1]` works.", uk: "Справа не в довжині: для латиниці `[0..1]` працює."}

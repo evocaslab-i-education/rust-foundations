@@ -1,0 +1,113 @@
+format: quiz/1
+questions:
+  - id: default-method
+    section: 1
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      trait Animal {
+          fn name(&self) -> String;
+          fn greet(&self) -> String {
+              format!("I am {}", self.name())
+          }
+      }
+
+      struct Dog;
+      impl Animal for Dog {
+          fn name(&self) -> String {
+              String::from("Rex")
+          }
+      }
+
+      struct Cat;
+      impl Animal for Cat {
+          fn name(&self) -> String {
+              String::from("Mia")
+          }
+          fn greet(&self) -> String {
+              String::from("meow")
+          }
+      }
+
+      fn main() {
+          let all: Vec<Box<dyn Animal>> = vec![Box::new(Dog), Box::new(Cat)];
+          for animal in &all {
+              println!("{}", animal.greet());
+          }
+      }
+    answer: |
+      I am Rex
+      meow
+    traps:
+      - answer: |
+          I am Rex
+          I am Mia
+        why: {en: "`Cat` has its own `greet`, which replaces the default one, also through `dyn`.", uk: "У `Cat` власний `greet`, і він замінює типовий, зокрема й через `dyn`."}
+    why: {en: "Each value calls the method of its own type.", uk: "Кожне значення викликає метод свого типу."}
+  - id: missing-bound
+    section: 2
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0369. Which line needs a trait bound?", uk: "Ця програма не компілюється з E0369. Якому рядку бракує обмеження трейтом?"}
+    code: |
+      fn bigger<T: Copy>(a: T, b: T) -> T {
+          if a > b { a } else { b }
+      }
+
+      fn main() {
+          println!("{}", bigger(1, 2));
+      }
+    choices:
+      - line: 1
+        correct: true
+        why: {en: "The bounds promise only `Copy`; comparing needs `T: PartialOrd + Copy`.", uk: "Обмеження обіцяють лише `Copy`; для порівняння потрібно `T: PartialOrd + Copy`."}
+      - line: 2
+        why: {en: "The comparison is what you want; the signature has to allow it.", uk: "Порівняння потрібне; дозволити його має сигнатура."}
+      - line: 6
+        why: {en: "Integers can be compared; the call is fine.", uk: "Цілі числа порівнюються; виклик правильний."}
+  - id: dispatch
+    section: 3
+    kind: apply
+    prompt: {en: "You need one `Vec` that holds values of different types with the same behaviour. What do you use?", uk: "Потрібен один `Vec` зі значеннями різних типів і спільною поведінкою. Що взяти?"}
+    choices:
+      - id: dyn
+        correct: true
+        text: {en: "`Vec<Box<dyn Shape>>`", uk: "`Vec<Box<dyn Shape>>`"}
+        why: {en: "`dyn` calls methods through a table, so the types may differ.", uk: "`dyn` викликає методи через таблицю, тож типи можуть різнитися."}
+      - id: generic
+        text: {en: "`Vec<T>` with `T: Shape`", uk: "`Vec<T>` з `T: Shape`"}
+        why: {en: "`T` is one concrete type for the whole vector.", uk: "`T` є одним конкретним типом для всього вектора."}
+      - id: trait
+        text: {en: "`Vec<Shape>`", uk: "`Vec<Shape>`"}
+        why: {en: "`dyn Shape` has no known size, so it cannot be stored directly.", uk: "`dyn Shape` не має відомого розміру, тож напряму його не зберегти."}
+  - id: orphan-rule
+    section: 1
+    kind: recall
+    prompt: {en: "Which implementation does the orphan rule forbid in your crate?", uk: "Яку реалізацію у вашому крейті забороняє правило «сироти»?"}
+    choices:
+      - id: foreign
+        correct: true
+        text: {en: "`Display` for `Vec<u32>`", uk: "`Display` для `Vec<u32>`"}
+        why: {en: "Neither the trait nor the type is yours (E0117).", uk: "Ні трейт, ні тип не ваші (E0117)."}
+      - id: own-type
+        text: {en: "`Display` for your struct", uk: "`Display` для вашої структури"}
+        why: {en: "The type is yours.", uk: "Тип ваш."}
+      - id: own-trait
+        text: {en: "Your trait for `u32`", uk: "Ваш трейт для `u32`"}
+        why: {en: "The trait is yours.", uk: "Трейт ваш."}
+  - id: f64-key
+    section: 7
+    kind: recall
+    prompt: {en: "Why can `f64` not be a key of a `HashMap`?", uk: "Чому `f64` не може бути ключем `HashMap`?"}
+    choices:
+      - id: nan
+        correct: true
+        text: {en: "`NAN` is not equal to itself", uk: "`NAN` не дорівнює самому собі"}
+        why: {en: "So `f64` has no `Eq`, which a key needs.", uk: "Тому `f64` не має `Eq`, а ключу він потрібен."}
+      - id: copy
+        text: {en: "A float cannot be copied", uk: "Дробове число не копіюється"}
+        why: {en: "`f64` is `Copy`.", uk: "`f64` має `Copy`."}
+      - id: size
+        text: {en: "A float has no fixed size in memory", uk: "Дробове число не має сталого розміру"}
+        why: {en: "It always takes 8 bytes.", uk: "Воно завжди займає 8 байтів."}

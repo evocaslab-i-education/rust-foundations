@@ -1,0 +1,109 @@
+format: quiz/1
+questions:
+  - id: sql-injection
+    section: 4
+    kind: apply
+    type: line
+    prompt: {en: "This sketch builds a query. Which line lets a title change the SQL itself?", uk: "Цей начерк складає запит. Через який рядок назва книжки може змінити сам SQL?"}
+    code: |
+      fn main() {
+          let title = String::from("x' OR '1'='1");
+          let sql = format!("SELECT id FROM books WHERE title = '{title}'");
+          println!("{sql}");
+      }
+    choices:
+      - line: 2
+        why: {en: "Input can be any text; the trouble is what is done with it.", uk: "Дані можуть бути будь-яким текстом; біда в тому, що з ними роблять."}
+      - line: 3
+        correct: true
+        why: {en: "The value is glued into the SQL text. Write `?` and pass it with `.bind(title)`.", uk: "Значення вклеєно в текст SQL. Пишіть `?` і передавайте через `.bind(title)`."}
+      - line: 4
+        why: {en: "Printing runs no query.", uk: "Друк жодного запиту не виконує."}
+  - id: status-enum
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      enum ApiError {
+          NotFound,
+          Database(String),
+      }
+
+      fn answer(error: &ApiError) -> (u16, &str) {
+          match error {
+              ApiError::NotFound => (404, "no such book"),
+              ApiError::Database(_) => (500, "the server failed"),
+          }
+      }
+
+      fn main() {
+          let error = ApiError::Database(String::from("no such table: books"));
+          let (status, body) = answer(&error);
+          println!("{status} {body}");
+      }
+    answer: "500 the server failed"
+    traps:
+      - answer: "500 no such table: books"
+        why: {en: "The details stay on the server; the client gets a short message.", uk: "Подробиці лишаються на сервері; клієнт отримує коротке повідомлення."}
+    why: {en: "A database error text can reveal table names, so it is not sent.", uk: "Текст помилки бази може видати назви таблиць, тому його не надсилають."}
+  - id: separate-types
+    section: 2
+    kind: recall
+    prompt: {en: "Why does `NewBook`, the input type, have no `id` field?", uk: "Чому у вхідного типу `NewBook` немає поля `id`?"}
+    choices:
+      - id: client
+        correct: true
+        text: {en: "So a client cannot choose it", uk: "Щоб клієнт не міг його обрати"}
+        why: {en: "Input and output are separate types.", uk: "Вхід і вихід є різними типами."}
+      - id: json
+        text: {en: "JSON cannot carry numbers", uk: "JSON не передає чисел"}
+        why: {en: "It can.", uk: "Передає."}
+      - id: database
+        text: {en: "The table in the database has no keys", uk: "У таблиці бази даних немає ключів"}
+        why: {en: "The row has an `id`; the server gives it.", uk: "Рядок має `id`; його дає сервер."}
+  - id: transaction
+    section: 4
+    kind: predict
+    prompt: {en: "A transaction `tx` is dropped without `commit`. What happens to its changes?", uk: "Транзакцію `tx` знищено без `commit`. Що з її змінами?"}
+    choices:
+      - id: rollback
+        correct: true
+        text: {en: "They are rolled back", uk: "Їх відкочено"}
+        why: {en: "Only `commit` makes them stay.", uk: "Лишає їх тільки `commit`."}
+      - id: saved
+        text: {en: "They are saved anyway", uk: "Їх усе одно збережено"}
+        why: {en: "Then a failed step would leave half the work.", uk: "Тоді невдалий крок лишав би половину роботи."}
+      - id: later
+        text: {en: "They wait for the next one", uk: "Вони чекають на наступну"}
+        why: {en: "Nothing is carried over.", uk: "Нічого не переноситься далі."}
+  - id: old-migration
+    section: 5
+    kind: apply
+    prompt: {en: "A table needs a new column, and `0001_books.sql` already ran on a server. What do you do?", uk: "Таблиці потрібен новий стовпець, а `0001_books.sql` уже виконано на сервері. Що робити?"}
+    choices:
+      - id: new
+        correct: true
+        text: {en: "Add a new migration file", uk: "Додати новий файл міграції"}
+        why: {en: "sqlx compares checksums and refuses a changed file.", uk: "sqlx звіряє контрольні суми й відхиляє змінений файл."}
+      - id: edit
+        text: {en: "Edit `0001_books.sql`", uk: "Відредагувати `0001_books.sql`"}
+        why: {en: "It will not be applied again, and the check fails.", uk: "Удруге він не виконається, а перевірка впаде."}
+      - id: hand
+        text: {en: "Change the table by hand", uk: "Змінити таблицю вручну"}
+        why: {en: "The code and other databases would not learn of it.", uk: "Код та інші бази про це не дізнаються."}
+  - id: router-test
+    section: 6
+    kind: recall
+    prompt: {en: "How do the tests call a `Router` without a port?", uk: "Як тести викликають `Router` без порту?"}
+    choices:
+      - id: oneshot
+        correct: true
+        text: {en: "With `oneshot` on the router", uk: "Через `oneshot` на маршрутизаторі"}
+        why: {en: "A `Router` is a function from a request to a response.", uk: "`Router` є функцією від запиту до відповіді."}
+      - id: curl
+        text: {en: "With `curl` in a thread", uk: "Через `curl` в окремому потоці"}
+        why: {en: "That needs a listening server.", uk: "Для цього потрібен сервер, що слухає."}
+      - id: serve
+        text: {en: "With `axum::serve` only", uk: "Лише через `axum::serve`"}
+        why: {en: "It listens on a socket.", uk: "Він слухає сокет."}

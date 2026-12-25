@@ -1,0 +1,116 @@
+format: quiz/1
+questions:
+  - id: collect-first-error
+    section: 2
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn number(word: &str) -> Result<u32, String> {
+          println!("see {word}");
+          word.parse().map_err(|_| format!("bad {word}"))
+      }
+
+      fn main() {
+          let all: Result<Vec<u32>, String> = "1 x 3".split(' ').map(number).collect();
+          println!("{all:?}");
+      }
+    answer: |
+      see 1
+      see x
+      Err("bad x")
+    traps:
+      - answer: |
+          see 1
+          see x
+          see 3
+          Err("bad x")
+        why: {en: "Collecting into a `Result` stops at the first `Err`, so `3` is never read.", uk: "Збирання в `Result` зупиняється на першій `Err`, тож `3` не читається."}
+    why: {en: "The iterator is lazy, and `collect` asks for nothing after the first error.", uk: "Ітератор лінивий, і після першої помилки `collect` більше нічого не просить."}
+  - id: missing-from
+    section: 1
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0277, `?` could not convert the error. Which line?", uk: "Ця програма не компілюється з E0277, `?` не може перетворити помилку. Який це рядок?"}
+    code: |
+      use std::num::ParseIntError;
+
+      struct AgeError;
+
+      fn age(text: &str) -> Result<u32, AgeError> {
+          let years = text.parse::<u32>()?;
+          Ok(years)
+      }
+
+      fn main() {
+          println!("{}", age("7").is_ok());
+          let _: Option<ParseIntError> = None;
+      }
+    choices:
+      - line: 6
+        correct: true
+        why: {en: "`?` calls `From::from`, and nobody wrote `From<ParseIntError> for AgeError`.", uk: "`?` викликає `From::from`, а `From<ParseIntError> for AgeError` ніхто не написав."}
+      - line: 7
+        why: {en: "`years` is a `u32`, as promised.", uk: "`years` є `u32`, як і обіцяно."}
+      - line: 11
+        why: {en: "Calling `age` is fine.", uk: "Виклик `age` правильний."}
+  - id: cause-once
+    section: 4
+    kind: apply
+    prompt: {en: "Your error has a `source()`. What should its `Display` text say?", uk: "У вашої помилки є `source()`. Що має казати її текст `Display`?"}
+    choices:
+      - id: own
+        correct: true
+        text: {en: "Only what failed at its level", uk: "Лише що не вдалося на її рівні"}
+        why: {en: "A report walks the chain; a cause written twice appears twice.", uk: "Звіт проходить ланцюжком; причина, записана двічі, і з'явиться двічі."}
+      - id: both
+        text: {en: "Its own words followed by the whole cause", uk: "Свої слова, а за ними всю причину"}
+        why: {en: "The cause would be printed a second time by the report.", uk: "Звіт надрукував би причину вдруге."}
+      - id: cause
+        text: {en: "Only the text of the cause", uk: "Лише текст причини"}
+        why: {en: "Then the reader does not learn what failed here.", uk: "Тоді читач не дізнається, що не вдалося тут."}
+  - id: anyhow-where
+    section: 5
+    kind: recall
+    prompt: {en: "By the common rule, where does `anyhow` belong?", uk: "Де за загальним правилом місце для `anyhow`?"}
+    choices:
+      - id: app
+        correct: true
+        text: {en: "In a program that reports errors", uk: "У програмі, яка повідомляє про помилки"}
+        why: {en: "An application only reports; a library should let callers `match` on a typed error.", uk: "Застосунок лише повідомляє; бібліотека має дати змогу зробити `match` за типом помилки."}
+      - id: lib
+        text: {en: "In a library that other people will call", uk: "У бібліотеці, яку викликатимуть інші люди"}
+        why: {en: "It would force callers to downcast.", uk: "Це змусило б тих, хто викликає, робити downcast."}
+      - id: never
+        text: {en: "Only in tests of the code", uk: "Лише в тестах цього коду"}
+        why: {en: "It is made for ordinary program code.", uk: "Він створений для звичайного коду програм."}
+  - id: from-attribute
+    section: 5
+    kind: recall
+    prompt: {en: "What does `#[from]` on a field give with `thiserror`?", uk: "Що дає `#[from]` на полі з `thiserror`?"}
+    choices:
+      - id: both
+        correct: true
+        text: {en: "A `From` and the cause", uk: "`From` і причину"}
+        why: {en: "`?` can convert, and `source()` returns that field.", uk: "`?` зможе перетворювати, а `source()` повертатиме це поле."}
+      - id: text
+        text: {en: "The text of the message", uk: "Текст повідомлення"}
+        why: {en: "The text comes from `#[error(...)]`.", uk: "Текст задає `#[error(...)]`."}
+      - id: panic
+        text: {en: "A panic on that error", uk: "Паніку на цій помилці"}
+        why: {en: "Nothing panics here.", uk: "Тут ніщо не панікує."}
+  - id: exit-101
+    section: 7
+    kind: recall
+    prompt: {en: "With which exit code does a panic in the main thread end the program?", uk: "З яким кодом виходу завершує програму паніка в головному потоці?"}
+    choices:
+      - id: n101
+        correct: true
+        text: {en: "101", uk: "101"}
+        why: {en: "That is how a panic differs from a returned error.", uk: "Цим паніка відрізняється від поверненої помилки."}
+      - id: n1
+        text: {en: "1", uk: "1"}
+        why: {en: "1 is what `main` returning `Err` gives.", uk: "1 дає `main`, що повернув `Err`."}
+      - id: n2
+        text: {en: "2", uk: "2"}
+        why: {en: "2 comes only if you return `ExitCode::from(2)`.", uk: "2 буде, лише якщо ви повернете `ExitCode::from(2)`."}
