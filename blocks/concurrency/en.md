@@ -94,6 +94,8 @@ For a task that needs to stop cleanly, pass it a `CancellationToken` (from `toki
 `token.cancelled()` in a `select!`. `JoinHandle::abort` stops a task at its next `.await` without asking.
 Dropping a `JoinHandle` does **not** stop the task; dropping a `JoinSet` does abort its tasks.
 
+[What happens to the other future when one arm of `select!` finishes first](pictures.yaml#select-cancel)
+
 ## Blocking pitfalls
 
 - A blocking call (`std::thread::sleep`, a long computation, blocking file or network I/O) inside a task holds a
@@ -105,6 +107,13 @@ Dropping a `JoinHandle` does **not** stop the task; dropping a `JoinSet` does ab
   keep a lock across an await.
 - A test with `#[tokio::test(start_paused = true)]` uses a virtual clock, so timing tests are fast and exact (needs
   tokio's `test-util` feature).
+
+> One cook puts the kettle on, chops vegetables while it heats, and comes back when it whistles: that is async and
+> .await (you do not chop faster, you just stop wasting time waiting; staring at the kettle freezes every other dish,
+> just like a blocking call inside an async task). Two cooks chopping two dishes at the same time are threads, passing
+> bowls across on a tray is a channel, and a single cutting board that only one cook can use at a time is a Mutex.
+> Where the picture breaks: you can tap a real cook on the shoulder mid-chop, while a runtime cannot pause a blocking
+> call inside a task until control reaches an .await.
 
 ## Exercises
 

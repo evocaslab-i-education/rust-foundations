@@ -544,12 +544,19 @@ one may do it. The compiler does not say that here; remember it when `post(...)`
 `#[axum::debug_handler]`, which explains more but exists only with `axum`'s `macros` feature
 (`cargo add axum@0.8.9 --features macros`). Swap them back.
 
+> At a café counter, reading the order board (GET /report) changes nothing, while placing an order (POST /readings)
+> hands over a filled slip (JSON) and expects a clear reply: "accepted" (201), "this slip makes no sense" (422), or
+> "the coffee machine broke" (500). Baristas update the shared order board one at a time (Mutex) so two orders do not
+> overwrite each other. Where the picture breaks: at a counter you can chat to clear up a typo, while a network client
+> decides what to do next solely from the status code.
+
 ## 5. Your turn
 
 Two tools for them: `text.trim()` removes the spaces at both ends, and `for item in list.iter_mut()` lets you change the
 elements of a list while you walk over it.
 
-Four tasks on another subject, the score board of a quiz, in [`code/src/lib.rs`](code/src/lib.rs). Their tests send
+Five tasks on another subject, the score board of a quiz (in the last one, when teams have equal points, the team
+listed first wins), in [`code/src/lib.rs`](code/src/lib.rs). Their tests send
 requests to the routes without a network:
 
 ```bash

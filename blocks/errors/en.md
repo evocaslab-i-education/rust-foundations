@@ -382,6 +382,12 @@ error: line 3: `14x0` is not a value
 2
 ```
 
+> When you bring a parcel with a broken postcode to the post office, the clerk does not shut the whole branch down (a
+> panic): they hand back a clear reason — "bad postcode", which you must fix (exit code 2), or "the scale is broken",
+> where the system failed (exit code 1). The `?` operator is like passing that refusal straight back instead of trying
+> to weigh an unaddressed box. Where the picture breaks: a clerk can mumble something vague, while a `Result` with
+> your own `enum` carries an exact reason and forces the caller to look at it.
+
 ## 4. Break it
 
 In `load`, remove `.map_err(AppError::Read)`, so that the line reads `let text = fs::read_to_string(path)?;`, and
@@ -420,7 +426,7 @@ a topic of "Errors, deeper".) Put `map_err` back.
 
 One tool for them: `text.split_once(':')` cuts a text at the first `:` and gives `Option<(&str, &str)>`.
 
-Four tasks on another subject, times of day, in [`code/src/lib.rs`](code/src/lib.rs):
+Five tasks on another subject, times of day, in [`code/src/lib.rs`](code/src/lib.rs):
 
 ```bash
 cargo test -p errors -- --ignored

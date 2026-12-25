@@ -70,3 +70,27 @@ fn exercise_5_from_json() {
     );
     assert!(Tracker::from_json("{").is_err());
 }
+
+#[test]
+#[ignore = "exercise"]
+fn exercise_6_remove() {
+    let mut tracker = Tracker {
+        tasks: vec![
+            task(1, "a", false),
+            task(2, "b", true),
+            task(3, "c", false),
+            task(4, "d", false),
+        ],
+    };
+    assert_eq!(tracker.remove(2), Ok(task(2, "b", true)));
+    assert_eq!(
+        tracker.tasks,
+        [
+            task(1, "a", false),
+            task(3, "c", false),
+            task(4, "d", false)
+        ]
+    );
+    assert_eq!(tracker.remove(2), Err(TrackerError::NoSuchTask(2)));
+    assert_eq!(tracker.remove(99), Err(TrackerError::NoSuchTask(99)));
+}

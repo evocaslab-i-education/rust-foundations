@@ -63,3 +63,19 @@ Lock the board with `let mut board = board.lock().await;`. A closure can call `r
 ### Hint 3
 
 Build the `Score` for the answer from the trimmed name and the total that `add_points` returned.
+
+## Exercise 5: `get_leader`
+
+### Hint 1
+
+Lock the board as in exercise 3 and find one team. Think about the answer for an empty board.
+
+### Hint 2
+
+Walk over `board.iter()` and keep the best team so far in an `Option`. Replace it only for **strictly** more points:
+then the first one stays on a tie.
+
+### Hint 3
+
+Finish with a `match`: for `Some` return a copy of the team in `Json`, for `None` the status 404 and the text from
+the task.

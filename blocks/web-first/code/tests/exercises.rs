@@ -94,3 +94,38 @@ async fn exercise_4_post_points() {
     );
     assert_eq!(board.lock().await.len(), 1);
 }
+
+/// Ask for the leader; the status code and the body.
+async fn ask_leader(board: &Board) -> Option<(u16, String)> {
+    let request = Request::builder().uri("/leader").body(Body::empty()).ok()?;
+    let response = app(Arc::clone(board)).oneshot(request).await.ok()?;
+    let status = response.status().as_u16();
+    let bytes = to_bytes(response.into_body(), 10_000).await.ok()?;
+    Some((status, String::from_utf8_lossy(&bytes).into_owned()))
+}
+
+#[tokio::test]
+#[ignore = "exercise"]
+async fn exercise_5_get_leader() {
+    let empty: Board = Arc::default();
+    assert_eq!(
+        ask_leader(&empty).await,
+        Some((404, String::from("no teams yet")))
+    );
+
+    let tied: Board = Arc::new(Mutex::new(vec![
+        score("owls", 5),
+        score("cats", 9),
+        score("foxes", 9),
+    ]));
+    assert_eq!(
+        ask_leader(&tied).await,
+        Some((200, String::from(r#"{"team":"cats","points":9}"#)))
+    );
+
+    let no_points: Board = Arc::new(Mutex::new(vec![score("owls", 0)]));
+    assert_eq!(
+        ask_leader(&no_points).await,
+        Some((200, String::from(r#"{"team":"owls","points":0}"#)))
+    );
+}

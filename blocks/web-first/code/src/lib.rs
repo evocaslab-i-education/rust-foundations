@@ -87,9 +87,20 @@ pub async fn post_points(
     todo!()
 }
 
+/// Exercise 5. `GET /leader`: the team with the most points, as JSON. When several teams have
+/// the most points, the one that stands first on the board wins.
+///
+/// # Errors
+///
+/// 404 with `no teams yet` when the board is empty.
+pub async fn get_leader(State(board): State<Board>) -> Result<Json<Score>, (StatusCode, String)> {
+    todo!()
+}
+
 /// The routes of the score board (ready: nothing to do here).
 pub fn app(board: Board) -> Router {
     Router::new()
         .route("/scores", get(list_scores).post(post_points))
+        .route("/leader", get(get_leader))
         .with_state(board)
 }

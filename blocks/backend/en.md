@@ -96,6 +96,13 @@ them in the program and `run(&pool)` applies the new ones, recording which were 
 that already ran somewhere: add a new one. sqlx compares checksums and refuses a changed file. A small `build.rs`
 tells Cargo to rebuild when the folder changes.
 
+> A bank transfer has two steps: take money from account A and add it to account B. Doing both in one transaction
+> means that if anything fails halfway, neither change sticks and everything rolls back. Database migrations are like
+> numbered pages in a bound ledger: you never erase page 1 after it has been signed — you add page 2. Where the
+> picture breaks: in a paper ledger someone can still alter an old page or forget to cross out a half-finished
+> transfer, while `sqlx` checks migration checksums automatically and rolls back any transaction dropped without
+> commit.
+
 ## Testing handlers without a port
 
 A `Router` is a `tower::Service`: a function from request to response. Tests call it directly.

@@ -322,6 +322,14 @@ error[E0502]: cannot borrow `readings` as mutable because it is also borrowed as
 With the `clone` the same program would compile: the copy would be its own. This is the usual trade: a copy gives
 freedom and costs memory, a borrow is cheap but holds the owner. Put `report(&readings);` back.
 
+[What happens to a value when you pass or borrow it](pictures.yaml#borrow-rules)
+
+> If you hand a friend your only paper notebook, they have it now and you can no longer read it — that is a move. If
+> you read out a phone number, both of you have it — that is Copy. If you photocopy the whole notebook, each of you
+> has a separate copy to mark up independently, though it costs time and paper — that is clone. Where the picture
+> breaks: in life you can forget you gave the notebook away and reach for it anyway, while Rust stops you before the
+> program even runs.
+
 ## 4. Break it
 
 For a moment rewrite `add` so that it remembers a reference to the last reading, adds the new one and prints the old:

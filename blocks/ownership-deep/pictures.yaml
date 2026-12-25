@@ -1,0 +1,32 @@
+format: pictures/1
+pictures:
+  - id: smart-pointers
+    words:
+      en: >-
+        Start with a value on the heap. If it has one owner, use Box<T>. If it has several owners, ask whether they
+        live in different threads. In one thread, Rc<T> gives shared read-only access (sending it to another thread is
+        E0277); add RefCell<T> inside it (Rc<RefCell<T>>) when owners must also change the value. Across threads,
+        Arc<T> gives shared read-only access with an atomic counter; add a lock such as Mutex<T> (Arc<Mutex<T>>) when
+        threads must also change the value.
+      uk: >-
+        Почніть зі значення в купі. Якщо власник один, беріть Box<T>. Якщо власників кілька, з'ясуйте, чи вони в різних
+        потоках. В одному потоці Rc<T> дає спільне читання (передати в інший потік — E0277); додайте всередину
+        RefCell<T> (Rc<RefCell<T>>), якщо значення треба ще й змінювати. Між потоками Arc<T> дає спільне читання з
+        атомарним лічильником; додайте замок на кшталт Mutex<T> (Arc<Mutex<T>>), коли потрібні зміни.
+    elements:
+      - {id: start, shape: terminal, name: {en: "value on\nthe heap", uk: "значення\nв купі"}}
+      - {id: owners, shape: decision, name: {en: "more than\none owner?", uk: "більше одного\nвласника?"}}
+      - {id: boxed, shape: terminal, name: {en: "Box<T>\none owner", uk: "Box<T>\nодин власник"}}
+      - {id: threads, shape: decision, name: {en: "threads?", uk: "потоки?"}}
+      - {id: rc, shape: state, name: {en: "Rc<T>\nread", uk: "Rc<T>\nчитати"}}
+      - {id: arc, shape: state, name: {en: "Arc<T>\nread", uk: "Arc<T>\nчитати"}}
+      - {id: rc-cell, shape: terminal, name: {en: "Rc<\nRefCell<T>>", uk: "Rc<\nRefCell<T>>"}}
+      - {id: arc-mutex, shape: terminal, name: {en: "Arc<\nMutex<T>>", uk: "Arc<\nMutex<T>>"}}
+    relations:
+      - {from: start, to: owners}
+      - {from: owners, to: boxed, label: {en: "no", uk: "ні"}}
+      - {from: owners, to: threads, label: {en: "yes", uk: "так"}}
+      - {from: threads, to: rc, label: {en: "no", uk: "ні"}}
+      - {from: threads, to: arc, label: {en: "yes", uk: "так"}}
+      - {from: rc, to: rc-cell, label: {en: "+ change", uk: "+ зміни"}}
+      - {from: arc, to: arc-mutex, label: {en: "+ change", uk: "+ зміни"}}
