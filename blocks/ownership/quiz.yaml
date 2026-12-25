@@ -73,7 +73,7 @@ questions:
         text: {en: "Make me a copy to change", uk: "Зробіть мені копію, щоб змінювати"}
         why: {en: "A reference copies nothing.", uk: "Посилання нічого не копіює."}
   - id: slice-bytes
-    section: 3
+    section: 4
     kind: recall
     prompt: {en: "Why does `&\"Привіт\"[0..1]` panic?", uk: "Чому `&\"Привіт\"[0..1]` викликає паніку?"}
     choices:

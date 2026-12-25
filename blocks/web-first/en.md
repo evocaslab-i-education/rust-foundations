@@ -19,6 +19,7 @@ you chose for them and sends back a **status code** (a number that says how it w
 In the course folder, start the server on a copy of the data:
 
 ```bash
+mkdir -p target
 cp blocks/web-first/code/data/readings.txt target/web.txt
 cargo run -p web-first -- target/web.txt serve
 ```

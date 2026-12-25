@@ -35,6 +35,11 @@ fn exercise_2_parse_duration() {
         parse_duration("999999999999999999h"),
         Err(DurationError::TooLarge)
     );
+    assert_eq!(
+        parse_duration("18446744073709551615s1s"),
+        Err(DurationError::TooLarge)
+    );
+    assert_eq!(parse_duration("1m2m"), Ok(180));
 }
 
 #[test]

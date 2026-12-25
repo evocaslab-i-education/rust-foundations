@@ -21,6 +21,7 @@
 У теці курсу зробіть копію файлу, щоб програма не змінювала оригінал:
 
 ```bash
+mkdir -p target
 cp blocks/ownership/code/data/readings.txt target/book.txt
 cargo run -p ownership -- target/book.txt add 2026-05-31 180
 ```

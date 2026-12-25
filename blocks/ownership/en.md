@@ -21,6 +21,7 @@ cannot break the value or throw it away.
 In the course folder, make a copy of the file, so that the program does not change the original:
 
 ```bash
+mkdir -p target
 cp blocks/ownership/code/data/readings.txt target/book.txt
 cargo run -p ownership -- target/book.txt add 2026-05-31 180
 ```

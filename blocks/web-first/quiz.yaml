@@ -47,7 +47,7 @@ questions:
       - line: 10
         why: {en: "The error shows up here, but the list was moved earlier.", uk: "Помилка видна тут, але список переміщено раніше."}
   - id: get-or-post
-    section: 1
+    section: 2
     kind: recall
     prompt: {en: "Which request sends a new reading to the server of this block?", uk: "Який запит надсилає серверу цього блоку новий показник?"}
     choices:
