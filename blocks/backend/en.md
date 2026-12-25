@@ -64,6 +64,10 @@ enum ApiError {
 For a 500 answer, log the details on the server and send a short message. A database error text can reveal table
 names and queries.
 
+Not every error answer comes from your code. This is the way of `POST /books` in the example:
+
+[Who answers a request, and with which code](pictures.yaml#request)
+
 ## Databases with sqlx
 
 ```rust
