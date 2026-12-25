@@ -50,6 +50,10 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
   else. Ask only what the block teaches, explain each answer, and keep the right choice from being the longest. Code in
   a question compiles, fails or prints exactly as stated: run it with the course's toolchain first. A question never
   reuses the name of an exercise function.
+- `pictures.yaml` (`format: pictures/1`): diagrams that Atlas draws into the text. In every language file a paragraph of
+  its own, `[<caption>](pictures.yaml#<id>)`, says where. A picture has `id`, `words` (all it shows, in words),
+  `elements` and `relations`; its texts are one per language, and it fits a phone. Copy
+  `blocks/backend/pictures.yaml` to start. Add one only if it says something faster than a sentence.
 - `self-check.<lang>.md` and `hints.<lang>.md` exist in every language with the same questions; a `quiz.yaml` can take
   the place of the self-check, and a hint never holds code of the solution.
 - An exercise to write is a function with a doc comment `/// Exercise <n>.` and only `todo!()`; its test is
