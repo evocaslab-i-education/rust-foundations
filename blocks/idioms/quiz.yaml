@@ -1,0 +1,89 @@
+format: quiz/1
+questions:
+  - id: swapped-newtypes
+    section: 1
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0308. Which line is the mistake?", uk: "Ця програма не компілюється з E0308. У якому рядку помилка?"}
+    code: |
+      struct UserId(u64);
+      struct OrderId(u64);
+
+      fn cancel(user: UserId, order: OrderId) -> u64 {
+          user.0 + order.0
+      }
+
+      fn main() {
+          let user = UserId(1);
+          let order = OrderId(2);
+          println!("{}", cancel(order, user));
+      }
+    choices:
+      - line: 5
+        why: {en: "Reading field `0` of each newtype is fine.", uk: "Читати поле `0` кожного нового типу можна."}
+      - line: 9
+        why: {en: "This builds a `UserId` correctly.", uk: "Тут `UserId` створено правильно."}
+      - line: 11
+        correct: true
+        why: {en: "The arguments are swapped; with bare `u64` the compiler would not notice.", uk: "Аргументи переставлені; з голими `u64` компілятор цього не помітив би."}
+  - id: mem-take
+    section: 4
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let mut lines = vec!["a", "b"];
+          let taken = std::mem::take(&mut lines);
+          println!("{} {}", taken.len(), lines.len());
+      }
+    answer: "2 0"
+    traps:
+      - answer: "2 2"
+        why: {en: "`take` moves the contents out; nothing is copied.", uk: "`take` забирає вміст; нічого не копіюється."}
+    why: {en: "`take` leaves the default value in place, here an empty `Vec`.", uk: "`take` лишає на місці типове значення, тут порожній `Vec`."}
+  - id: typestate-self
+    section: 2
+    kind: recall
+    prompt: {en: "`publish(self)` returns a published post. What happens to the draft?", uk: "`publish(self)` повертає опублікований допис. Що стає з чернеткою?"}
+    choices:
+      - id: gone
+        correct: true
+        text: {en: "It cannot be used any more", uk: "Нею вже не скористатися"}
+        why: {en: "`self` is taken by value, so using the draft again is E0382.", uk: "`self` береться за значенням, тож повторне використання дає E0382."}
+      - id: both
+        text: {en: "Both exist side by side", uk: "Обидва живуть поруч"}
+        why: {en: "Nothing was cloned.", uk: "Нічого не клонували."}
+      - id: runtime
+        text: {en: "A flag in it is checked later", uk: "Її прапорець перевіряють потім"}
+        why: {en: "The state is in the type, checked while compiling.", uk: "Стан записано в типі, його перевіряють під час компіляції."}
+  - id: non-exhaustive
+    section: 7
+    kind: recall
+    prompt: {en: "Where does `#[non_exhaustive]` on an enum force a `_` arm?", uk: "Де `#[non_exhaustive]` на переліку вимагає гілку `_`?"}
+    choices:
+      - id: other
+        correct: true
+        text: {en: "In other crates", uk: "В інших крейтах"}
+        why: {en: "Inside the defining crate the attribute changes nothing.", uk: "У крейті, де тип визначено, атрибут нічого не змінює."}
+      - id: own
+        text: {en: "Only in its own crate", uk: "Лише у своєму крейті"}
+        why: {en: "That crate knows all the variants.", uk: "Цей крейт знає всі варіанти."}
+      - id: everywhere
+        text: {en: "In every place", uk: "Усюди без винятку"}
+        why: {en: "The defining crate may still list the variants.", uk: "Крейт, що визначає тип, і далі може перелічити варіанти."}
+  - id: two-iterators
+    section: 5
+    kind: apply
+    prompt: {en: "A function returns `impl Iterator`, and its two branches build different iterator types. What fixes E0308?", uk: "Функція повертає `impl Iterator`, а дві її гілки створюють ітератори різних типів. Як виправити E0308?"}
+    choices:
+      - id: box
+        correct: true
+        text: {en: "Return `Box<dyn Iterator<..>>`", uk: "Повернути `Box<dyn Iterator<..>>`"}
+        why: {en: "`impl Trait` means one concrete type; a boxed `dyn` may hold either.", uk: "`impl Trait` означає один конкретний тип; `dyn` у `Box` вмістить будь-який із двох."}
+      - id: generic
+        text: {en: "Add a generic `<I>` to it", uk: "Додати узагальнений `<I>`"}
+        why: {en: "The caller would choose `I`, not the function.", uk: "Тоді `I` обирав би той, хто викликає, а не функція."}
+      - id: clone
+        text: {en: "Clone both iterators", uk: "Клонувати обидва ітератори"}
+        why: {en: "Their types stay different.", uk: "Їхні типи лишаться різними."}

@@ -22,6 +22,7 @@ hooks:
 check:
     uvx prek@0.5.12 run --all-files
     cargo test --workspace --locked
+    uv run --script tools/course.py lock --check --skip-unreadable
     uv run --script tools/course.py site
 
 # Lint the Markdown files.
@@ -32,11 +33,36 @@ docs:
 course:
     uv run --script tools/course.py check
 
+# Move a shared course (a `uses` alias of course.yaml) to a commit: just pin git <40-character commit>.
+pin alias commit:
+    uv run --script tools/course.py pin {{ alias }} {{ commit }}
+
+# Write course.lock.json from the pins in course.yaml.
+lock:
+    uv run --script tools/course.py lock
+
 # Build the static site into build/site.
 site:
     uv run --script tools/course.py site
 
-# HQ's gate name for the same full gate (every managed repo answers to `just q-check`).
+# Serve the site to your network from a container (needs Docker), for a school's own host: just host [port].
+host port="8080": site
+    docker run --rm -p "$1:80" -v "$PWD/build/site:/usr/share/nginx/html:ro" \
+        nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+
+# Write study packs for an AI tutor into build/packs/<lang>: just pack, just pack <block> --lang en, just pack --path standard.
+pack *args:
+    uv run --script tools/course.py pack "$@"
+
+# The course on 127.0.0.1, with feedback on open answers from a model on this machine: just serve --model <name>.
+serve *args:
+    uv run --script tools/course.py serve "$@"
+
+# Tools of the course for an AI client (MCP over stdio): `just mcp --setup` says how to add them.
+mcp *args:
+    uv run --quiet --script tools/course.py mcp "$@"
+
+# A second name of the full gate, the same in all our repos.
 q-check: check
 
 # Print the changelog section for a release from the commits' `changelog:` lines: just changelog v0.2.0 [since-ref].

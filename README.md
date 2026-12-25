@@ -19,14 +19,17 @@ just check
 ```
 
 `just check` runs the full gate and `just site` builds the pages into `build/site/`.
+To read without a network, download the zip from the first page of the site, unpack it and open `index.html`.
+A school can host the site itself: `just host` serves it on port 8080 of the machine (needs Docker), or copy
+`build/site/` to any web server. The pages are static files and collect nothing.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `course.yaml` | the course map: blocks and paths |
-| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, hints and self-check, examples, exercises |
-| `tools/course.py` | the structure check, the site and the changelog |
+| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, quiz, hints and self-check, examples, exercises |
+| `tools/course*.py` | the structure check, the site with quizzes, repetition and progress, study packs and the changelog; copied from the course template (`.copier-answers.yml` names the commit) |
 
 ## Use with AI agents
 

@@ -26,14 +26,30 @@ blocks:
     tags: [rust]
     status: draft
     title: {uk: "Помилки: глибше", en: "Errors, deeper"}
+    deepens:
+      block: errors
+      adds:
+        uk: "Трейт `Error` і ланцюжок причин, перетворення через `From`, крейти `thiserror` та `anyhow`."
+        en: "The `Error` trait and cause chains, conversion with `From`, the crates `thiserror` and `anyhow`."
     importance: optional
     needed_by:
       - block: backend
         when:
           uk: "Помилка сховища має зберегти причину для журналу й сховати її від клієнта."
           en: "A storage error must keep its cause for the log and hide it from the client."
-  - {id: ownership-deep, kind: lesson, level: 2, requires: [ownership], provides: [rust-ownership-deep], tags: [rust],
-     status: draft, title: {uk: "Володіння: глибше", en: "Ownership, deeper"}}
+  - id: ownership-deep
+    kind: lesson
+    level: 2
+    requires: [ownership]
+    provides: [rust-ownership-deep]
+    tags: [rust]
+    status: draft
+    title: {uk: "Володіння: глибше", en: "Ownership, deeper"}
+    deepens:
+      block: ownership
+      adds:
+        uk: "Часи життя, `Box`, `Rc` та `Arc`, комірки, `Cow`, перетворення типів і `Pin`."
+        en: "Lifetimes, `Box`, `Rc` and `Arc`, cells, `Cow`, conversions and `Pin`."
   - {id: traits, kind: lesson, level: 2, requires: [ownership-deep], provides: [rust-traits], tags: [rust],
      status: draft, title: {uk: "Трейти й типи", en: "Traits and types"}}
   - {id: idioms, kind: lesson, level: 3, requires: [traits], provides: [rust-idioms], tags: [rust],

@@ -1,4 +1,4 @@
-# What this repo needs, by context. Schema and rules: HQ practices/needs-by-context.md.
+# What this repo needs, by context.
 version: 1
 needs:
   - kind: tool
@@ -15,7 +15,7 @@ needs:
     level: required
     why: runs the course tools and the gate
     check: command
-    fix: "https://docs.astral.sh/uv/getting-started/installation/ (Windows: winget install --id astral-sh.uv)"
+    fix: "macOS/Linux: curl -LsSf https://astral.sh/uv/install.sh | sh; Windows: winget install --id astral-sh.uv"
 
   - kind: tool
     name: just

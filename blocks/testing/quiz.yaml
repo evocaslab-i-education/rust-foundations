@@ -1,0 +1,107 @@
+format: quiz/1
+questions:
+  - id: feature-off
+    section: 7
+    kind: predict
+    type: output
+    prompt: {en: "The package declares the feature `verbose`, and you run it without any feature flag (it is not a default). What does this print?", uk: "Пакет оголошує можливість `verbose`, а ви запускаєте його без прапорців (типовою вона не є). Що надрукується?"}
+    code: |
+      fn main() {
+          if cfg!(feature = "verbose") {
+              println!("details");
+          } else {
+              println!("short");
+          }
+      }
+    answer: "short"
+    traps:
+      - answer: "details"
+        why: {en: "A declared feature is off until something turns it on.", uk: "Оголошена можливість вимкнена, доки її не ввімкнуть."}
+    why: {en: "`cfg!` is `false` for a feature that is not on.", uk: "Для невімкненої можливості `cfg!` дає `false`."}
+  - id: missing-use
+    section: 10
+    kind: apply
+    type: line
+    prompt: {en: "`cargo test` reports E0425 (cannot find function). After which line is something missing?", uk: "`cargo test` повідомляє E0425 (функцію не знайдено). Після якого рядка чогось бракує?"}
+    code: |
+      pub fn add(a: u32, b: u32) -> u32 {
+          a + b
+      }
+
+      #[cfg(test)]
+      mod tests {
+          #[test]
+          fn adds() {
+              assert_eq!(add(2, 2), 4);
+          }
+      }
+
+      fn main() {}
+    choices:
+      - line: 1
+        why: {en: "The function itself is correct and needs nothing inside.", uk: "Сама функція правильна, і всередині їй нічого не треба."}
+      - line: 6
+        correct: true
+        why: {en: "Inside the module `tests`, `use super::*;` makes `add` visible.", uk: "Усередині модуля `tests` потрібне `use super::*;`, щоб він бачив `add`."}
+      - line: 13
+        why: {en: "An empty `main` has nothing to do with the test.", uk: "Порожній `main` не стосується тесту."}
+  - id: integration-sees
+    section: 2
+    kind: recall
+    prompt: {en: "What can a test file in `tests/` use from your library?", uk: "Що з вашої бібліотеки бачить тестовий файл у `tests/`?"}
+    choices:
+      - id: public
+        correct: true
+        text: {en: "Only its public API", uk: "Лише публічний API"}
+        why: {en: "Each file is a separate crate.", uk: "Кожен файл є окремим крейтом."}
+      - id: private
+        text: {en: "Also its private items", uk: "Також приватні елементи"}
+        why: {en: "Those are reachable from tests inside the module.", uk: "До них дістаються тести всередині модуля."}
+      - id: main
+        text: {en: "Whatever `main.rs` defines", uk: "Усе, що є в `main.rs`"}
+        why: {en: "A binary crate cannot be imported.", uk: "Бінарний крейт імпортувати не можна."}
+  - id: fake-clock
+    section: 5
+    kind: apply
+    prompt: {en: "A rule depends on the current time and is hard to test. What does the block advise?", uk: "Правило залежить від поточного часу, і його важко тестувати. Що радить блок?"}
+    choices:
+      - id: trait
+        correct: true
+        text: {en: "A trait for the clock and a fake", uk: "Трейт для годинника та підміну"}
+        why: {en: "The test gives fixed values, and the logic runs without the outside world.", uk: "Тест дає сталі значення, і логіка працює без зовнішнього світу."}
+      - id: sleep
+        text: {en: "A test that waits until the right time comes", uk: "Тест, що чекає, доки настане потрібний час"}
+        why: {en: "It would be slow and could still fail.", uk: "Він був би повільний і все одно міг би впасти."}
+      - id: skip
+        text: {en: "Leaving that rule untested", uk: "Не тестувати це правило"}
+        why: {en: "The boundary can be replaced, so the rule can be tested.", uk: "Межу можна підмінити, тож правило тестується."}
+  - id: additive
+    section: 7
+    kind: recall
+    prompt: {en: "Why must a feature only add things?", uk: "Чому можливість (feature) має лише додавати?"}
+    choices:
+      - id: unify
+        correct: true
+        text: {en: "Requested features are combined", uk: "Запитані можливості об'єднуються"}
+        why: {en: "Two users of one library get the union of what they ask for.", uk: "Двоє користувачів однієї бібліотеки отримують об'єднання того, що просили."}
+      - id: lock
+        text: {en: "`Cargo.lock` cannot store less", uk: "`Cargo.lock` не зберігає меншого"}
+        why: {en: "The lock file records versions.", uk: "Файл фіксації записує версії."}
+      - id: tests
+        text: {en: "Tests always turn all of them on", uk: "Тести завжди вмикають усі"}
+        why: {en: "They turn on only the default ones unless told otherwise.", uk: "Без вказівки вмикаються лише типові."}
+  - id: nextest-doc
+    section: 8
+    kind: recall
+    prompt: {en: "Which tests does `cargo nextest run` not run?", uk: "Які тести не запускає `cargo nextest run`?"}
+    choices:
+      - id: doc
+        correct: true
+        text: {en: "Documentation tests", uk: "Тести в документації"}
+        why: {en: "Keep `cargo test --doc` beside it.", uk: "Тримайте поруч `cargo test --doc`."}
+      - id: integration
+        text: {en: "Integration tests", uk: "Інтеграційні тести"}
+        why: {en: "It runs them.", uk: "Їх він запускає."}
+      - id: unit
+        text: {en: "Unit tests", uk: "Модульні тести"}
+        why: {en: "It runs them, each in its own process.", uk: "Їх він запускає, кожен в окремому процесі."}

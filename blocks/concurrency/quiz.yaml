@@ -1,0 +1,93 @@
+format: quiz/1
+questions:
+  - id: spawn-borrow
+    section: 1
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0373 (the closure may outlive the function). Which line needs `move`?", uk: "Ця програма не компілюється з E0373 (замикання може пережити функцію). Якому рядку потрібне `move`?"}
+    code: |
+      use std::thread;
+
+      fn main() {
+          let values = vec![1, 2, 3];
+          let handle = thread::spawn(|| values.len());
+          println!("{:?}", handle.join());
+      }
+    choices:
+      - line: 4
+        why: {en: "Creating the vector is fine.", uk: "Створення вектора правильне."}
+      - line: 5
+        correct: true
+        why: {en: "A spawned thread may outlive `main`'s locals, so the closure must own `values`: `move ||`.", uk: "Породжений потік може пережити локальні змінні, тож замикання мусить володіти `values`: `move ||`."}
+      - line: 6
+        why: {en: "`join` waits for the thread; the compiler refuses earlier.", uk: "`join` чекає на потік; компілятор відмовляє раніше."}
+  - id: channel-drop
+    section: 2
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      use std::sync::mpsc;
+      use std::thread;
+
+      fn main() {
+          let (sender, receiver) = mpsc::channel();
+          let producer = thread::spawn(move || {
+              for n in 1..=3 {
+                  sender.send(n).unwrap();
+              }
+          });
+          let total: u32 = receiver.iter().sum();
+          producer.join().unwrap();
+          println!("total {total}");
+      }
+    answer: "total 6"
+    traps:
+      - answer: "total 1"
+        why: {en: "The loop over the receiver goes on until every sender is dropped.", uk: "Цикл по приймачу триває, доки не зникнуть усі відправники."}
+    why: {en: "The only sender moved into the thread and is dropped when it ends, so the sum stops after 3.", uk: "Єдиний відправник переміщений у потік і зникає з його кінцем, тож сума зупиняється після 3."}
+  - id: future-lazy
+    section: 4
+    kind: recall
+    prompt: {en: "What happens when you call an `async fn` and never await the result?", uk: "Що станеться, якщо викликати `async fn` і так і не зробити `.await`?"}
+    choices:
+      - id: nothing
+        correct: true
+        text: {en: "Its body does not run", uk: "Її тіло не виконується"}
+        why: {en: "The call only makes a future, which does nothing until driven.", uk: "Виклик лише створює future, яка нічого не робить, доки її не виконують."}
+      - id: thread
+        text: {en: "It runs on a new thread", uk: "Вона біжить у новому потоці"}
+        why: {en: "No thread is made for a future.", uk: "Під future потік не створюється."}
+      - id: now
+        text: {en: "It runs at once to the end", uk: "Вона одразу виконується до кінця"}
+        why: {en: "That is an ordinary function.", uk: "Так поводиться звичайна функція."}
+  - id: blocking
+    section: 6
+    kind: apply
+    prompt: {en: "A task has to do a long computation. Where should it run?", uk: "Задача має виконати довге обчислення. Де його запустити?"}
+    choices:
+      - id: blocking
+        correct: true
+        text: {en: "In `spawn_blocking`", uk: "У `spawn_blocking`"}
+        why: {en: "It does not hold a runtime thread that other tasks need.", uk: "Так воно не займає потік runtime, потрібний іншим задачам."}
+      - id: inline
+        text: {en: "Right in the task", uk: "Прямо в задачі"}
+        why: {en: "Other tasks on that thread would wait.", uk: "Інші задачі на цьому потоці чекали б."}
+      - id: sleep
+        text: {en: "After `tokio::time::sleep`", uk: "Після `tokio::time::sleep`"}
+        why: {en: "Waiting first does not move the work anywhere.", uk: "Пауза перед роботою нікуди її не переносить."}
+  - id: select-drops
+    section: 5
+    kind: recall
+    prompt: {en: "`tokio::select!` got the first result. What happens to the other futures?", uk: "`tokio::select!` отримав перший результат. Що з рештою future?"}
+    choices:
+      - id: dropped
+        correct: true
+        text: {en: "They are dropped, so cancelled", uk: "Їх знищено, тобто скасовано"}
+        why: {en: "Ask what is lost when a future stops at its `.await`.", uk: "Запитуйте, що втрачається, коли future зупиняється на своєму `.await`."}
+      - id: finish
+        text: {en: "They finish in the background", uk: "Вони доробляються у тлі"}
+        why: {en: "That is what a spawned task does.", uk: "Так поводиться породжена задача."}
+      - id: pause
+        text: {en: "They wait for the next call", uk: "Вони чекають наступного виклику"}
+        why: {en: "A dropped future is gone.", uk: "Знищена future зникає."}

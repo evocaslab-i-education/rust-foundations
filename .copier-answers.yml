@@ -1,0 +1,7 @@
+# Written by copier; `copier update` reads it. Do not edit.
+_commit: 1a32179
+_src_path: gh:evocaslab-i-education/course-template
+name: rust-foundations
+owner: evocaslab-i-education
+title: Rust Foundations
+toolchain: rust

@@ -1,0 +1,112 @@
+format: quiz/1
+questions:
+  - id: config-lookup
+    section: 1
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn seats(lookup: impl Fn(&str) -> Option<String>) -> Result<u32, String> {
+          let name = "BOOKINGS__SEATS";
+          match lookup(name) {
+              None => Ok(10),
+              Some(text) => text.parse().map_err(|_| format!("{name} is not a number")),
+          }
+      }
+
+      fn main() {
+          println!("{:?}", seats(|_| None));
+          println!("{:?}", seats(|_| Some("many".to_string())));
+      }
+    answer: |
+      Ok(10)
+      Err("BOOKINGS__SEATS is not a number")
+    traps:
+      - answer: |
+          Ok(10)
+          Ok(10)
+        why: {en: "A wrong value must not be replaced by the default without a word.", uk: "Хибне значення не можна мовчки замінити на типове."}
+    why: {en: "Missing gives the safe default; wrong stops with the name of the variable.", uk: "Відсутнє дає безпечне типове значення; хибне зупиняє з назвою змінної."}
+  - id: env-in-test
+    section: 1
+    kind: apply
+    type: line
+    prompt: {en: "By the rules of this block, which line makes `seats` hard to test without changing the environment?", uk: "За правилами цього блоку, який рядок заважає тестувати `seats`, не змінюючи середовище?"}
+    code: |
+      fn seats() -> u32 {
+          let text = std::env::var("BOOKINGS__SEATS").ok();
+          let value = text.and_then(|t| t.parse().ok());
+          value.unwrap_or(10)
+      }
+
+      fn main() {
+          println!("{}", seats());
+      }
+    choices:
+      - line: 2
+        correct: true
+        why: {en: "It reads the real environment, shared by all tests. Take a lookup function as a parameter.", uk: "Він читає справжнє середовище, спільне для всіх тестів. Приймайте функцію пошуку параметром."}
+      - line: 3
+        why: {en: "Parsing text is easy to test.", uk: "Розбір тексту тестувати легко."}
+      - line: 8
+        why: {en: "`main` is not what the test calls.", uk: "Тест викликає не `main`."}
+  - id: liveness-database
+    section: 3
+    kind: apply
+    prompt: {en: "Why should the liveness check not ask the database?", uk: "Чому перевірка живості (liveness) не має питати базу даних?"}
+    choices:
+      - id: restart
+        correct: true
+        text: {en: "One database fault restarts all", uk: "Один збій бази перезапустить усе"}
+        why: {en: "A failed liveness check restarts the process; readiness is the place for dependencies.", uk: "Невдала перевірка живості перезапускає процес; для залежностей є перевірка готовності."}
+      - id: slow
+        text: {en: "A database is not able to answer such a question", uk: "База даних узагалі не вміє на таке відповідати"}
+        why: {en: "It could; the trouble is what the platform does next.", uk: "Уміє; біда в тому, що платформа зробить далі."}
+      - id: log
+        text: {en: "The answer would not be logged", uk: "Відповідь не потрапить у журнал"}
+        why: {en: "Logging has nothing to do with it.", uk: "Журнал тут ні до чого."}
+  - id: shutdown-signal
+    section: 5
+    kind: recall
+    prompt: {en: "What does a good service do on `SIGTERM`?", uk: "Що робить добрий сервіс на `SIGTERM`?"}
+    choices:
+      - id: drain
+        correct: true
+        text: {en: "Finishes open requests, exits", uk: "Доробляє відкриті запити й виходить"}
+        why: {en: "It stops accepting new ones; `SIGKILL` comes after a grace period.", uk: "Нових не приймає; `SIGKILL` прийде після відведеного часу."}
+      - id: exit
+        text: {en: "Exits at once and drops the open requests", uk: "Виходить одразу й кидає всі відкриті запити"}
+        why: {en: "Clients would lose their work.", uk: "Клієнти втратили б свою роботу."}
+      - id: ignore
+        text: {en: "Ignores it and keeps serving", uk: "Ігнорує й далі обслуговує"}
+        why: {en: "Then `SIGKILL` cuts everything off.", uk: "Тоді `SIGKILL` усе обірве."}
+  - id: labels
+    section: 3
+    kind: apply
+    prompt: {en: "Which label must not go into a metric?", uk: "Яку мітку не можна класти в метрику?"}
+    choices:
+      - id: name
+        correct: true
+        text: {en: "The name a user typed", uk: "Ім'я, яке ввів користувач"}
+        why: {en: "Every new value makes a new series, without a bound.", uk: "Кожне нове значення створює новий ряд, і меж цьому немає."}
+      - id: method
+        text: {en: "The HTTP method of the request", uk: "Метод HTTP, яким прийшов запит"}
+        why: {en: "There are only a few of them.", uk: "Їх лише кілька."}
+      - id: status
+        text: {en: "The status class", uk: "Клас коду стану"}
+        why: {en: "The set is small and fixed.", uk: "Набір малий і сталий."}
+  - id: entrypoint-signal
+    section: 6
+    kind: recall
+    prompt: {en: "Why does the Dockerfile write `ENTRYPOINT` in the list form?", uk: "Навіщо в Dockerfile `ENTRYPOINT` записано списком?"}
+    choices:
+      - id: signal
+        correct: true
+        text: {en: "The program gets `SIGTERM` itself", uk: "Щоб `SIGTERM` дістався програмі"}
+        why: {en: "No shell stands between Docker and the program.", uk: "Між Docker і програмою немає оболонки."}
+      - id: cache
+        text: {en: "The next build of the image is then faster", uk: "Щоб наступне збирання образу було швидшим"}
+        why: {en: "That is the job of the cache mounts.", uk: "Це роблять кеш-монтування."}
+      - id: user
+        text: {en: "The service then is not root", uk: "Щоб сервіс не був root"}
+        why: {en: "The user is chosen separately.", uk: "Користувача задають окремо."}
