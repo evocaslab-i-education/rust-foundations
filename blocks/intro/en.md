@@ -253,6 +253,9 @@ Your program now does what [`code/src/main.rs`](code/src/main.rs) does.
 
 ## 5. Your turn
 
+The second task takes and gives text. `&str` is a borrowed text (its arguments), `String` is a text of your own:
+`"hello".to_string()` makes one, and `format!("total {sum}")` builds one with a value inside.
+
 Three tasks on other subjects: change from a payment, and the time between two moments. Replace each `todo!()` in
 [`code/src/lib.rs`](code/src/lib.rs) and check from the course folder:
 

@@ -545,6 +545,9 @@ one may do it. The compiler does not say that here; remember it when `post(...)`
 
 ## 5. Your turn
 
+Two tools for them: `text.trim()` removes the spaces at both ends, and `for item in list.iter_mut()` lets you change the
+elements of a list while you walk over it.
+
 Four tasks on another subject, the score board of a quiz, in [`code/src/lib.rs`](code/src/lib.rs). Their tests send
 requests to the routes without a network:
 
