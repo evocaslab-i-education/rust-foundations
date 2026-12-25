@@ -1,14 +1,10 @@
 # Architecture
 
-```mermaid
-flowchart LR
-  map[course.yaml] --> tool[tools/course.py]
-  blocks[blocks/ID: texts, examples, exercises] --> tool
-  tool --> site[build/site: static pages]
-  blocks --> cargo[cargo workspace: examples and exercise tests]
-  cargo --> ci[CI: just check]
-  tool --> ci
-```
+![The course tool reads course.yaml and the blocks, builds the static site, and CI runs just check.](architecture/parts.svg)
+
+Atlas draws the picture from [pictures.yaml](architecture/pictures.yaml): change the model, then run
+`uv run --script tools/course.py architecture` (the command comes with `copier update`; then `just check` also
+refuses an old picture).
 
 `course.yaml` is the catalogue of atomic blocks and the paths through it. Each block holds its texts and one crate.
 `tools/course.py` checks the structure and builds the site; the block format and the exercise rules are in
