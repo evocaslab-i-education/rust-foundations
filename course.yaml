@@ -31,8 +31,8 @@ blocks:
        uk: "Урок тепер про додавання показників у файл; часи життя, розумні вказівники та інше — у блоці «Володіння: глибше».",
        en: "The lesson now adds readings to a file; lifetimes, smart pointers and more moved to “Ownership, deeper”."}},
      {version: 3, date: "2026-12-25", kind: fix, text: {
-       uk: "Сказано повернути функцію `add` після експерименту.",
-       en: "Said to restore the `add` function after the experiment."}}]}
+       uk: "Сказано повернути функцію `add` після експерименту. Команди запуску тепер самі створюють папку `target`.",
+       en: "Said to restore the `add` function after the experiment. The run commands now create the `target` folder themselves."}}]}
   - {id: errors, kind: lesson, level: 2, version: 3, requires: [ownership], provides: [rust-error-handling], tags: [rust],
      status: draft, title: {uk: "Обробка помилок", en: "Error handling"},
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
@@ -44,8 +44,8 @@ blocks:
   - {id: web-first, kind: lesson, level: 2, version: 2, requires: [errors], provides: [rust-web-first], tags: [rust, web],
      status: draft, title: {uk: "Перший вебсервіс", en: "A first web service"},
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
-       uk: "Перед вправами згадано trim та iter_mut.",
-       en: "Mentioned trim and iter_mut before the exercises."}}]}
+       uk: "Перед вправами згадано trim та iter_mut. Команди запуску тепер самі створюють папку `target`.",
+       en: "Mentioned trim and iter_mut before the exercises. The run commands now create the `target` folder themselves."}}]}
   - id: errors-deep
     kind: lesson
     level: 3
@@ -71,8 +71,8 @@ blocks:
     requires: [ownership]
     version: 2
     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
-      uk: "Коротко пояснено методи, self, трейти й потоки, потрібні в цьому блоці.",
-      en: "Briefly explained methods, self, traits and threads that this block uses."}}]
+      uk: "Коротко пояснено методи, self, трейти й потоки, потрібні в цьому блоці. Уточнено, коли проходити цей блок.",
+      en: "Briefly explained methods, self, traits and threads that this block uses. Made clear when to take this block."}}]
     provides: [rust-ownership-deep]
     tags: [rust]
     status: draft

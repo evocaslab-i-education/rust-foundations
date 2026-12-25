@@ -19,6 +19,7 @@
 У теці курсу запустіть сервер на копії даних:
 
 ```bash
+mkdir -p target
 cp blocks/web-first/code/data/readings.txt target/web.txt
 cargo run -p web-first -- target/web.txt serve
 ```

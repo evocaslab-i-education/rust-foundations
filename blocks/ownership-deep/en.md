@@ -3,7 +3,7 @@
 > **You need first:** [Ownership and memory](../ownership/en.md).
 
 Lifetimes, smart pointers, interior mutability, `Cow`, conversions and `Pin`. You need this block before "Traits and
-types", so take it right after "Ownership and memory". The examples are in [`code/src/main.rs`](code/src/main.rs).
+types"; in the standard course it comes after "A first web service". The examples are in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p ownership-deep

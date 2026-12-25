@@ -52,8 +52,16 @@ fn exercise_3_sum_lines() {
 #[test]
 #[ignore = "exercise"]
 fn exercise_4_error_chain() {
+    #[derive(Debug, thiserror::Error)]
+    #[error("outer")]
+    struct Outer(#[source] ConfigError);
+
     let error = ConfigError::Port(PortError::Empty);
     assert_eq!(error_chain(&error), "bad port: the port is empty");
+    assert_eq!(
+        error_chain(&Outer(error)),
+        "outer: bad port: the port is empty"
+    );
     let single = ConfigError::Missing("port");
     assert_eq!(error_chain(&single), "the key `port` is missing");
 }
@@ -74,6 +82,7 @@ fn exercise_5_parse_config() {
         Ok(String::from("app"))
     );
     assert_eq!(parse_config("port=1\noops"), Err(ConfigError::BadLine(2)));
+    assert_eq!(parse_config("port=1\n\noops"), Err(ConfigError::BadLine(3)));
     assert_eq!(parse_config("name=x"), Err(ConfigError::Missing("port")));
     assert_eq!(
         parse_config("port=0"),
@@ -117,4 +126,7 @@ fn exercise_7_exit_code() {
     let wrong = anyhow::Error::new(ConfigError::Missing("port")).context("invalid settings");
     assert_eq!(exit_code(&wrong), 2);
     assert_eq!(exit_code(&anyhow::anyhow!("something else")), 1);
+    let denied = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+    let denied = anyhow::Error::new(denied).context("cannot read");
+    assert_eq!(exit_code(&denied), 1);
 }
