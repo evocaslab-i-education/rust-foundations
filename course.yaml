@@ -13,13 +13,25 @@ description:
   en: "By the end you can build a web service in Rust that stores data, is covered by tests and is ready to run for others."
 blocks:
   - {id: intro, kind: lesson, level: 1, version: 2, requires: [], provides: [rust-first-program], tags: [rust],
-     status: draft, title: {uk: "Вступ", en: "Intro"}}
+     status: draft, title: {uk: "Вступ", en: "Intro"},
+     changes: [{version: 2, date: "2026-12-24", kind: added, text: {
+       uk: "Тепер ви крок за кроком пишете першу програму Meterbook, з вправами, підказками та самоперевіркою.",
+       en: "You now build the first Meterbook program step by step, with exercises, hints and a self-check."}}]}
   - {id: basics, kind: lesson, level: 1, version: 2, requires: [intro], provides: [rust-basics], tags: [rust],
-     status: draft, title: {uk: "Основи", en: "Basics"}}
+     status: draft, title: {uk: "Основи", en: "Basics"},
+     changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
+       uk: "Урок перебудовано: ви крок за кроком робите звіт із файлу показників, з новими вправами та підказками.",
+       en: "The lesson was rebuilt: you build a report from a file of readings step by step, with new exercises and hints."}}]}
   - {id: ownership, kind: lesson, level: 2, version: 2, requires: [basics], provides: [rust-ownership], tags: [rust],
-     status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"}}
+     status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"},
+     changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
+       uk: "Урок тепер про додавання показників у файл; часи життя, розумні вказівники та інше — у блоці «Володіння: глибше».",
+       en: "The lesson now adds readings to a file; lifetimes, smart pointers and more moved to “Ownership, deeper”."}}]}
   - {id: errors, kind: lesson, level: 2, version: 2, requires: [ownership], provides: [rust-error-handling], tags: [rust],
-     status: draft, title: {uk: "Обробка помилок", en: "Error handling"}}
+     status: draft, title: {uk: "Обробка помилок", en: "Error handling"},
+     changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
+       uk: "Блок перебудовано й поставлено одразу після володіння; thiserror, anyhow і причини — у «Помилки: глибше».",
+       en: "The block was rebuilt and now follows ownership; thiserror, anyhow and cause chains are in “Errors, deeper”."}}]}
   - {id: web-first, kind: lesson, level: 2, requires: [errors], provides: [rust-web-first], tags: [rust, web],
      status: draft, title: {uk: "Перший вебсервіс", en: "A first web service"}}
   - id: errors-deep
@@ -65,9 +77,15 @@ blocks:
   - {id: concurrency, kind: lesson, level: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"}}
   - {id: backend, version: 2, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
-     tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"}}
+     tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"},
+     changes: [{version: 2, date: "2026-12-24", kind: added, text: {
+       uk: "Типи запитів тепер відхиляють невідомі поля (serde deny_unknown_fields), і текст пояснює чому.",
+       en: "Request types now refuse unknown fields (serde deny_unknown_fields), and the text explains why."}}]}
   - {id: service, version: 2, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
-     status: draft, title: {uk: "Промисловий сервіс", en: "Production service"}}
+     status: draft, title: {uk: "Промисловий сервіс", en: "Production service"},
+     changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
+       uk: "Приклад тепер бронює місця: префікси в назвах налаштувань, суворі запити, менший контейнер із перевіркою стану.",
+       en: "The example now books seats, with prefixed settings, strict requests and a smaller container with a health check."}}]}
   - {id: capstone, kind: practice, level: 4, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"}}
 paths:
