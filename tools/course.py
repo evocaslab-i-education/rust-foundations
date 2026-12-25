@@ -6,348 +6,45 @@
 """Check a course (format `course/1`), build its site and print its changelog.
 
 Usage:
-    course.py check [--root DIR]          the structure of course.yaml, the blocks and the paths
+    course.py check [--root DIR] [--json] the structure of course.yaml, the blocks and the paths
+    course.py agent-help                  commands, exit codes and the JSON shape, for an AI agent
     course.py site [--root DIR] [--out D] static HTML in build/site, one tree per language
+    course.py pack [BLOCK | --path ID]    study packs for an AI tutor, in build/packs
+    course.py quiz --draft BLOCK          quiz.yaml from a block's self-check, with gaps to fill
+    course.py serve [--model NAME]        the site on 127.0.0.1 with feedback from a local model
+    course.py mcp [--setup --lang uk]     tools for an AI client, MCP over stdio
+    course.py pin ALIAS COMMIT            move a `uses` source to a commit
+    course.py lock [--check]              write course.lock.json from the pins, or compare
+    course.py links                       open the public `see` links without signing in
     course.py changelog TAG [SINCE]       the release section from the commits' `changelog:` lines
+
+`check` reads only this folder, so it cannot prove that the lock tells the truth about a source;
+`lock --check` compares them (`--skip-unreadable`: only those this machine can read). `pin`, `lock`
+and `site` read other course repos with git (your own access) and keep them in
+~/.cache/course-tool. Environment: COURSE_CACHE (the cache folder),
+COURSE_GIT_BASE (default https://github.com).
 """
 
 import argparse
-import html
 import re
-import shutil
-import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import NotRequired, TypedDict, cast
 
-import yaml
-from markdown_it import MarkdownIt
+from course_agent import AGENT_HELP, check_json
+from course_check import check
+from course_map import LOCK_NAME, load, load_all
+from course_markdown import QUIZ_FILE
+from course_mcp import serve_mcp, setup_text
+from course_quiz import draft
+from course_serve import DEFAULT_PORT, serve
+from course_site import build_site
+from course_sources import dead_links, git_bytes, lock_is_current, pin, write_lock
+from course_study import Wanted, local_files, write_packs
+from course_tutor import DEFAULT_URL, Tutor, model_address
 
-FORMAT = "course/1"
-KINDS = {"lesson", "practice", "setup", "reference"}
-STATUSES = {"stub", "draft", "ready"}
-COVERAGE = {"covered", "partial", "missing"}
-SOURCE_SUFFIXES = {".md", ".py", ".rs", ".toml", ".txt", ".sh", ".ps1"}
-# The "you need first" line per language: (lead, text for a block with no requirement).
-NEED_BOX = {
-    "uk": ("**Спочатку потрібно:**", "нічого, цей блок можна починати одразу."),
-    "en": ("**You need first:**", "nothing, you can start this block right away."),
-}
-FOREIGN_REF = re.compile(r"\.\./([a-z0-9-]+)/([^)\s]*)")
-SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CHANGE_LINE = re.compile(r"^changelog:[ \t]*(?P<text>.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 SEPARATOR = "\x1e"
-# Pages beside a block text: <name>.<lang>.md.
-COMPANIONS = ("hints", "self-check")
-PAGE = """<!doctype html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<style>
-:root{{color-scheme:light dark}}
-body{{max-width:46rem;margin:2rem auto;padding:0 1rem;font:1.05rem/1.6 system-ui,sans-serif}}
-pre{{overflow:auto;padding:.8rem;border:1px solid #8886;border-radius:6px}}
-table{{border-collapse:collapse}}td,th{{border:1px solid #8886;padding:.2rem .6rem}}
-</style>
-</head>
-<body>
-<nav>{nav}</nav>
-<main>
-{body}
-</main>
-</body>
-</html>
-"""
-
-
-class Block(TypedDict):
-    """One atomic block of the catalogue."""
-
-    id: str
-    kind: str
-    level: int
-    requires: list[str]
-    provides: list[str]
-    tags: list[str]
-    status: str
-    title: dict[str, str]
-    coverage: NotRequired[str]
-    slot: NotRequired[str]
-    variant: NotRequired[str]
-    version: NotRequired[int]
-
-
-class CoursePath(TypedDict):
-    """An ordered route through the blocks."""
-
-    id: str
-    title: dict[str, str]
-    blocks: list[str]
-
-
-class Course(TypedDict):
-    """The parts of course.yaml that the tools read; other keys are the course's own."""
-
-    format: str
-    course: str
-    language: str
-    languages: list[str]
-    blocks: list[Block]
-    paths: list[CoursePath]
-
-
-def load(root: Path) -> Course:
-    """Read course.yaml."""
-    return cast("Course", yaml.safe_load((root / "course.yaml").read_text(encoding="utf-8")))
-
-
-def requires_cycle(course: Course) -> list[str]:
-    """Return one cycle of `requires` as block ids (the first repeated at the end), or []."""
-    graph = {block["id"]: block["requires"] for block in course["blocks"]}
-    done: set[str] = set()
-
-    def visit(node: str, trail: list[str]) -> list[str]:
-        if node in trail:
-            return [*trail[trail.index(node) :], node]
-        if node in done or node not in graph:
-            return []
-        for following in graph[node]:
-            found = visit(following, [*trail, node])
-            if found:
-                return found
-        done.add(node)
-        return []
-
-    for start in graph:
-        found = visit(start, [])
-        if found:
-            return found
-    return []
-
-
-def need_box(course: Course, block: Block, lang: str) -> str:
-    """Return the expected "you need first" line of a block in one language."""
-    titles = {other["id"]: other["title"].get(lang, other["id"]) for other in course["blocks"]}
-    lead, nothing = NEED_BOX[lang]
-    if not block["requires"]:
-        return f"> {lead} {nothing}"
-    links = ", ".join(f"[{titles.get(r, r)}](../{r}/{lang}.md)" for r in block["requires"])
-    return f"> {lead} {links}."
-
-
-def catalogue_problems(course: Course) -> list[str]:
-    """Return what is wrong in course.yaml alone."""
-    problems: list[str] = []
-    if course.get("format") != FORMAT:
-        problems.append(f"course.yaml: expected `format: {FORMAT}`, got {course.get('format')!r}")
-    ids = [block["id"] for block in course["blocks"]]
-    problems += [f"{i}: duplicate block id" for i in sorted({i for i in ids if ids.count(i) > 1})]
-    known = set(ids)
-    places: dict[tuple[str, str], str] = {}
-    for block in course["blocks"]:
-        name = block["id"]
-        if not SLUG.match(name):
-            problems.append(f"{name}: the id is not a lower-case slug")
-        if block["kind"] not in KINDS:
-            problems.append(f"{name}: unknown kind {block['kind']}")
-        if block["status"] not in STATUSES:
-            problems.append(f"{name}: unknown status {block['status']}")
-        if not block["provides"]:
-            problems.append(f"{name}: provides nothing")
-        if block.get("version", 1) < 1:
-            problems.append(f"{name}: version starts at 1")
-        problems += [f"{name}: requires unknown {r}" for r in block["requires"] if r not in known]
-        place = (block.get("slot", name), block.get("variant", ""))
-        if place in places:
-            problems.append(f"{name}: same slot and variant as {places[place]}")
-        places[place] = name
-    cycle = requires_cycle(course)
-    if cycle:
-        problems.append(f"cyclic requires: {' -> '.join(cycle)}")
-    problems += [
-        f"path {path['id']}: unknown block {block_id}"
-        for path in course["paths"]
-        for block_id in path["blocks"]
-        if block_id not in known
-    ]
-    return problems
-
-
-def foreign_references(root: Path, course: Course, block: Block) -> list[str]:
-    """Return references into another block's files, except the text of a required block."""
-    texts = {f"{lang}.md" for lang in course["languages"]}
-    bad: list[str] = []
-    for file in sorted((root / "blocks" / block["id"]).rglob("*")):
-        if not file.is_file() or file.suffix not in SOURCE_SUFFIXES or "target" in file.parts:
-            continue
-        for match in FOREIGN_REF.finditer(file.read_text(encoding="utf-8")):
-            other, target = cast("tuple[str, str]", match.groups())
-            if other == block["id"] or (other in block["requires"] and target in texts):
-                continue
-            bad.append(f"{block['id']}: refers to {other}/{target}")
-    return bad
-
-
-def coverage_problems(root: Path, block: Block) -> list[str]:
-    """Return how the examples of a block disagree with its `coverage` and tests."""
-    folder = root / "blocks" / block["id"]
-    examples = sorted(folder.glob("ex_*.py"))
-    problems = [
-        f"{block['id']}: {example.name} has no test"
-        for example in examples
-        if not (folder / f"test_{example.name}").is_file()
-    ]
-    coverage = block.get("coverage")
-    if coverage is None:
-        return problems
-    has_code = bool(examples) or (folder / "code" / "Cargo.toml").is_file()
-    if coverage not in COVERAGE:
-        problems.append(f"{block['id']}: unknown coverage {coverage}")
-    elif coverage == "missing" and has_code:
-        problems.append(f"{block['id']}: coverage is missing, but it has examples")
-    elif coverage != "missing" and not has_code:
-        problems.append(f"{block['id']}: coverage is {coverage}, but it has no example")
-    return problems
-
-
-def file_problems(root: Path, course: Course) -> tuple[list[str], list[str]]:
-    """Return (errors, warnings) about the block folders."""
-    errors: list[str] = []
-    warnings: list[str] = []
-    listed = {block["id"] for block in course["blocks"]}
-    on_disk = {path.name for path in (root / "blocks").iterdir() if path.is_dir()}
-    errors += [f"{name}: folder is not in course.yaml" for name in sorted(on_disk - listed)]
-    errors += [f"{name}: no folder in blocks/" for name in sorted(listed - on_disk)]
-    used = {block_id for path in course["paths"] for block_id in path["blocks"]}
-    for block in course["blocks"]:
-        if block["id"] not in on_disk:
-            continue
-        for lang in course["languages"]:
-            file = root / "blocks" / block["id"] / f"{lang}.md"
-            missing = errors if block["id"] in used else warnings
-            if not block["title"].get(lang):
-                missing.append(f"{block['id']}: no title.{lang}")
-            if not file.is_file():
-                missing.append(f"{block['id']}: no {lang}.md")
-                continue
-            lines = file.read_text(encoding="utf-8").split("\n")
-            if not lines[0].startswith("# "):
-                errors.append(f"{block['id']}/{lang}.md: no title line")
-            # line 0 is the title, line 1 is blank, line 2 is the box
-            if lang in NEED_BOX and lines[2:3] != [need_box(course, block, lang)]:
-                errors.append(f"{block['id']}/{lang}.md: stale 'you need first' box")
-        errors += foreign_references(root, course, block)
-        errors += coverage_problems(root, block)
-    return errors, warnings
-
-
-def check(root: Path) -> tuple[list[str], list[str]]:
-    """Return (errors, warnings) of the whole course."""
-    course = load(root)
-    errors, warnings = file_problems(root, course)
-    return catalogue_problems(course) + errors, warnings
-
-
-def render(markdown: str) -> str:
-    """Render a block text; links to other block texts point to their pages."""
-    parser = MarkdownIt("commonmark", {"html": False}).enable("table")
-    body = cast("str", parser.render(markdown))
-    return re.sub(r'href="(?![a-z]+:)([^"#]*)\.md(#[^"]*)?"', r'href="\1.html\2"', body)
-
-
-def page(lang: str, title: str, nav: str, body: str) -> str:
-    """Wrap a body in the page layout."""
-    return PAGE.format(lang=lang, title=html.escape(title), nav=nav, body=body)
-
-
-def build_companions(root: Path, out: Path, course: Course, block: Block, lang: str) -> int:
-    """Write the pages a block text links to (hints, self-check). Return their count."""
-    pages = 0
-    for name in COMPANIONS:
-        source = root / "blocks" / block["id"] / f"{name}.{lang}.md"
-        if not source.is_file():
-            continue
-        links = [f'<a href="{lang}.html">{html.escape(block["title"].get(lang, block["id"]))}</a>']
-        links += [
-            f'<a href="{name}.{other}.html">{other}</a>'
-            for other in course["languages"]
-            if other != lang
-        ]
-        text = page(
-            lang,
-            block["title"].get(lang, block["id"]),
-            " · ".join(links),
-            render(source.read_text(encoding="utf-8")),
-        )
-        _ = (out / "blocks" / block["id"] / f"{name}.{lang}.html").write_text(
-            text, encoding="utf-8"
-        )
-        pages += 1
-    return pages
-
-
-def build_site(root: Path, out: Path) -> int:
-    """Write the site: index.html per language and one page per block. Return the page count."""
-    course = load(root)
-    marker = out / ".course-site"
-    if out.exists():
-        # The folder is cleared, so it must be an empty one or an earlier build.
-        if any(out.iterdir()) and not marker.is_file():
-            message = f"{out} is not empty and not an earlier site build"
-            raise SystemExit(message)
-        shutil.rmtree(out)
-    _ = shutil.copytree(
-        root / "blocks",
-        out / "blocks",
-        ignore=shutil.ignore_patterns("*.md", "__pycache__", "target", ".*"),
-    )
-    _ = marker.write_text("built by tools/course.py site\n", encoding="utf-8")
-    titles = {block["id"]: block["title"] for block in course["blocks"]}
-    name = course["course"]
-    pages = 0
-    for lang in course["languages"]:
-        sections: list[str] = []
-        for path in course["paths"]:
-            hrefs = {b: f"blocks/{b}/{lang}.html" for b in path["blocks"]}
-            items = "".join(
-                f'<li><a href="{href}">{html.escape(titles[b].get(lang, b))}</a></li>'
-                for b, href in hrefs.items()
-            )
-            heading = html.escape(path["title"].get(lang, path["id"]))
-            sections.append(f"<h2>{heading}</h2>\n<ol>{items}</ol>")
-        languages = " · ".join(
-            f'<a href="index.{other}.html">{other}</a>' for other in course["languages"]
-        )
-        body = f"<h1>{html.escape(name)}</h1>\n" + "\n".join(sections)
-        _ = (out / f"index.{lang}.html").write_text(
-            page(lang, name, languages, body), encoding="utf-8"
-        )
-        pages += 1
-        for block in course["blocks"]:
-            source = root / "blocks" / block["id"] / f"{lang}.md"
-            if not source.is_file():
-                continue
-            links = [f'<a href="../../index.{lang}.html">{html.escape(name)}</a>']
-            links += [
-                f'<a href="{other}.html">{other}</a>'
-                for other in course["languages"]
-                if other != lang
-            ]
-            target = out / "blocks" / block["id"] / f"{lang}.html"
-            text = page(
-                lang,
-                block["title"].get(lang, block["id"]),
-                " · ".join(links),
-                render(source.read_text(encoding="utf-8")),
-            )
-            target.parent.mkdir(parents=True, exist_ok=True)
-            _ = target.write_text(text, encoding="utf-8")
-            pages += 1 + build_companions(root, out, course, block, lang)
-    _ = shutil.copyfile(out / f"index.{course['language']}.html", out / "index.html")
-    return pages
 
 
 def entries(messages: list[str]) -> list[str]:
@@ -371,13 +68,7 @@ def section(tag: str, day: str, lines: list[str]) -> str:
 
 def git_output(root: Path, *arguments: str) -> str:
     """Run git in the course folder; an empty string when it fails."""
-    result = subprocess.run(  # noqa: S603 - fixed program, no shell
-        ["git", "-c", "core.fsmonitor=false", "-C", str(root), *arguments],  # noqa: S607 - git from PATH
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    return result.stdout if result.returncode == 0 else ""
+    return (git_bytes(root, *arguments) or b"").decode("utf-8")
 
 
 def changelog(root: Path, tag: str, since: str) -> str:
@@ -398,35 +89,186 @@ class Arguments(argparse.Namespace):
     out: Path | None = None
     tag: str = ""
     since: str = ""
+    alias: str = ""
+    block: str = ""
+    path: str = ""
+    lang: str = ""
+    commit: str = ""
+    strict: bool = False
+    compare: bool = False
+    draft: str = ""
+    port: int = 0
+    model: str = ""
+    model_url: str = ""
+    timeout: float = 0
+    json: bool = False
+    setup: bool = False
+    skip_unreadable: bool = False
 
 
-def main(argv: list[str]) -> int:
+def report(errors: list[str], line: str) -> int:
+    """Print the errors and a summary line; return the exit status."""
+    for error in errors:
+        print(error, file=sys.stderr)
+    print(line)
+    return 1 if errors else 0
+
+
+def run_lock(root: Path, *, compare: bool, skip_unreadable: bool) -> int:
+    """Write or compare the lock."""
+    if compare:
+        errors = (
+            []
+            if lock_is_current(root, skip_unreadable=skip_unreadable)
+            else [f"{LOCK_NAME} differs from the sources at their pins"]
+        )
+        return report(errors, f"course lock: {len(errors)} errors")
+    write_lock(root)
+    print(f"course lock: {LOCK_NAME} follows course.yaml")
+    return 0
+
+
+def run_pack(args: Arguments) -> int:
+    """Write the study packs that the command line names."""
+    courses = load_all(args.root)
+    lang = args.lang or courses[""]["language"]
+    out = args.out or args.root / "build" / "packs" / lang
+    lines = write_packs(args.root, courses, out, Wanted(args.block, args.path, lang))
+    print("\n".join(lines))
+    return 0
+
+
+def run_draft(root: Path, name: str) -> int:
+    """Write the quiz draft of a block; never over a file."""
+    course = load_all(root)[""]
+    if name not in {block["id"] for block in course["blocks"]}:
+        message = f"quiz: no block {name} in course.yaml"
+        raise SystemExit(message)
+    text, count = draft(name, local_files(root, name), course["languages"])
+    file = root / "blocks" / name / QUIZ_FILE
+    try:
+        with file.open("x", encoding="utf-8") as out:
+            _ = out.write(text)
+    except FileExistsError as error:
+        message = f"quiz: {file} exists; nothing written"
+        raise SystemExit(message) from error
+    noun = "question" if count == 1 else "questions"
+    print(f"quiz: {count} {noun} in {file}; write the ids and points marked TODO, then run check")
+    return 0
+
+
+def add_serve(parser: argparse.ArgumentParser) -> None:
+    """Declare the options of `serve`."""
+    _ = parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    _ = parser.add_argument("--model", default="", help="default: the first model that runs here")
+    _ = parser.add_argument(
+        "--model-url", default=DEFAULT_URL, help="an OpenAI-compatible server on this machine"
+    )
+    _ = parser.add_argument("--timeout", type=float, default=180, help="seconds for a reply")
+
+
+def add_mcp(parser: argparse.ArgumentParser) -> None:
+    """Declare the options of `mcp`."""
+    _ = parser.add_argument("--setup", action="store_true", help="print how to add it to a client")
+    _ = parser.add_argument("--lang", default="", help="the language of --setup")
+
+
+def run_mcp(args: Arguments) -> int:
+    """Serve the tools, or print how to add them to a client."""
+    if not args.setup:
+        return serve_mcp(args.root)
+    print(setup_text(args.root, args.lang or load(args.root)["language"]), end="")
+    return 0
+
+
+def run_tool(args: Arguments) -> int:
+    """Run a command that helps a learner or an author."""
+    if args.command == "pack":
+        return run_pack(args)
+    if args.command == "quiz":
+        return run_draft(args.root, args.draft)
+    if args.command == "mcp":
+        return run_mcp(args)
+    tutor = Tutor(model_address(args.model_url), args.model, args.timeout)
+    return serve(args.root, args.port, tutor)
+
+
+def main(argv: list[str] | None = None) -> int:
     """Run one subcommand."""
     parser = argparse.ArgumentParser(description="Course tools for format course/1.")
     _ = parser.add_argument("--root", type=Path, default=Path(), help="the course folder")
     commands = parser.add_subparsers(dest="command", required=True)
-    _ = commands.add_parser("check", help="check course.yaml, the blocks and the paths")
+    checker = commands.add_parser("check", help="check course.yaml, the blocks and the paths")
+    _ = checker.add_argument("--json", action="store_true", help="print the findings as JSON")
+    _ = commands.add_parser("agent-help", help="commands and JSON shape, for an AI agent")
     site = commands.add_parser("site", help="build the static site")
     _ = site.add_argument("--out", type=Path, help="default: build/site")
+    _ = site.add_argument(
+        "--strict",
+        action="store_true",
+        help="fail when a shared block cannot be read (for a deploy)",
+    )
+    pack = commands.add_parser(
+        "pack", help="write study packs for an AI tutor: a block, a path or the whole course"
+    )
+    chosen = pack.add_mutually_exclusive_group()
+    _ = chosen.add_argument("block", nargs="?", default="", help="default: the whole course")
+    _ = chosen.add_argument("--path", default="", help="the blocks of one path and an index")
+    _ = pack.add_argument("--lang", default="", help="default: the language of the course")
+    _ = pack.add_argument("--out", type=Path, help="default: build/packs/<lang>")
+    quiz = commands.add_parser("quiz", help="start a quiz from the self-check of a block")
+    _ = quiz.add_argument("--draft", required=True, metavar="BLOCK")
+    add_serve(commands.add_parser("serve", help="the site here, with a local model (a draft)"))
+    add_mcp(commands.add_parser("mcp", help="tools for an AI client (MCP over stdio)"))
+    move = commands.add_parser("pin", help="move a `uses` source to a commit")
+    _ = move.add_argument("alias")
+    _ = move.add_argument("commit")
+    lock = commands.add_parser("lock", help=f"write {LOCK_NAME} from the pins")
+    _ = lock.add_argument(
+        "--check", dest="compare", action="store_true", help="compare, write nothing"
+    )
+    _ = lock.add_argument(
+        "--skip-unreadable",
+        action="store_true",
+        help="with --check: warn about a source without access and compare the others",
+    )
+    _ = commands.add_parser("links", help="open the public `see` links without signing in")
     log = commands.add_parser("changelog", help="print a release section")
     _ = log.add_argument("tag")
     _ = log.add_argument("since", nargs="?", default="")
     args = parser.parse_args(argv, namespace=Arguments())
     if args.command == "site":
         out = args.out or args.root / "build" / "site"
-        print(f"site: {build_site(args.root, out)} pages in {out}")
+        print(f"site: {build_site(args.root, out, strict=args.strict)} pages in {out}")
         return 0
-    if args.command == "changelog":
-        print(changelog(args.root, args.tag, args.since), end="")
+    if args.command in {"changelog", "pin"}:
+        if args.command == "pin":
+            pin(args.root, args.alias, args.commit)
+        else:
+            print(changelog(args.root, args.tag, args.since), end="")
         return 0
+    if args.command in {"pack", "quiz", "serve", "mcp"}:
+        return run_tool(args)
+    if args.command == "lock":
+        return run_lock(args.root, compare=args.compare, skip_unreadable=args.skip_unreadable)
+    if args.command == "links":
+        dead = dead_links(load(args.root))
+        return report(dead, f"course links: {len(dead)} errors")
+    return run_check(args)
+
+
+def run_check(args: Arguments) -> int:
+    """Run `check`, as lines or as JSON, or print `agent-help`."""
+    if args.command == "agent-help":
+        print(AGENT_HELP, end="")
+        return 0
+    if args.json:
+        return check_json(args.root)
     errors, warnings = check(args.root)
     for warning in warnings:
         print(f"warning: {warning}", file=sys.stderr)
-    for error in errors:
-        print(error, file=sys.stderr)
-    print(f"course check: {len(errors)} errors, {len(warnings)} warnings")
-    return 1 if errors else 0
+    return report(errors, f"course check: {len(errors)} errors, {len(warnings)} warnings")
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())

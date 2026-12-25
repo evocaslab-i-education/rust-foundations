@@ -52,7 +52,10 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
   reuses the name of an exercise function.
 - `self-check.<lang>.md` and `hints.<lang>.md` exist in every language with the same questions; a `quiz.yaml` can take
   the place of the self-check, and a hint never holds code of the solution.
-- An exercise is a function with a doc comment `/// Exercise <n>.` and only `todo!()`; its test is `exercise_<n>_..`
-  in a test file with `exercise` in the name.
+- An exercise to write is a function with a doc comment `/// Exercise <n>.` and only `todo!()`; its test is
+  `exercise_<n>_..` in a test file with `exercise` in the name.
+- An exercise to complete gives a part of the body: `/// Exercise <n> (complete).`, then given code with one `todo!()`
+  gap or more. It is solved when no gap is left. Check that a test fails while a gap is left: the tool cannot see
+  that.
 - `slot` (default: the id) is the stable identity that progress in an LMS attaches to: never rename it. Raise
   `version` when a learner who finished the block should look again.

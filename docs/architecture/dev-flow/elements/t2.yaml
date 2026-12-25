@@ -3,4 +3,4 @@ kind: component
 name: "T2 land gate"
 tags: [tier]
 lane: Land
-description: "`just check` (every hook on all files, then `cargo test` and the site build) on the merged tree; CI runs the same recipe with a pinned `just` (.github/workflows/check.yml), on a GitHub-hosted runner by written exception. On a pull request, autofix.yml commits what the fixers change and gates that commit by calling check.yml."
+description: "`just check` (every hook on all files, the tests, course.lock.json against the sources it can read, the site) on the merged tree; CI runs the same recipe (.github/workflows/check.yml). On a pull request, autofix.yml commits what the fixers change and gates that commit."
