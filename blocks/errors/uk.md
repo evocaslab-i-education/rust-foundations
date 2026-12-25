@@ -416,6 +416,8 @@ error[E0277]: `?` couldn't convert the error to `AppError`
 
 ## 5. Ваша черга
 
+Один інструмент для них: `text.split_once(':')` ділить текст на першій `:` і дає `Option<(&str, &str)>`.
+
 Чотири задачі на іншу тему, час доби, у [`code/src/lib.rs`](code/src/lib.rs):
 
 ```bash

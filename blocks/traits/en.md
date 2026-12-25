@@ -10,6 +10,9 @@ cargo run -p traits
 cargo test -p traits
 ```
 
+A **module** (`mod name { ... }`) groups code. What is inside is private: other modules see only what is marked `pub`.
+This holds for functions, types and the fields of a struct.
+
 ## Traits
 
 ```rust
@@ -75,7 +78,7 @@ several threads may use `&T`; that is the same as `&T: Send`. The compiler imple
 fields are `Send` or `Sync`.
 
 `Rc<T>` is neither, because its counter is not atomic. `Cell<T>` is `Send` (for a `Send` `T`) but not `Sync`. When
-you spawn a thread with a value that is not `Send`, the compiler refuses the program. Data races are therefore
+you spawn a thread with a value that is not `Send`, the compiler refuses the program. A **data race** is two threads using the same data at once while at least one writes. Data races are therefore
 compile errors, not bugs that appear sometimes.
 
 ## `PhantomData`
@@ -95,6 +98,16 @@ Derive what you need: `#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, O
   declared (or by their numbers, if you assign them).
 - `Default` gives a starting value; `Drop` runs code when a value is destroyed; `Iterator` needs only `next` and
   gives dozens of adapters such as `map`, `filter` and `sum`.
+
+`Display` for a time of day, with two digits for the minutes (`{:02}`):
+
+```rust
+impl std::fmt::Display for Clock {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}:{:02}", self.hours, self.minutes) // 7:05
+    }
+}
+```
 
 ## Operator traits
 

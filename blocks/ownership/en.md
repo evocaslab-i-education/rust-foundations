@@ -375,7 +375,8 @@ Not every `push` grows the buffer: while there is room, it stays where it is. Bu
 **always**, so it forbids this every time. Run the `rules` example and watch the capacity jump from 3 to 6.
 
 **To repair** it without holding a reference, copy what you need first (`let before = last.value;`, as a `u32` is
-`Copy`), then `push` and print `before`. Or print before the `push`.
+`Copy`), then `push` and print `before`. Or print before the `push`. Before you go on, put
+the `add` function of step 2 back.
 
 ### All about borrowing in one place
 

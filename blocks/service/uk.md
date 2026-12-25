@@ -9,8 +9,16 @@
 
 ```bash
 cargo run -p service                 # надсилає кілька запитів усередині програми
-cargo run -p service -- serve        # слухає 127.0.0.1:3000
 cargo test -p service
+```
+
+Потім запустіть сервер. Він працює, доки ви його не зупините (Ctrl+C), тож запит надсилайте з другого термінала:
+
+```bash
+cargo run -p service -- serve        # слухає 127.0.0.1:3000
+```
+
+```bash
 curl -X POST -H 'content-type: application/json' -d '{"name":"Ada"}' http://127.0.0.1:3000/bookings
 ```
 

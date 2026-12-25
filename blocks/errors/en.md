@@ -418,6 +418,8 @@ a topic of "Errors, deeper".) Put `map_err` back.
 
 ## 5. Your turn
 
+One tool for them: `text.split_once(':')` cuts a text at the first `:` and gives `Option<(&str, &str)>`.
+
 Four tasks on another subject, times of day, in [`code/src/lib.rs`](code/src/lib.rs):
 
 ```bash

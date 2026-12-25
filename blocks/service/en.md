@@ -9,8 +9,16 @@ workshop. The example is in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p service                 # sends a few requests inside the program
-cargo run -p service -- serve        # listens on 127.0.0.1:3000
 cargo test -p service
+```
+
+Then start the server. It runs until you stop it (Ctrl+C), so send the request from a second terminal:
+
+```bash
+cargo run -p service -- serve        # listens on 127.0.0.1:3000
+```
+
+```bash
 curl -X POST -H 'content-type: application/json' -d '{"name":"Ada"}' http://127.0.0.1:3000/bookings
 ```
 
