@@ -34,6 +34,9 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
 
 - Teaching text exists in Ukrainian (`uk.md`, the default) and English (`en.md`), kept in sync in the same commit.
   Code, identifiers, comments and file names are English.
+- Russian (`ru.md`) is being added in the order of the standard path, whole blocks at a time, with the words of
+  [docs/russian-words.md](docs/russian-words.md). `languages` in `course.yaml` names it only once the tools can show
+  a course with some blocks untranslated; until then the site has no Russian. Change `ru.md` with the others.
 - A block starts with `# <title>`, a blank line and the "you need first" box that links its `requires`.
 - Blocks stand alone in their files: a block never refers to another block's code or example files. A core text may
   name the previous program ("last time the report came from a file").
