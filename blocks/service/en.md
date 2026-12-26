@@ -1,6 +1,6 @@
 # A service for real users
 
-> **You need first:** [Backend](../backend/en.md).
+> **You need first:** [Backend](../backend/en.md), [Concurrency and async](../concurrency/en.md), [Ecosystem](../ecosystem/en.md).
 
 A program that answers requests on your machine is not yet a service you can run for others ("in production", as
 developers say). A service has to start with the right settings, say what it is doing, say whether it is healthy, stop

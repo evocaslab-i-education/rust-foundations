@@ -5,7 +5,10 @@
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode, header};
-use backend::{ApiError, MAX_CHARS, Note, clean_text, find_note, insert_note, memory_pool, router};
+use backend::{
+    ApiError, MAX_CHARS, Note, clean_text, find_note, import_notes, insert_note, memory_pool,
+    router,
+};
 use tower::ServiceExt;
 
 async fn send(app: &Router, request: Request<Body>) -> (StatusCode, String) {
@@ -109,4 +112,36 @@ async fn exercise_6_get_note() {
     assert_eq!(note.text, "first");
     let (status, _) = send(&app, get("/notes/2")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+async fn texts(pool: &sqlx::SqlitePool) -> Vec<String> {
+    sqlx::query_scalar("SELECT text FROM notes ORDER BY id")
+        .fetch_all(pool)
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+#[ignore = "exercise"]
+async fn exercise_7_import_notes() {
+    let pool = memory_pool().await.unwrap();
+    assert_eq!(import_notes(&pool, &[" a ", "b"]).await.unwrap(), 2);
+    assert_eq!(texts(&pool).await, ["a", "b"]);
+    let bad = import_notes(&pool, &["c", "  ", "d"]).await;
+    assert!(matches!(bad, Err(ApiError::BadLength)));
+    assert_eq!(
+        texts(&pool).await,
+        ["a", "b"],
+        "nothing of a bad list stays"
+    );
+
+    // Now the database itself refuses the second text.
+    sqlx::query("CREATE UNIQUE INDEX one_of_each ON notes (text)")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let twice = import_notes(&pool, &["e", "a"]).await;
+    assert!(matches!(twice, Err(ApiError::Database(_))));
+    assert_eq!(texts(&pool).await, ["a", "b"], "the first one is undone");
+    assert_eq!(import_notes(&pool, &[]).await.unwrap(), 0);
 }

@@ -492,9 +492,9 @@ blocks:
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Додано схему та приклад із життя.",
        en: "Added a picture and an everyday example."}}]}
-  - {id: backend, version: 4, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
+  - {id: backend, version: 5, kind: lesson, level: 3, requires: [web-first, idioms], provides: [rust-backend],
      tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"},
-     time: {practise: 70},
+     time: {practise: 110},
      materials: [
        {url: "https://docs.rs/axum/0.8.9/axum/error_handling/index.html", title: "axum: error handling",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
@@ -520,8 +520,11 @@ blocks:
        en: "Added a picture of who answers a web request."}},
      {version: 4, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
-       en: "Added an everyday example."}}]}
-  - {id: service, version: 4, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
+       en: "Added an everyday example."}},
+     {version: 5, date: "2026-12-26", kind: changed, text: {
+       uk: "Блок тепер будує програму: сервер лічильника з базою SQLite, імпортом в одній транзакції та безпечним повтором запиту. Нова вправа про транзакцію.",
+       en: "The block now builds a program: the meter server with an SQLite database, an import in one transaction and requests that may safely be repeated. A new exercise about a transaction."}}]}
+  - {id: service, version: 4, kind: lesson, level: 4, requires: [backend, concurrency, ecosystem], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Сервіс для реальних користувачів", en: "A service for real users"},
      time: {practise: 70},
      materials: [
@@ -596,7 +599,7 @@ paths:
       - ecosystem
       - tooling
       - idioms-deep
-      - concurrency
       - backend
+      - concurrency
       - service
       - capstone
