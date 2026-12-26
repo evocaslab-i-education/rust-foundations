@@ -754,9 +754,9 @@ blocks:
     changes: [{version: 1, date: "2026-12-27", kind: added, text: {
       uk: "Новий блок: перевірена резервна копія, міграція, яка лише додає, і шлях назад до старого випуску.",
       en: "A new block: a checked backup, a migration that only adds, and the way back to the old release."}}]
-  - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
+  - {id: capstone, kind: practice, level: 4, version: 3, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
-     time: {practise: 600},
+     time: {practise: 660},
      materials: [
        {url: "https://doc.rust-lang.org/book/ch12-00-an-io-project.html", title: "An I/O Project: Building a Command Line Program",
         kind: read, need: optional, lang: en, minutes: 90, checked: 2026-12-26,
@@ -772,7 +772,10 @@ blocks:
           en: "`to_string`, `from_str` and `to_writer`, to keep data between runs."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано нову вправу та приклад із життя.",
-       en: "Added a new exercise and an everyday example."}}]}
+       en: "Added a new exercise and an everyday example."}},
+       {version: 3, date: "2026-12-27", kind: changed, text: {
+       uk: "Перед власним проєктом ви тепер збираєте невеликий за тими самими п'ятьма етапами. Додано ідеї для проєктів.",
+       en: "Before your own project you now build a small one through the same five milestones. Ideas for projects are added."}}]}
 paths:
   - id: quick-start
     title: {uk: "Швидкий старт", en: "Quick start"}
@@ -806,4 +809,37 @@ paths:
       - service
       - container
       - release
+      - capstone
+  - id: full-service
+    title: {uk: "Повний сервіс", en: "The full service"}
+    blocks:
+      - intro
+      - basics
+      - ownership
+      - errors
+      - web-first
+      - traits
+      - iterators
+      - testing
+      - idioms
+      - ecosystem
+      - backend
+      - concurrency
+      - auth
+      - service
+      - container
+      - release
+      - capstone
+  - id: no-web
+    title: {uk: "Без вебсервера", en: "Without a web server"}
+    blocks:
+      - intro
+      - basics
+      - ownership
+      - errors
+      - traits
+      - iterators
+      - testing
+      - idioms
+      - ecosystem
       - capstone
