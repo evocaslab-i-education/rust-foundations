@@ -66,7 +66,7 @@ exec: "sh": executable file not found in $PATH
 `docker build .` спершу передає теку Docker. А у вашій теці є ще `target` на гігабайти, база, можливо, файл із паролями. Тому
 `.dockerignore` спочатку забороняє все, а потім дозволяє потрібне:
 
-```text
+```dockerignore
 # Nothing goes into the build, except what is listed with `!`.
 *
 !Cargo.toml

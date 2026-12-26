@@ -10,7 +10,7 @@ wrong.
 
 **New here:** cutting an idea down to size, a walking skeleton, milestones, reviewing your own code.
 
-The build at the beginning takes about an hour. Your own project takes about ten.
+Our estimate, not measured yet: an hour for the build at the beginning, ten for your own project.
 
 ## 1. Run it
 
@@ -57,7 +57,7 @@ Delete `lent.json` before you go on.
 
 Before any code, write three things into `README.md`:
 
-```text
+```markdown
 Who has my things?
 
 For: me. I lend tools to neighbours and forget to whom.

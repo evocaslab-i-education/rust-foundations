@@ -66,7 +66,7 @@ Now for your own `meterbook`. Both files go next to its `Cargo.toml`.
 `docker build .` first hands the folder to Docker. Your folder also has a `target` with gigabytes, a database, perhaps a file with
 passwords. So `.dockerignore` first forbids everything and then allows what is needed:
 
-```text
+```dockerignore
 # Nothing goes into the build, except what is listed with `!`.
 *
 !Cargo.toml
