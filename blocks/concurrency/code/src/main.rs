@@ -1,206 +1,221 @@
-//! Examples of the concurrency block: run them with `cargo run -p concurrency`.
+//! Ask many meters at the same time: with threads, then with tasks.
+//!
+//! Run it with `cargo run -p concurrency -- one-by-one | threads | tasks | district | watch`.
 
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc;
-use std::sync::{Arc, Mutex, PoisonError, RwLock};
+mod meters;
+
+use std::env;
+use std::process::ExitCode;
+use std::sync::{Mutex, PoisonError, mpsc};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use tokio::task::JoinSet;
 use tokio::time::{sleep, timeout};
 use tokio_util::sync::CancellationToken;
 
-/// A spawned thread may outlive the caller, so it takes its data with `move`.
-fn sum_in_a_thread(values: Vec<u64>) -> u64 {
-    let handle = thread::spawn(move || values.iter().sum::<u64>());
-    // `join` fails only when the thread panicked.
-    handle.join().unwrap_or(0)
+use meters::{Meter, ask, ask_async, district, house, silent};
+
+/// How long we wait for one meter.
+const LIMIT: Duration = Duration::from_millis(500);
+
+/// One after the other: the times add up.
+fn one_by_one(meters: &[Meter]) -> Vec<(String, u32)> {
+    meters
+        .iter()
+        .map(|meter| (meter.name.clone(), ask(meter)))
+        .collect()
 }
 
-/// Scoped threads may borrow local data: the scope waits for them.
-fn longest_two_ways(words: &[&str]) -> (usize, usize) {
-    thread::scope(|scope| {
-        let bytes = scope.spawn(|| words.iter().map(|w| w.len()).max().unwrap_or(0));
-        let chars = scope.spawn(|| words.iter().map(|w| w.chars().count()).max().unwrap_or(0));
-        (bytes.join().unwrap_or(0), chars.join().unwrap_or(0))
-    })
+/// How many meters are being asked now, and the most there ever were.
+#[derive(Default)]
+struct Busy {
+    now: u32,
+    most: u32,
 }
 
-/// Producers send into a channel; the receiver ends when every sender is gone.
-fn collect_from_producers() -> Vec<u32> {
+/// One thread for each meter. The answers come in the order in which they are ready.
+fn with_threads(meters: &[Meter]) -> (Vec<(String, u32)>, u32) {
+    let busy = Mutex::new(Busy::default());
     let (sender, receiver) = mpsc::channel();
+    let mut answers = Vec::new();
     thread::scope(|scope| {
-        for id in 0..3 {
+        for meter in meters {
             let sender = sender.clone();
-            scope.spawn(move || sender.send(id * 10));
-        }
-    });
-    drop(sender);
-    let mut got: Vec<u32> = receiver.iter().collect();
-    got.sort_unstable();
-    got
-}
-
-/// `Arc` shares ownership between threads, `Mutex` lets one of them change the value at a time.
-fn shared_total(threads: u64) -> u64 {
-    let total = Arc::new(Mutex::new(0));
-    let handles: Vec<_> = (1..=threads)
-        .map(|n| {
-            let total = Arc::clone(&total);
-            thread::spawn(move || {
-                *total.lock().unwrap_or_else(PoisonError::into_inner) += n;
-            })
-        })
-        .collect();
-    for handle in handles {
-        let _ = handle.join();
-    }
-    *total.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-/// An atomic counter needs no lock.
-fn count_events(threads: u64, each: u64) -> u64 {
-    let counter = AtomicU64::new(0);
-    thread::scope(|scope| {
-        for _ in 0..threads {
-            scope.spawn(|| {
-                for _ in 0..each {
-                    counter.fetch_add(1, Ordering::Relaxed);
-                }
+            let busy = &busy;
+            scope.spawn(move || {
+                change(busy, |busy| {
+                    busy.now += 1;
+                    busy.most = busy.most.max(busy.now);
+                });
+                let value = ask(meter);
+                change(busy, |busy| busy.now -= 1);
+                let _ = sender.send((meter.name.clone(), value));
             });
         }
+        drop(sender);
+        for answer in receiver {
+            answers.push(answer);
+        }
     });
-    counter.load(Ordering::Relaxed)
-}
-
-/// Many readers or one writer.
-fn read_and_write() -> (usize, usize) {
-    let names = RwLock::new(vec!["Ada"]);
-    let before = names.read().unwrap_or_else(PoisonError::into_inner).len();
-    names
-        .write()
+    let most = busy
+        .into_inner()
         .unwrap_or_else(PoisonError::into_inner)
-        .push("Alan");
-    let after = names.read().unwrap_or_else(PoisonError::into_inner).len();
-    (before, after)
+        .most;
+    (answers, most)
 }
 
-/// An `async fn` does nothing until it is awaited.
-async fn job(id: u32, millis: u64) -> u32 {
-    sleep(Duration::from_millis(millis)).await;
-    id
+/// Lock, change, unlock: the guard goes away at the end of this function.
+fn change(busy: &Mutex<Busy>, how: impl FnOnce(&mut Busy)) {
+    let mut guard = busy.lock().unwrap_or_else(PoisonError::into_inner);
+    how(&mut guard);
 }
 
-/// Spawned tasks run concurrently; `JoinSet` yields them as they finish.
-async fn finishing_order() -> Vec<u32> {
+/// One task for each meter. `None` is a meter that did not answer within `limit`.
+async fn with_tasks(meters: Vec<Meter>, limit: Duration) -> Vec<(String, Option<u32>)> {
     let mut set = JoinSet::new();
-    for (id, millis) in [(1, 30), (2, 10), (3, 20)] {
-        set.spawn(job(id, millis));
+    for meter in meters {
+        set.spawn(async move {
+            let value = timeout(limit, ask_async(&meter)).await.ok();
+            (meter.name, value)
+        });
     }
-    let mut order = Vec::new();
-    while let Some(result) = set.join_next().await {
-        if let Ok(id) = result {
-            order.push(id);
+    let mut answers = Vec::new();
+    while let Some(done) = set.join_next().await {
+        match done {
+            Ok(answer) => answers.push(answer),
+            Err(error) => eprintln!("a task failed: {error}"),
         }
     }
-    order
+    answers
 }
 
-/// The first branch to finish wins; the others are dropped, which cancels them.
-async fn race() -> &'static str {
-    tokio::select! {
-        _ = job(1, 10) => "fast",
-        _ = job(2, 500) => "slow",
+/// Ask all meters again and again until `stop`. Returns how many rounds were finished.
+async fn watch(meters: Vec<Meter>, pause: Duration, stop: CancellationToken) -> u32 {
+    let mut rounds = 0;
+    loop {
+        let answers = with_tasks(meters.clone(), LIMIT).await;
+        rounds += 1;
+        println!("round {rounds}: {} answers", answers.len());
+        tokio::select! {
+            () = stop.cancelled() => return rounds,
+            () = sleep(pause) => {}
+        }
     }
 }
 
-/// `timeout` drops the future when the time is over.
-async fn too_slow() -> bool {
-    timeout(Duration::from_millis(10), job(1, 1_000))
-        .await
-        .is_err()
-}
-
-/// A token asks a task to stop; the task decides where it is safe to do so.
-async fn stop_a_worker() -> u32 {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    let worker = tokio::spawn(async move {
-        let mut rounds = 0;
-        loop {
-            tokio::select! {
-                () = child.cancelled() => return rounds,
-                () = sleep(Duration::from_millis(5)) => rounds += 1,
-            }
-        }
-    });
-    sleep(Duration::from_millis(52)).await;
-    token.cancel();
-    worker.await.unwrap_or(0)
-}
-
-/// CPU-heavy or blocking work goes to the blocking pool, not onto a runtime thread.
-async fn heavy_sum(limit: u64) -> u64 {
-    tokio::task::spawn_blocking(move || (1..=limit).sum())
-        .await
-        .unwrap_or(0)
+/// Watch the house until Ctrl+C.
+async fn watch_until_ctrl_c() {
+    let stop = CancellationToken::new();
+    let watcher = tokio::spawn(watch(house(), Duration::from_secs(1), stop.clone()));
+    if let Err(error) = tokio::signal::ctrl_c().await {
+        eprintln!("cannot wait for Ctrl+C: {error}");
+    }
+    println!("stopping after this round");
+    stop.cancel();
+    match watcher.await {
+        Ok(rounds) => println!("finished: {rounds} rounds, none cut short"),
+        Err(error) => eprintln!("the watcher failed: {error}"),
+    }
 }
 
 #[tokio::main]
-async fn main() {
-    println!("in a thread: {}", sum_in_a_thread(vec![1, 2, 3]));
-    println!("longest (bytes, chars): {:?}", longest_two_ways(&["кіт"]));
-    println!("from producers: {:?}", collect_from_producers());
-    println!("shared total: {}", shared_total(4));
-    println!("events: {}", count_events(4, 1_000));
-    println!("read and write: {:?}", read_and_write());
-    println!("finishing order: {:?}", finishing_order().await);
-    println!("race: {}", race().await);
-    println!("too slow: {}", too_slow().await);
-    println!("worker rounds: {}", stop_a_worker().await);
-    println!("heavy sum: {}", heavy_sum(1_000_000).await);
+async fn main() -> ExitCode {
+    let command = env::args().nth(1).unwrap_or_default();
+    let start = Instant::now();
+    match command.as_str() {
+        "one-by-one" => {
+            for (name, value) in one_by_one(&house()) {
+                println!("{name}: {value}");
+            }
+        }
+        "threads" => {
+            let (answers, most) = with_threads(&house());
+            for (name, value) in answers {
+                println!("{name}: {value}");
+            }
+            println!("at most {most} at once");
+        }
+        "tasks" => {
+            let mut meters = house();
+            meters.push(silent());
+            for (name, value) in with_tasks(meters, LIMIT).await {
+                match value {
+                    Some(value) => println!("{name}: {value}"),
+                    None => println!("{name}: no answer"),
+                }
+            }
+        }
+        "district" => {
+            let answers = with_tasks(district(1000), LIMIT).await;
+            let silent = answers.iter().filter(|(_, value)| value.is_none()).count();
+            println!("{} meters asked, {silent} silent", answers.len());
+        }
+        "watch" => watch_until_ctrl_c().await,
+        _ => {
+            eprintln!("error: usage: one-by-one | threads | tasks | district | watch");
+            return ExitCode::from(2);
+        }
+    }
+    println!("{} ms", start.elapsed().as_millis());
+    ExitCode::SUCCESS
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        collect_from_producers, count_events, finishing_order, heavy_sum, longest_two_ways, race,
-        read_and_write, shared_total, stop_a_worker, sum_in_a_thread, too_slow,
-    };
+    use std::time::Duration;
+
+    use tokio::time::{Instant, sleep};
+    use tokio_util::sync::CancellationToken;
+
+    use super::meters::{district, house, silent};
+    use super::{LIMIT, one_by_one, watch, with_tasks, with_threads};
 
     #[test]
-    fn threads_return_their_results() {
-        assert_eq!(sum_in_a_thread(vec![1, 2, 3]), 6);
-        assert_eq!(longest_two_ways(&["кіт", "on"]), (6, 3));
+    fn threads_answer_in_the_order_of_their_delays() {
+        let (answers, most) = with_threads(&house());
+        let names: Vec<&str> = answers.iter().map(|(name, _)| name.as_str()).collect();
+        assert_eq!(names, ["bath", "garage", "kitchen", "cellar"]);
+        assert_eq!(most, 4);
     }
 
     #[test]
-    fn channel_gets_everything() {
-        assert_eq!(collect_from_producers(), [0, 10, 20]);
+    fn both_ways_give_the_same_answers() {
+        let mut one = one_by_one(&house());
+        let (mut other, _) = with_threads(&house());
+        one.sort();
+        other.sort();
+        assert_eq!(one, other);
     }
 
-    #[test]
-    fn locks_and_atomics_lose_nothing() {
-        assert_eq!(shared_total(10), 55);
-        assert_eq!(count_events(4, 500), 2_000);
-        assert_eq!(read_and_write(), (1, 2));
-    }
-
-    // `start_paused` uses a virtual clock: sleeps take no real time.
+    // `start_paused` gives the test a clock of its own: nobody really waits.
     #[tokio::test(start_paused = true)]
-    async fn tasks_finish_by_delay() {
-        assert_eq!(finishing_order().await, [2, 3, 1]);
-        assert_eq!(race().await, "fast");
-        assert!(too_slow().await);
+    async fn a_silent_meter_costs_only_the_limit() {
+        let start = Instant::now();
+        let mut meters = house();
+        meters.push(silent());
+        let answers = with_tasks(meters, LIMIT).await;
+        assert_eq!(start.elapsed(), LIMIT);
+        assert_eq!(answers.len(), 5);
+        assert_eq!(answers[4], ("garden".to_string(), None));
     }
 
     #[tokio::test(start_paused = true)]
-    async fn the_worker_stops_when_asked() {
-        assert_eq!(stop_a_worker().await, 10);
+    async fn a_district_takes_as_long_as_one_meter() {
+        let start = Instant::now();
+        assert_eq!(with_tasks(district(1000), LIMIT).await.len(), 1000);
+        assert_eq!(start.elapsed(), Duration::from_millis(200));
     }
 
-    #[tokio::test]
-    async fn blocking_work_returns() {
-        assert_eq!(heavy_sum(100).await, 5050);
+    #[tokio::test(start_paused = true)]
+    async fn stopping_does_not_cut_a_round_short() {
+        let stop = CancellationToken::new();
+        let start = Instant::now();
+        let watcher = tokio::spawn(watch(house(), Duration::from_secs(1), stop.clone()));
+        // The second round runs from 1400 to 1800 ms.
+        sleep(Duration::from_millis(1500)).await;
+        stop.cancel();
+        assert_eq!(watcher.await.expect("no panic"), 2);
+        assert_eq!(start.elapsed(), Duration::from_millis(1800));
     }
 }

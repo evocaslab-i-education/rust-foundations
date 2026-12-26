@@ -1,7 +1,7 @@
 format: quiz/1
 questions:
   - id: spawn-borrow
-    section: 1
+    section: 3
     kind: apply
     type: line
     prompt: {en: "This program fails with E0373 (the closure may outlive the function). Which line needs `move`?", uk: "Ця програма не компілюється з E0373 (замикання може пережити функцію). Якому рядку потрібне `move`?"}
@@ -22,7 +22,7 @@ questions:
       - line: 6
         why: {en: "`join` waits for the thread; the compiler refuses earlier.", uk: "`join` чекає на потік; компілятор відмовляє раніше."}
   - id: channel-drop
-    section: 2
+    section: 3
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
@@ -47,7 +47,7 @@ questions:
         why: {en: "The loop over the receiver goes on until every sender is dropped.", uk: "Цикл отримувача триває, доки не зникнуть усі відправники."}
     why: {en: "The only sender moved into the thread and is dropped when it ends, so the sum stops after 3.", uk: "Єдиний відправник переміщений у потік і зникає з його кінцем, тож сума зупиняється після 3."}
   - id: future-lazy
-    section: 4
+    section: 3
     kind: recall
     prompt: {en: "What happens when you call an `async fn` and never await the result?", uk: "Що станеться, якщо викликати `async fn` і так і не зробити `.await`?"}
     choices:
@@ -62,7 +62,7 @@ questions:
         text: {en: "It runs at once to the end", uk: "Вона одразу виконується до кінця"}
         why: {en: "That is an ordinary function.", uk: "Так поводиться звичайна функція."}
   - id: blocking
-    section: 6
+    section: 4
     kind: apply
     prompt: {en: "A task has to do a long computation. Where should it run?", uk: "Задача має виконати довге обчислення. Де його запустити?"}
     choices:
@@ -77,7 +77,7 @@ questions:
         text: {en: "After `tokio::time::sleep`", uk: "Після `tokio::time::sleep`"}
         why: {en: "Waiting first does not move the work anywhere.", uk: "Пауза перед роботою нікуди її не переносить."}
   - id: select-drops
-    section: 5
+    section: 3
     kind: recall
     prompt: {en: "`tokio::select!` got the first result. What happens to the other futures?", uk: "`tokio::select!` отримав перший результат. Що з рештою future?"}
     choices:
@@ -91,3 +91,33 @@ questions:
       - id: pause
         text: {en: "They wait for the next call", uk: "Вони чекають наступного виклику"}
         why: {en: "A dropped future is gone.", uk: "Знищена future зникає."}
+  - id: ten-silent
+    section: 3
+    kind: apply
+    prompt: {en: "Ten meters are asked in a `JoinSet`, each with a limit of 500 ms. None answers. How long does it take?", uk: "Десять лічильників питають через `JoinSet`, кожен з межею 500 мс. Жоден не відповідає. Скільки це триває?"}
+    choices:
+      - id: half
+        correct: true
+        text: {en: "About 500 ms", uk: "Близько 500 мс"}
+        why: {en: "All ten limits run at the same time.", uk: "Усі десять меж відлічуються водночас."}
+      - id: five
+        text: {en: "About 5 seconds", uk: "Близько 5 секунд"}
+        why: {en: "That is how long it takes if you ask one after the other.", uk: "Стільки вийшло б, якби питали по черзі."}
+      - id: never
+        text: {en: "It never ends", uk: "Ніколи не закінчиться"}
+        why: {en: "`timeout` drops the waiting future when the time is over.", uk: "Коли час вийшов, `timeout` знищує future, яка чекає."}
+  - id: two-locks
+    section: 5
+    kind: apply
+    prompt: {en: "One thread locks A, then B. Another locks B, then A. What can happen?", uk: "Один потік бере замок A, тоді B. Інший бере B, тоді A. Що може статися?"}
+    choices:
+      - id: deadlock
+        correct: true
+        text: {en: "Both wait for ever", uk: "Обидва чекатимуть вічно"}
+        why: {en: "Each holds what the other one needs. The same order everywhere prevents it.", uk: "Кожен тримає те, що потрібне іншому. Рятує однаковий порядок усюди."}
+      - id: refuse
+        text: {en: "The compiler refuses the program", uk: "Компілятор не пропустить програму"}
+        why: {en: "It prevents data races, but it does not look at the order of locks.", uk: "Він запобігає гонкам даних, але порядку замків не перевіряє."}
+      - id: race
+        text: {en: "They change the value at the same time", uk: "Вони змінять значення водночас"}
+        why: {en: "A `Mutex` never lets two in.", uk: "`Mutex` ніколи не впускає двох."}

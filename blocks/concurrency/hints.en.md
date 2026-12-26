@@ -7,7 +7,8 @@ exercise are its exact rules: read them.
 
 ### Hint 1
 
-Cut the slice into pieces, give each piece to a thread, add the partial sums.
+Cut the slice into pieces, give each piece to a thread, add the partial sums. All threads need `cost`: they can share a
+reference to it, made before the scope.
 
 ### Hint 2
 
@@ -18,7 +19,7 @@ Scoped threads may borrow the slice. Slices have a method that yields consecutiv
 The length of a piece must not be zero, even when the slice is empty, and there must be no more than `parts`
 pieces. Which way should the division be rounded?
 
-## Exercise 2: `parallel_squares`
+## Exercise 2: `parallel_map`
 
 ### Hint 1
 

@@ -244,6 +244,12 @@ blocks:
      {version: 4, date: "2026-12-26", kind: changed, text: {
       uk: "Блок тепер іде після «Трейти й типи», тож методи й трейти вже знайомі.",
       en: "The block now comes after \"Traits and types\", so methods and traits are familiar."}}]
+    importance: optional
+    needed_by:
+      - block: concurrency
+        when:
+          uk: "Одне значення потрібне кільком власникам, або структура має тримати позичений текст."
+          en: "One value needs several owners, or a struct has to keep a borrowed text."
     provides: [rust-ownership-deep]
     tags: [rust]
     status: draft
@@ -462,9 +468,9 @@ blocks:
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
-  - {id: concurrency, kind: lesson, level: 3, version: 3, requires: [iterators, ownership-deep], provides: [rust-concurrency], tags: [rust],
+  - {id: concurrency, kind: lesson, level: 3, version: 4, requires: [iterators, web-first], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"},
-     time: {practise: 75},
+     time: {practise: 100},
      materials: [
        {url: "https://doc.rust-lang.org/std/thread/fn.scope.html", title: "std::thread::scope",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
@@ -491,7 +497,10 @@ blocks:
        en: "Fixed the wording about a lock held across .await."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Додано схему та приклад із життя.",
-       en: "Added a picture and an everyday example."}}]}
+       en: "Added a picture and an everyday example."}},
+     {version: 4, date: "2026-12-26", kind: changed, text: {
+       uk: "Блок тепер будує програму, яка питає багато повільних лічильників водночас: спершу потоками, тоді задачами, з обмеженням часу й акуратною зупинкою.",
+       en: "The block now builds a program that asks many slow meters at once: first with threads, then with tasks, with a time limit and a clean stop."}}]}
   - {id: backend, version: 5, kind: lesson, level: 3, requires: [web-first, idioms], provides: [rust-backend],
      tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"},
      time: {practise: 110},
