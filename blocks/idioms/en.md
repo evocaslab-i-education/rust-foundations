@@ -23,11 +23,15 @@ fn cancel(user: UserId, order: OrderId) { /* ... */ }
 
 Keep the field private and offer a constructor that checks the value (`Email::parse`): every `Email` in the program
 is then valid, and no function has to check it again. The idea is often called "parse, don't validate". A newtype
-also lets you implement a foreign trait for a foreign type, around the orphan rule.
+also lets you give somebody else's type a trait from the standard library: `impl Display for Vec<String>` is refused,
+because neither the trait nor the type is yours, while your own type around the `Vec` may have it.
 
 ## Typestate
 
 Make the state of a value part of its type, and offer each operation only in the states where it makes sense.
+
+`PhantomData<State>` below is a field of size zero. It is there only because every type parameter must be used
+somewhere.
 
 ```rust
 struct Draft;

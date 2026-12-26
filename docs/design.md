@@ -4,12 +4,13 @@
 
 The course is moving to one small program that grows, Meterbook (household meter readings):
 [build first](design/build-first.md) has the target map. Today's order is the `standard` path: intro, basics,
-ownership and memory, error handling, a first web service, ownership deeper, traits and types, errors deeper, idioms,
+ownership and memory, error handling, a first web service, traits and types, ownership deeper, traits deeper, errors
+deeper, idioms,
 testing and tooling, ecosystem, concurrency and async, backend, production service, capstone. The `quick-start` path
 stops after the first web service. A block is added to `course.yaml` when its first text lands. Block ids have no
 numbers: the order is the path's.
 
-Built in the new shape: `intro`, `basics`, `ownership`, `errors`, `web-first`. Such a block has, in this order: run it,
+Built in the new shape: `intro`, `basics`, `ownership`, `errors`, `web-first`, `traits`. Such a block has, in this order: run it,
 predict, build in shown steps, break it, your turn, check yourself, go deeper. Its hints and self-check are separate
 pages, `hints.<lang>.md` and `self-check.<lang>.md`, that the text links to.
 

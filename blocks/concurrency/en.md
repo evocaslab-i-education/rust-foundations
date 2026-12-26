@@ -1,9 +1,10 @@
 # Concurrency and async
 
-> **You need first:** [Traits and types](../traits/en.md).
+> **You need first:** [Ownership, deeper](../ownership-deep/en.md).
 
 Concurrency means several pieces of work in progress at once. Rust offers two tools: operating system threads and
-`async` tasks. The ownership rules you know make data races a compile error in safe code. Deadlocks and wrong
+`async` tasks. In a **data race** two threads use the same data at once and at least one of them writes; the
+result depends on luck. The ownership rules you know turn it into a compile error in safe code. Deadlocks and wrong
 logic are still possible. The examples are in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
