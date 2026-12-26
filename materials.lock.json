@@ -296,6 +296,11 @@
       "code": 11,
       "seconds": 0
     },
+    "https://docs.rs/sqlx/0.9.1/sqlx/migrate/struct.Migrator.html": {
+      "words": 1108,
+      "code": 23,
+      "seconds": 0
+    },
     "https://docs.rs/thiserror/2.0.21/thiserror/": {
       "words": 506,
       "code": 68,
@@ -314,6 +319,11 @@
     "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/": {
       "words": 2876,
       "code": 90,
+      "seconds": 0
+    },
+    "https://martinfowler.com/bliki/ParallelChange.html": {
+      "words": 1106,
+      "code": 49,
       "seconds": 0
     },
     "https://proptest-rs.github.io/proptest/proptest/getting-started.html": {
@@ -374,6 +384,21 @@
     "https://tokio.rs/tokio/tutorial/shared-state": {
       "words": 1399,
       "code": 128,
+      "seconds": 0
+    },
+    "https://www.sqlite.org/howtocorrupt.html": {
+      "words": 5735,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://www.sqlite.org/lang_altertable.html": {
+      "words": 3399,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://www.sqlite.org/lang_vacuum.html": {
+      "words": 1069,
+      "code": 0,
       "seconds": 0
     }
   }

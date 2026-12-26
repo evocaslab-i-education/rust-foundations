@@ -694,6 +694,66 @@ blocks:
     changes: [{version: 1, date: "2026-12-27", kind: added, text: {
       uk: "Новий блок: образ у два етапи, звичайний користувач, том для даних і перевірка працездатності.",
       en: "A new block: an image in two stages, an ordinary user, a volume for the data, and a health check."}}]
+  - id: release
+    kind: lesson
+    level: 4
+    version: 1
+    requires: [service]
+    provides: [rust-release]
+    tags: [rust, database, operations]
+    status: draft
+    title: {uk: "Випуск без страху", en: "Release without fear"}
+    time: {practise: 75}
+    importance: optional
+    needed_by:
+      - block: service
+        when:
+          uk: "Ви хочете змінити таблиці сервісу, яким уже користуються."
+          en: "You want to change the tables of a service that is already in use."
+    materials:
+      - url: "https://www.sqlite.org/lang_vacuum.html"
+        title: "SQLite: VACUUM"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Що обіцяє `VACUUM INTO`, а чого не обіцяє.",
+          en: "What `VACUUM INTO` promises, and what it does not."}
+      - url: "https://www.sqlite.org/lang_altertable.html"
+        title: "SQLite: ALTER TABLE"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Які зміни таблиці можливі та які в них умови.",
+          en: "Which changes of a table are possible, and on what conditions."}
+      - url: "https://www.sqlite.org/howtocorrupt.html"
+        title: "How To Corrupt An SQLite Database File"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Зокрема чому копія файлу посеред запису може бути зіпсована.",
+          en: "Among other things, why a copy of the file in the middle of a write can be broken."}
+      - url: "https://docs.rs/sqlx/0.9.1/sqlx/migrate/struct.Migrator.html"
+        title: "sqlx: Migrator"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "`set_ignore_missing` та інші налаштування міграцій.",
+          en: "`set_ignore_missing` and the other settings of migrations."}
+      - url: "https://martinfowler.com/bliki/ParallelChange.html"
+        title: "Parallel Change"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Як змінити те, чим користуються інші, у три кроки.",
+          en: "How to change something that others use, in three steps."}
+    changes: [{version: 1, date: "2026-12-27", kind: added, text: {
+      uk: "Новий блок: перевірена резервна копія, міграція, яка лише додає, і шлях назад до старого випуску.",
+      en: "A new block: a checked backup, a migration that only adds, and the way back to the old release."}}]
   - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
      time: {practise: 600},
@@ -745,4 +805,5 @@ paths:
       - auth
       - service
       - container
+      - release
       - capstone
