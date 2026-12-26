@@ -2,142 +2,300 @@
 
 > **You need first:** [Iterators and closures](../iterators/en.md).
 
-In "Error handling" your program got its own error `enum` and passed errors up with `?`. Here the errors learn the
-standard trait `Error`: they keep their cause, convert into each other, and two crates write the boilerplate. The
-examples are in [`code/src/main.rs`](code/src/main.rs).
+Now there are three flats, each with its own meter and its own file. One of the files is damaged. "invalid digit found in string",
+says the program. True, but where? In which file, in which line?
+
+**In short:** each part of the program says only what went wrong *at its own place* and keeps the error that caused it. Together that
+is a chain, from the file down to the digit.
+
+**New here:** the trait `Error` with `source`, `From` and `?`, the crates `thiserror` and `anyhow`, `downcast_ref`.
+
+## 1. Run it
 
 ```bash
-cargo run -p errors-deep
-cargo test -p errors-deep
+cd blocks/errors-deep/code/data
+cargo run -p errors-deep -- flat-1.txt flat-2.txt flat-3.txt
 ```
 
-## `From` and `?`
-
-```rust
-fn total(a: &str, b: &str) -> Result<i64, std::num::ParseIntError> {
-    Ok(a.parse::<i64>()? + b.parse::<i64>()?)
-}
+```text
+flat-1.txt: 3 readings
+error: flat-2.txt is damaged: line 2 is wrong: the value is not a number: invalid digit found in string
+error: cannot read flat-3.txt: No such file or directory (os error 2)
+  is the name right?
 ```
 
-Before returning, `?` converts the error with `From::from`, so a `From` implementation lets one function collect
-several error types. When none exists you get E0277 ("`?` couldn't convert the error").
+Now open `flat-2.txt` and find the mistake. You know where to look, but look closely.
 
-## Two more helpers
+## 2. Predict
 
-`ok_or_else` turns an `Option` into a `Result` like `ok_or`, but builds the error only when there is no value: use it
-when building costs something, such as a `format!`. And `collect` can gather an iterator of results into one
-`Result<Vec<_>, _>`: it stops at the first `Err`.
+The second message has four parts, with a colon between each two. Four places in the program wrote them, and none knows the other
+three. Which place knows the name of the file? Which knows the number of the line? And who says "invalid digit"?
+
+<details>
+<summary>The answers</summary>
+
+| Part | Who says it |
+| --- | --- |
+| `flat-2.txt is damaged` | the function that opens the file |
+| `line 2 is wrong` | the loop over the lines |
+| `the value is not a number` | the function that reads one line |
+| `invalid digit found in string` | `parse` from the standard library |
+
+And the mistake: the last character of `35l` is a letter, a small L, not the digit 1.
+
+</details>
+
+## 3. Build
+
+Make a small package: `cargo new flats`.
+
+### Step 1: an error with a cause, by hand
 
 ```rust
-fn key(line: &str) -> Result<&str, String> {
-    let (key, _) = line.split_once('=').ok_or_else(|| format!("no `=` in {line}"))?;
-    Ok(key)
-}
+use std::error::Error;
+use std::fmt;
+use std::num::ParseIntError;
 
-fn quantities(text: &str) -> Result<Vec<u32>, QuantityError> {
-    text.split_whitespace().map(parse_quantity).collect()
-}
-```
-
-`QuantityError` and `parse_quantity` come from the examples below.
-
-## Your own error type
-
-A library usually has an `enum` with one variant per way to fail, so callers can `match` on it. It implements
-`Debug`, `Display` and `std::error::Error`.
-
-```rust
+/// Why one line is not a reading.
 #[derive(Debug)]
-enum AgeError { NotANumber(ParseIntError), TooBig(u32) }
-impl std::fmt::Display for AgeError { /* a short message, lower case, no period */ }
-impl std::error::Error for AgeError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> { /* the cause */ }
+enum ReadingError {
+    TwoWords,
+    Value(ParseIntError),
 }
-```
 
-## The chain of causes
-
-`source()` returns the error that caused this one. A good error says what happened at its own level and leaves the
-cause to `source`; a report walks the chain and prints "cannot load settings: bad port: the port is empty". Do not
-also put the cause text into `Display`, or it appears twice.
-
-> When a parcel does not arrive, the buyer sees "delivery failed", the dispatcher looks one step deeper at "courier
-> could not reach the street", and under that sits the root cause: "road closed for repairs". Each level states only
-> what happened at its own step and leaves the rest to `source()`, so a report reads the whole chain without saying
-> anything twice. Where the picture breaks: people retell details differently each time, while `Error::source()` keeps
-> each original error intact so logs show the full chain and code can inspect a specific type with `downcast_ref`.
-
-## `thiserror` and `anyhow`
-
-[`thiserror`](https://docs.rs/thiserror) writes the boilerplate for your own types:
-
-```rust
-#[derive(Debug, thiserror::Error)]
-enum QuantityError {
-    #[error("the quantity is not a number")]
-    NotANumber(#[from] ParseIntError),   // From and the cause (source)
-    #[error("the quantity must be above zero")]
-    Zero,
+impl fmt::Display for ReadingError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ReadingError::TwoWords => f.write_str("a day and a value are needed"),
+            ReadingError::Value(_) => f.write_str("the value is not a number"),
+        }
+    }
 }
-```
 
-A field named `source` or marked `#[source]` or `#[from]` becomes the cause.
-
-[`anyhow`](https://docs.rs/anyhow) is one error type for **applications**, which only report errors. Any
-`std::error::Error` that is `Send + Sync + 'static` converts into `anyhow::Error` with `?`. Add what you were doing with `context` or
-`with_context` (the closure runs only on failure), return early with `bail!` and `ensure!`, print with `{:#}` for
-one line or `{:?}` for a list of causes, and look for a particular type with `downcast_ref`.
-
-A common rule: libraries return a typed error (often with `thiserror`), binaries use `anyhow`. A library that returns
-`anyhow::Error` forces its callers to downcast.
-
-## When to panic
-
-A panic is for a bug: a broken invariant, an index that "cannot" be out of range. Expected failures, such as a
-missing file or bad input, are `Result`. `unwrap()` and `expect("why this cannot fail")` panic on `Err`; in tests
-and small examples that is fine, in program logic use `?`. `Box<dyn Error>` is a quick alternative to `anyhow`
-without context helpers.
-
-## Exit codes
-
-A program reports success with exit code 0. `fn main() -> Result<(), E>` prints an `Err` with `Debug` and exits with
-code 1. A panic in the main thread exits with 101. To choose the code, return `std::process::ExitCode`:
-
-```rust
-fn main() -> std::process::ExitCode {
-    match run() {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            eprintln!("error: {error:#}");   // errors go to standard error
-            ExitCode::from(2)
+impl Error for ReadingError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            ReadingError::TwoWords => None,
+            ReadingError::Value(cause) => Some(cause),
         }
     }
 }
 ```
 
-`std::process::exit` also ends the program, but it runs no destructors, so buffered data can be lost.
+- **`Display` is the message for people.** One short sentence, with a small letter and no full stop, because it may stand in the middle
+  of a chain.
+- **`Error` makes it an error that others can work with.** It asks for `Debug` and `Display`. Its method `source` hands out the cause,
+  if there is one. The `dyn Error` you know from the traits: some type that can do what `Error` promises.
+- The message of `Value` does not mention the cause. Whoever prints the chain takes it from `source`.
 
-## Errors you will meet, and what they mean
+### Step 2: `?` can convert
 
-- E0277 "`?` couldn't convert the error to ...": there is no `From` from the error you have to the error you
-  return. Add one, use `#[from]`, or `map_err`.
-- E0277 "the `?` operator can only be used in a function that returns `Result` or `Option`": give the function a
-  `Result` return type, also `main`.
-- The warning "unused `Result` that must be used": handle it, or write `let _ = ...` and say why it may be ignored.
-- An error that will not cross a thread: `Box<dyn Error>` is not `Send`. Write
-  `Box<dyn Error + Send + Sync>`; `anyhow::Error` already requires both.
+```rust
+impl From<ParseIntError> for ReadingError {
+    fn from(cause: ParseIntError) -> ReadingError {
+        ReadingError::Value(cause)
+    }
+}
 
-## Messages people can act on
+/// The value of a line such as `2026-01-04 1200`.
+fn read_value(line: &str) -> Result<u32, ReadingError> {
+    let (_day, value) = line.split_once(' ').ok_or(ReadingError::TwoWords)?;
+    let value = value.parse::<u32>()?;
+    Ok(value)
+}
+```
 
-Say what failed and on what: the file, the key, the line. Do not put passwords, tokens or whole input files into an
-error message, because messages end up in logs. Handle an error once: either return it or report it, not both.
+You know `?`: on `Err` it leaves the function. It does one thing more: it calls `From::from` on the error. `parse` fails with a
+`ParseIntError`, the function promises a `ReadingError`, and your `From` leads from one to the other. Without it you would write
+`.map_err(ReadingError::Value)?`, as you did before.
 
-## Exercises
+```bash
+cargo run -p errors-deep --example step1
+```
 
-Solve the seven tasks in [`code/src/lib.rs`](code/src/lib.rs): replace each `todo!()`. Then run:
+```text
+1200
+a day and a value are needed
+the value is not a number
+  because: invalid digit found in string
+```
+
+### Step 3: let a crate write it
+
+Thirty lines for two cases, and they always look the same. Therefore there is `thiserror`:
+
+```bash
+cargo add thiserror@2.0.21
+```
+
+```rust
+/// Why one line is not a reading.
+#[derive(Debug, thiserror::Error)]
+enum ReadingError {
+    #[error("a day and a value are needed")]
+    TwoWords,
+    #[error("the value is not a number")]
+    Value(#[from] ParseIntError),
+}
+```
+
+It is the same type as before. `#[error("...")]` becomes `Display`, and `#[from]` becomes both the `From` and the `source`.
+
+The next level adds what only it knows, the number of the line:
+
+```rust
+/// Which line is not a reading.
+#[derive(Debug, thiserror::Error)]
+#[error("line {line} is wrong")]
+struct LineError {
+    line: usize,
+    source: ReadingError,
+}
+```
+
+A field with the name `source` is the cause without any attribute. `#[from]` would not work here: a `ReadingError` alone does not know
+the line, so nobody can turn it into a `LineError` by itself. That is what `map_err` is for:
+
+```rust
+/// All values of a text.
+fn read_values(text: &str) -> Result<Vec<u32>, LineError> {
+    text.lines()
+        .enumerate()
+        .map(|(index, line)| {
+            read_value(line).map_err(|source| LineError {
+                line: index + 1,
+                source,
+            })
+        })
+        .collect()
+}
+```
+
+`collect` makes one `Result` of many. It stops at the first `Err`.
+
+### Step 4: `anyhow` for the program
+
+`check` can fail in two ways, with an `io::Error` and with a `LineError`. You could write a third enum. But here nobody asks which case it
+is, the error is only shown. For that there is `anyhow`:
+
+```bash
+cargo add anyhow@1.0.105
+```
+
+```rust
+use anyhow::Context;
+
+fn check(path: &str) -> anyhow::Result<usize> {
+    let text = fs::read_to_string(path).with_context(|| format!("cannot read {path}"))?;
+    let values = read_values(&text).with_context(|| format!("{path} is damaged"))?;
+    Ok(values.len())
+}
+```
+
+- `anyhow::Error` takes in any error that implements `Error` and may go to another thread. `anyhow::Result<usize>` is short for
+  `Result<usize, anyhow::Error>`.
+- `with_context` puts a new link on top of the chain. The closure runs only if something went wrong.
+
+```rust
+/// 2: a file is damaged. 1: the system failed.
+fn code_for(error: &anyhow::Error) -> u8 {
+    if error.downcast_ref::<LineError>().is_some() {
+        2
+    } else {
+        1
+    }
+}
+
+fn main() -> ExitCode {
+    let mut worst = 0;
+    for path in env::args().skip(1) {
+        match check(&path) {
+            Ok(count) => println!("{path}: {count} readings"),
+            Err(error) => {
+                eprintln!("error: {error:#}");
+                if let Some(cause) = error.downcast_ref::<io::Error>()
+                    && cause.kind() == io::ErrorKind::NotFound
+                {
+                    eprintln!("  is the name right?");
+                }
+                worst = worst.max(code_for(&error));
+            }
+        }
+    }
+    ExitCode::from(worst)
+}
+```
+
+`{error}` prints only the topmost message, `{error:#}` the whole chain. `downcast_ref` looks for a particular type in it, and the context
+on top does not stand in its way. So the program can still tell damaged data (2) from a failure of the system (1).
+
+[Who adds which part of the message](pictures.yaml#chain)
+
+**When to take which?** If the caller may want to `match`, return an enum of your own, with `thiserror` if you like. That is so in
+almost every library. If the error will only be shown, as in `main` and around it, take `anyhow`.
+
+> A parcel does not arrive. The shop says "delivery failed". The dispatcher says "the van did not get to the street". The driver says
+> "the road is closed". Each tells only their own part, and together you know what to do. Where the picture breaks: people retell and
+> change things on the way. `source` hands on the original error itself, so a program can still look at its type.
+
+## 4. Break it
+
+**Say the cause twice.** Change the message to `#[error("the value is not a number: {0}")]`:
+
+```text
+error: flat-2.txt is damaged: line 2 is wrong: the value is not a number: invalid digit found in string: invalid digit found in string
+```
+
+The cause belongs either in the message or in `source`, never in both.
+
+**Forget the way.** Remove `#[from]`:
+
+```text
+error[E0277]: `?` couldn't convert the error to `ReadingError`
+...
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+```
+
+The compiler looked for a `From` and found none. Two ways out: `#[from]`, or `map_err` at this one place.
+
+**Show too little.** In `main`, write `{error}` instead of `{error:#}`:
+
+```text
+error: flat-2.txt is damaged
+```
+
+Everything is still there, only nobody sees it. If a message ever tells you too little, first look at how it is printed.
+
+## Short rules
+
+- Every level says what failed for *it*, and on what: the file, the line, the key.
+- The cause goes into `source`, not into the message as well.
+- Your own enum where a caller decides; `anyhow` where the error is only shown.
+- Either pass an error on or report it. Whoever does both fills the log with the same thing twice.
+- No passwords and no whole files in messages: they end up in logs.
+- `Result` is for what can happen (a missing file, a wrong input), a panic for what must not happen (a bug in the program).
+
+## 5. Your turn
+
+Seven tasks in [`code/src/lib.rs`](code/src/lib.rs): read a port, give out its cause, sum up lines, print a chain, read settings, add
+context to them, and choose an exit code.
 
 ```bash
 cargo test -p errors-deep -- --ignored
 ```
 
-Stuck? There are [hints](hints.en.md), and a [self-check](self-check.en.md) for the end.
+Stuck? There are [hints](hints.en.md); open one at a time.
+
+## 6. Check yourself
+
+[Self-check](self-check.en.md).
+
+## 7. Go deeper
+
+- `fn main() -> anyhow::Result<()>` works too. An error is then printed with all its causes one below the other, and the exit code
+  is 1. A panic gives 101.
+- `ok_or_else(|| ...)` is `ok_or` for errors that cost something to build, for example with `format!`.
+- `bail!("...")` leaves a function with an `anyhow` error, `ensure!(condition, "...")` does so if the condition does not hold.
+- `Box<dyn Error>` can hold any error as well, without a crate, but also without `context`. For threads write
+  `Box<dyn Error + Send + Sync>`.
+- `std::process::exit` ends the program at once, without tidying up. Prefer to return an `ExitCode` from `main`.

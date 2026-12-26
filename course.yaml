@@ -141,7 +141,7 @@ blocks:
        en: "Added a new exercise and an everyday example."}}]}
   - id: errors-deep
     kind: lesson
-    time: {practise: 55}
+    time: {practise: 75}
     materials:
       - url: "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
         title: "To panic! or Not to panic!"
@@ -176,8 +176,11 @@ blocks:
         why: {uk: "`context`, `bail!` та пошук конкретної помилки всередині `anyhow::Error`.",
           en: "`context`, `bail!`, and finding a concrete error inside an `anyhow::Error`."}
     level: 3
-    version: 2
-    changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+    version: 3
+    changes: [{version: 3, date: "2026-12-26", kind: changed, text: {
+      uk: "Блок перебудовано: ви крок за кроком пишете програму, яка перевіряє кілька файлів і каже, де саме помилка.",
+      en: "The block is rebuilt: step by step you write a program that checks several files and says exactly where the mistake is."}},
+      {version: 2, date: "2026-12-25", kind: added, text: {
       uk: "Додано приклад із життя.",
       en: "Added an everyday example."}}]
     requires: [iterators]
