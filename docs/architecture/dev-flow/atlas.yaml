@@ -1,6 +1,7 @@
 # evocaslab-i-education/rust-foundations: path of a change as an Atlas model. Hand-written.
 # It shows check.yml and autofix.yml, which calls check.yml of the same commit (`$/`). A template change to those
 # workflows that keeps the picture still touches this file, so an updated course keeps a current model.
+# autofix.yml of rust-foundations never commits a change under .github/, whatever the file name.
 format: atlas/0
 workspace: dev-flow
 title: "rust-foundations dev flow: prek hooks and one local gate"
