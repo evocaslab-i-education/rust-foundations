@@ -6,9 +6,24 @@
       "code": 0,
       "seconds": 0
     },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html": {
+      "words": 5396,
+      "code": 14,
+      "seconds": 0
+    },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html": {
+      "words": 3035,
+      "code": 0,
+      "seconds": 0
+    },
     "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html": {
       "words": 435,
       "code": 105,
+      "seconds": 0
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication": {
+      "words": 1226,
+      "code": 15,
       "seconds": 0
     },
     "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status": {
@@ -216,6 +231,11 @@
       "code": 31,
       "seconds": 0
     },
+    "https://docs.rs/argon2/0.6.0/argon2/": {
+      "words": 399,
+      "code": 48,
+      "seconds": 0
+    },
     "https://docs.rs/axum/0.8.9/axum/": {
       "words": 1146,
       "code": 186,
@@ -224,6 +244,11 @@
     "https://docs.rs/axum/0.8.9/axum/error_handling/index.html": {
       "words": 368,
       "code": 91,
+      "seconds": 0
+    },
+    "https://docs.rs/axum/0.8.9/axum/extract/trait.FromRequestParts.html": {
+      "words": 2284,
+      "code": 8,
       "seconds": 0
     },
     "https://docs.rs/clap/4.6.10/clap/_derive/_tutorial/index.html": {

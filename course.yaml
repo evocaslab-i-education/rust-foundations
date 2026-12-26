@@ -533,6 +533,66 @@ blocks:
      {version: 5, date: "2026-12-26", kind: changed, text: {
        uk: "Блок тепер будує програму: сервер лічильника з базою SQLite, імпортом в одній транзакції та безпечним повтором запиту. Нова вправа про транзакцію.",
        en: "The block now builds a program: the meter server with an SQLite database, an import in one transaction and requests that may safely be repeated. A new exercise about a transaction."}}]}
+  - id: auth
+    kind: lesson
+    level: 4
+    version: 1
+    requires: [backend, concurrency]
+    provides: [rust-auth]
+    tags: [rust, web, security]
+    status: draft
+    title: {uk: "Кому що можна", en: "Who may do what"}
+    time: {practise: 110}
+    importance: optional
+    needed_by:
+      - block: service
+        when:
+          uk: "До вашого сервера може дістатися хтось, крім вас."
+          en: "Somebody other than you can reach your server."
+    materials:
+      - url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication"
+        title: "MDN: HTTP authentication"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Заголовки `Authorization` і `WWW-Authenticate` та різниця між 401 і 403.",
+          en: "The headers `Authorization` and `WWW-Authenticate`, and the difference between 401 and 403."}
+      - url: "https://docs.rs/axum/0.8.9/axum/extract/trait.FromRequestParts.html"
+        title: "axum: FromRequestParts"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Трейт, який робить ваш тип екстрактором.",
+          en: "The trait that makes your own type an extractor."}
+      - url: "https://docs.rs/argon2/0.6.0/argon2/"
+        title: "argon2"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Приклад: зробити хеш пароля й перевірити його.",
+          en: "An example that makes the hash of a password and checks it."}
+      - url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+        title: "OWASP: Password Storage"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Чому паролям потрібен повільний хеш і які налаштування Argon2id радять.",
+          en: "Why passwords need a slow hash, and the settings recommended for Argon2id."}
+      - url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        title: "OWASP: Authentication"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Довжина паролів, однакові відповіді на невдалий вхід і обмеження спроб.",
+          en: "The length of passwords, the same answer to every failed login, and limits on attempts."}
+    changes: [{version: 1, date: "2026-12-26", kind: added, text: {
+      uk: "Новий блок: ключі для пристроїв, вхід за паролем і перевірка, кому що можна.",
+      en: "A new block: keys for devices, a login with a password, and the check of who may do what."}}]
   - {id: service, version: 4, kind: lesson, level: 4, requires: [backend, concurrency, ecosystem], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Сервіс для реальних користувачів", en: "A service for real users"},
      time: {practise: 70},
@@ -610,5 +670,6 @@ paths:
       - idioms-deep
       - backend
       - concurrency
+      - auth
       - service
       - capstone
