@@ -9,7 +9,7 @@ Read it online: <https://evocaslab-i-education.github.io/rust-foundations/>
 
 ## Почніть тут
 
-Для першої вправи потрібен лише Rust: ні Git, ні uv, ні `just`. На Linux завантажень близько 305 МБ. Шлях для Linux ми
+Для першої вправи потрібен лише Rust: ні Git, ні uv, ні `just`. На Linux завантажень близько 315 МБ. Шлях для Linux ми
 пройшли на чистій Ubuntu; кроки для Windows і macOS звірено з документацією Rust, але не запущено.
 
 1. **Завантажте курс.** На [сторінці курсу](https://github.com/evocaslab-i-education/rust-foundations) натисніть **Code**, потім
@@ -52,7 +52,7 @@ Read it online: <https://evocaslab-i-education.github.io/rust-foundations/>
 
 ## Start here
 
-The first exercise needs only Rust: no Git, no uv, no `just`. On Linux the downloads are about 305 MB. We followed the
+The first exercise needs only Rust: no Git, no uv, no `just`. On Linux the downloads are about 315 MB. We followed the
 Linux path on a clean Ubuntu; the steps for Windows and macOS were checked against the Rust documentation but not run.
 
 1. **Download the course.** On the [course page](https://github.com/evocaslab-i-education/rust-foundations) press **Code**, then
