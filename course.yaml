@@ -226,7 +226,7 @@ blocks:
           en: "When exactly `to_mut` and `into_owned` copy the data."}
       - url: "https://doc.rust-lang.org/std/pin/"
         title: "std::pin"
-        kind: read
+        kind: lookup
         need: optional
         lang: en
         checked: 2026-12-26
