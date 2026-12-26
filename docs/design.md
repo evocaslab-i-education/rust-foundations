@@ -10,7 +10,7 @@ testing, idioms, ecosystem, tooling, idioms deeper, backend, concurrency and asy
 stops after the first web service. A block is added to `course.yaml` when its first text lands. Block ids have no
 numbers: the order is the path's.
 
-Built in the new shape: `intro`, `basics`, `ownership`, `errors`, `errors-deep`, `web-first`, `traits`,
+Built in the new shape: `intro`, `basics`, `ownership`, `ownership-deep`, `errors`, `errors-deep`, `web-first`, `traits`,
 `iterators`, `testing`, `tooling`, `idioms`, `idioms-deep`, `ecosystem`, `backend`, `concurrency`, `auth`, `service`, `container`. Such a block has, in this order: run it, predict, build in shown steps, break it, your turn, check yourself, go deeper. Its hints and self-check are separate
 pages, `hints.<lang>.md` and `self-check.<lang>.md`, that the text links to.
 

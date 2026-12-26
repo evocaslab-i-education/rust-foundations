@@ -201,7 +201,7 @@ blocks:
           en: "A storage error must keep its cause for the log and hide it from the client."
   - id: ownership-deep
     kind: lesson
-    time: {practise: 40}
+    time: {practise: 85}
     materials:
       - url: "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
         title: "Validating References with Lifetimes"
@@ -237,7 +237,7 @@ blocks:
           en: "For the curious: why a value needs pinning in memory at all, and what `Unpin` means."}
     level: 3
     requires: [traits]
-    version: 4
+    version: 5
     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
       uk: "Коротко пояснено методи, self, трейти й потоки, потрібні в цьому блоці. Уточнено, коли проходити цей блок.",
       en: "Briefly explained methods, self, traits and threads that this block uses. Made clear when to take this block."}},
@@ -246,7 +246,10 @@ blocks:
       en: "Added a picture and an everyday example."}},
      {version: 4, date: "2026-12-26", kind: changed, text: {
       uk: "Блок тепер іде після «Трейти й типи», тож методи й трейти вже знайомі.",
-      en: "The block now comes after \"Traits and types\", so methods and traits are familiar."}}]
+      en: "The block now comes after \"Traits and types\", so methods and traits are familiar."}},
+     {version: 5, date: "2026-12-27", kind: changed, text: {
+      uk: "Блок перебудовано навколо маленької програми про будинок з однією ціною. Дві нові вправи: позичені слова і спільна ціна.",
+      en: "The block is rebuilt around a small program about a house with one price. Two new exercises: borrowed words and a shared price."}}]
     importance: optional
     needed_by:
       - block: concurrency
