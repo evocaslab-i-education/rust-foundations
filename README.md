@@ -7,7 +7,94 @@ Status: beta
 
 Read it online: <https://evocaslab-i-education.github.io/rust-foundations/>
 
-## Quick start
+## Почніть тут
+
+Для першої вправи потрібен лише Rust: ні Git, ні uv, ні `just`. На Linux завантажень близько 315 МБ. Шлях для Linux ми
+пройшли на чистій Ubuntu; кроки для Windows і macOS звірено з документацією Rust, але не запущено.
+
+1. **Завантажте курс.** На [сторінці курсу](https://github.com/evocaslab-i-education/rust-foundations) натисніть **Code**, потім
+   **Download ZIP**, і розпакуйте архів. **Має бути:** тека `rust-foundations-main` з файлом `course.yaml`. **Якщо ні:**
+   Windows кладе одну таку теку в іншу; вам потрібна та, де лежить `course.yaml`.
+2. **Встановіть компонувальник** (linker): без нього Rust не збере жодної програми.
+
+   | Система | Що зробити |
+   | --- | --- |
+   | Ubuntu | у терміналі (Ctrl+Alt+T): `sudo apt install build-essential`; потрібен пароль адміністратора |
+   | macOS | у Terminal: `xcode-select --install` |
+   | Windows | нічого: на кроці 3 інсталятор Rust сам запропонує Visual Studio, погодьтеся; це кілька гігабайтів |
+
+   **Має бути:** в Ubuntu і macOS `cc --version` друкує номер. **Якщо немає прав адміністратора:** спитайте викладача.
+3. **Встановіть Rust** (якщо `cargo --version` уже друкує номер, пропустіть). У Windows завантажте й запустіть
+   `rustup-init.exe` з [офіційної сторінки](https://rust-lang.org/tools/install/). У macOS і Linux рядок одразу запускає
+   завантажений інсталятор, тому адреса має бути саме `sh.rustup.rs`:
+
+   | Система | Рядок |
+   | --- | --- |
+   | macOS | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+   | Linux | `wget -qO- https://sh.rustup.rs \| sh` |
+
+   На запитання інсталятора натисніть Enter: підходить звичайне встановлення. Закрийте термінал і відкрийте новий.
+   **Має бути:** `cargo --version` друкує номер. **Якщо `cargo` не знайдено:** закрийте всі вікна термінала або
+   перезавантажте комп'ютер.
+4. **Перейдіть у теку курсу:** `cd`, пробіл і шлях до теки, наприклад `cd ~/Downloads/rust-foundations-main`. В Ubuntu
+   українською тека зветься `~/Завантаження`; у Windows клацніть теку правою кнопкою, **Copy as path**, і вставте шлях.
+   **Має бути:** `ls` показує `course.yaml`. **Якщо ні:** повторіть `cd` з правильною текою.
+5. **Запустіть програму:**
+
+   ```bash
+   cargo run -p intro -- 1200 1340
+   ```
+
+   **Має бути:** останній рядок `used 140`. **Якщо ``linker `cc` not found`` або `link.exe`:** поверніться до кроку 2.
+   **Якщо `could not find Cargo.toml`:** поверніться до кроку 4.
+
+Далі відкрийте блок [«Вступ»](blocks/intro/uk.md).
+
+## Start here
+
+The first exercise needs only Rust: no Git, no uv, no `just`. On Linux the downloads are about 315 MB. We followed the
+Linux path on a clean Ubuntu; the steps for Windows and macOS were checked against the Rust documentation but not run.
+
+1. **Download the course.** On the [course page](https://github.com/evocaslab-i-education/rust-foundations) press **Code**, then
+   **Download ZIP**, and unpack the archive. **You should see:** a folder `rust-foundations-main` with the file
+   `course.yaml`. **If not:** Windows puts one such folder inside another; you need the one that holds `course.yaml`.
+2. **Install a linker:** without it Rust cannot build any program.
+
+   | System | What to do |
+   | --- | --- |
+   | Ubuntu | in a terminal (Ctrl+Alt+T): `sudo apt install build-essential`; it asks for an administrator password |
+   | macOS | in Terminal: `xcode-select --install` |
+   | Windows | nothing: in step 3 the Rust installer offers Visual Studio itself, agree; it is several gigabytes |
+
+   **You should see:** on Ubuntu and macOS `cc --version` prints a number. **If you have no administrator rights:** ask
+   your teacher.
+3. **Install Rust** (skip this if `cargo --version` already prints a number). On Windows download and run
+   `rustup-init.exe` from the [official page](https://rust-lang.org/tools/install/). On macOS and Linux the line runs the
+   downloaded installer at once, so the address must be exactly `sh.rustup.rs`:
+
+   | System | Line |
+   | --- | --- |
+   | macOS | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+   | Linux | `wget -qO- https://sh.rustup.rs \| sh` |
+
+   When the installer asks, press Enter: the standard installation is right. Close the terminal and open a new one.
+   **You should see:** `cargo --version` prints a number. **If `cargo` is not found:** close all terminal windows or
+   restart the computer.
+4. **Go to the course folder:** `cd`, a space and the path of the folder, for example
+   `cd ~/Downloads/rust-foundations-main`. On Windows right-click the folder, **Copy as path**, and paste the path.
+   **You should see:** `ls` lists `course.yaml`. **If not:** repeat `cd` with the right folder.
+5. **Run the program:**
+
+   ```bash
+   cargo run -p intro -- 1200 1340
+   ```
+
+   **You should see:** `used 140` in the last line. **If it says ``linker `cc` not found`` or names `link.exe`:** go back
+   to step 2. **If it says `could not find Cargo.toml`:** go back to step 4.
+
+Then open the block [Intro](blocks/intro/en.md).
+
+## Work on the course itself
 
 Install [rustup](https://rustup.rs), [uv](https://docs.astral.sh/uv/getting-started/installation/) and `just`
 (`uv tool install rust-just`), then:
