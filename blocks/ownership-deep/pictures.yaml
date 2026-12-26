@@ -22,7 +22,7 @@ pictures:
     elements:
       - {id: start, shape: terminal, name: {en: "value on\nthe heap", uk: "значення\nв купі", ru: "значение\nв куче"}}
       - {id: owners, shape: decision, name: {en: "more than\none owner?", uk: "більше одного\nвласника?", ru: "больше одного\nвладельца?"}}
-      - {id: boxed, shape: terminal, name: {en: "Box<T>\none owner", uk: "Box<T>\nодин власник", ru: "Box<T>\nодин владелец"}}
+      - {id: boxed, shape: terminal, name: {en: "Box<T>\none owner", uk: "Box<T>\nодин власник", ru: "Box<T>\nвладелец"}}
       - {id: threads, shape: decision, name: {en: "threads?", uk: "потоки?", ru: "потоки?"}}
       - {id: rc, shape: state, name: {en: "Rc<T>\nread", uk: "Rc<T>\nчитати", ru: "Rc<T>\nчитать"}}
       - {id: arc, shape: state, name: {en: "Arc<T>\nread", uk: "Arc<T>\nчитати", ru: "Arc<T>\nчитать"}}

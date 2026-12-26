@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       enum Request {
           Add(u32),
@@ -34,13 +34,13 @@ questions:
       5
     traps:
       - answer: "5"
-        why: {en: "`add x` is not a request, and the program says so.", uk: "`add x` не є запитом, і програма про це каже."}
-    why: {en: "`parse` turns text into a typed request; bad input becomes `None`, not a panic.", uk: "`parse` перетворює текст на типізований запит; хибні дані стають `None`, а не панікою."}
+        why: {en: "`add x` is not a request, and the program says so.", uk: "`add x` не є запитом, і програма про це каже.", ru: "`add x` не является запросом, и программа об этом говорит."}
+    why: {en: "`parse` turns text into a typed request; bad input becomes `None`, not a panic.", uk: "`parse` перетворює текст на типізований запит; хибні дані стають `None`, а не панікою.", ru: "`parse` превращает текст в типизированный запрос; неверные данные становятся `None`, а не паникой."}
   - id: unwrap-input
     section: 6
     kind: apply
     type: line
-    prompt: {en: "Which line breaks the requirement for data from outside?", uk: "Який рядок порушує вимогу щодо даних ззовні?"}
+    prompt: {en: "Which line breaks the requirement for data from outside?", uk: "Який рядок порушує вимогу щодо даних ззовні?", ru: "Какая строка нарушает требование к данным снаружи?"}
     code: |
       fn main() {
           let mut line = String::new();
@@ -50,69 +50,69 @@ questions:
       }
     choices:
       - line: 2
-        why: {en: "An empty buffer for the line is fine.", uk: "Порожній буфер для рядка тут доречний."}
+        why: {en: "An empty buffer for the line is fine.", uk: "Порожній буфер для рядка тут доречний.", ru: "Пустой буфер для строки здесь уместен."}
       - line: 4
         correct: true
-        why: {en: "`unwrap` on outside data panics on a typo; handle the `Err` and say what was wrong.", uk: "`unwrap` на даних ззовні панікує від однієї описки; обробіть `Err` і скажіть, що не так."}
+        why: {en: "`unwrap` on outside data panics on a typo; handle the `Err` and say what was wrong.", uk: "`unwrap` на даних ззовні панікує від однієї описки; обробіть `Err` і скажіть, що не так.", ru: "`unwrap` на данных снаружи паникует от одной опечатки; обработайте `Err` и скажите, что не так."}
       - line: 5
-        why: {en: "Printing a checked number is fine.", uk: "Друкувати перевірене число можна."}
+        why: {en: "Printing a checked number is fine.", uk: "Друкувати перевірене число можна.", ru: "Печатать проверенное число можно."}
   - id: apply-pure
     section: 3
     kind: recall
-    prompt: {en: "In the shape of the example, which part does no input or output?", uk: "Яка частина в будові прикладу не робить вводу-виводу?"}
+    prompt: {en: "In the shape of the example, which part does no input or output?", uk: "Яка частина в будові прикладу не робить вводу-виводу?", ru: "Какая часть в устройстве примера не делает ввода-вывода?"}
     choices:
       - id: apply
         correct: true
-        text: {en: "`apply`, the rules", uk: "`apply`, правила"}
-        why: {en: "That is what makes the rules easy to test.", uk: "Саме тому правила легко тестувати."}
+        text: {en: "`apply`, the rules", uk: "`apply`, правила", ru: "`apply`, правила"}
+        why: {en: "That is what makes the rules easy to test.", uk: "Саме тому правила легко тестувати.", ru: "Именно поэтому правила легко тестировать."}
       - id: run
-        text: {en: "`run`, the shell", uk: "`run`, оболонка"}
-        why: {en: "It reads and writes.", uk: "Вона читає й пише."}
+        text: {en: "`run`, the shell", uk: "`run`, оболонка", ru: "`run`, оболочка"}
+        why: {en: "It reads and writes.", uk: "Вона читає й пише.", ru: "Она читает и пишет."}
       - id: main
-        text: {en: "`main`, the entry", uk: "`main`, точка входу"}
-        why: {en: "It connects the program to the real input and output.", uk: "Вона під'єднує програму до справжнього вводу-виводу."}
+        text: {en: "`main`, the entry", uk: "`main`, точка входу", ru: "`main`, точка входа"}
+        why: {en: "It connects the program to the real input and output.", uk: "Вона під'єднує програму до справжнього вводу-виводу.", ru: "Она подключает программу к настоящему вводу-выводу."}
   - id: walking-skeleton
     section: 3
     kind: apply
-    prompt: {en: "What do you build first in your project?", uk: "Що зробити в проєкті насамперед?"}
+    prompt: {en: "What do you build first in your project?", uk: "Що зробити в проєкті насамперед?", ru: "Что сделать в проекте прежде всего?"}
     choices:
       - id: path
         correct: true
-        text: {en: "One thin path with a test", uk: "Один тонкий шлях із тестом"}
-        why: {en: "Input, rules, output and a test of it; then grow it.", uk: "Ввід, правила, вивід і тест на це; далі нарощуйте."}
+        text: {en: "One thin path with a test", uk: "Один тонкий шлях із тестом", ru: "Один тонкий путь с тестом"}
+        why: {en: "Input, rules, output and a test of it; then grow it.", uk: "Ввід, правила, вивід і тест на це; далі нарощуйте.", ru: "Ввод, правила, вывод и тест на это; дальше наращивайте."}
       - id: types
-        text: {en: "All the data types at once", uk: "Одразу всі типи даних"}
-        why: {en: "Without a working path you do not know which you need.", uk: "Без робочого шляху невідомо, які з них потрібні."}
+        text: {en: "All the data types at once", uk: "Одразу всі типи даних", ru: "Сразу все типы данных"}
+        why: {en: "Without a working path you do not know which you need.", uk: "Без робочого шляху невідомо, які з них потрібні.", ru: "Без работающего пути неизвестно, какие из них нужны."}
       - id: readme
-        text: {en: "All features, then the tests", uk: "Усі можливості, а тоді тести"}
-        why: {en: "Problems would show up late, when changes are expensive.", uk: "Проблеми з'явилися б пізно, коли зміни дорогі."}
+        text: {en: "All features, then the tests", uk: "Усі можливості, а тоді тести", ru: "Все возможности, а потом тесты"}
+        why: {en: "Problems would show up late, when changes are expensive.", uk: "Проблеми з'явилися б пізно, коли зміни дорогі.", ru: "Проблемы проявились бы поздно, когда изменения дороги."}
   - id: rule-test
     section: 4
     kind: apply
-    prompt: {en: "How do you check that a test really guards your main rule?", uk: "Як перевірити, що тест справді стереже головне правило?"}
+    prompt: {en: "How do you check that a test really guards your main rule?", uk: "Як перевірити, що тест справді стереже головне правило?", ru: "Как проверить, что тест действительно стережёт главное правило?"}
     choices:
       - id: break
         correct: true
-        text: {en: "Break the rule and run it", uk: "Зламати правило й запустити тест"}
-        why: {en: "A test that stays green guards nothing.", uk: "Тест, який лишається зеленим, нічого не стереже."}
+        text: {en: "Break the rule and run it", uk: "Зламати правило й запустити тест", ru: "Сломать правило и запустить тест"}
+        why: {en: "A test that stays green guards nothing.", uk: "Тест, який лишається зеленим, нічого не стереже.", ru: "Тест, который остаётся зелёным, ничего не стережёт."}
       - id: twice
-        text: {en: "Run the test twice", uk: "Запустити тест двічі"}
-        why: {en: "The same result twice says nothing about what it checks.", uk: "Два однакові результати не кажуть, що саме він перевіряє."}
+        text: {en: "Run the test twice", uk: "Запустити тест двічі", ru: "Запустить тест дважды"}
+        why: {en: "The same result twice says nothing about what it checks.", uk: "Два однакові результати не кажуть, що саме він перевіряє.", ru: "Два одинаковых результата не говорят, что именно он проверяет."}
       - id: lines
-        text: {en: "Count the lines of the test", uk: "Порахувати рядки тесту"}
-        why: {en: "Length is no sign of what is checked.", uk: "Довжина не свідчить про те, що перевірено."}
+        text: {en: "Count the lines of the test", uk: "Порахувати рядки тесту", ru: "Посчитать строки теста"}
+        why: {en: "Length is no sign of what is checked.", uk: "Довжина не свідчить про те, що перевірено.", ru: "Длина не говорит о том, что проверено."}
   - id: swallowed-error
     section: 4
     kind: apply
-    prompt: {en: "The data file is damaged. What should a program do that was asked to add one entry?", uk: "Файл із даними пошкоджено. Що має зробити програма, яку попросили додати один запис?"}
+    prompt: {en: "The data file is damaged. What should a program do that was asked to add one entry?", uk: "Файл із даними пошкоджено. Що має зробити програма, яку попросили додати один запис?", ru: "Файл с данными повреждён. Что должна сделать программа, которую попросили добавить одну запись?"}
     choices:
       - id: refuse
         correct: true
-        text: {en: "Say so and leave the file alone", uk: "Сказати про це й не чіпати файл"}
-        why: {en: "Perhaps the rest can still be rescued by hand.", uk: "Можливо, решту ще вдасться врятувати вручну."}
+        text: {en: "Say so and leave the file alone", uk: "Сказати про це й не чіпати файл", ru: "Сказать об этом и не трогать файл"}
+        why: {en: "Perhaps the rest can still be rescued by hand.", uk: "Можливо, решту ще вдасться врятувати вручну.", ru: "Возможно, остальное ещё удастся спасти вручную."}
       - id: empty
-        text: {en: "Start with an empty list, so that the user can go on", uk: "Почати з порожнього списку, щоб людина могла працювати далі"}
-        why: {en: "With the next save the old data is gone for good.", uk: "З наступним збереженням старі дані зникнуть назавжди."}
+        text: {en: "Start with an empty list, so that the user can go on", uk: "Почати з порожнього списку, щоб людина могла працювати далі", ru: "Начать с пустого списка, чтобы человек мог работать дальше"}
+        why: {en: "With the next save the old data is gone for good.", uk: "З наступним збереженням старі дані зникнуть назавжди.", ru: "Со следующим сохранением старые данные исчезнут навсегда."}
       - id: panic
-        text: {en: "`unwrap`: it is broken anyway", uk: "`unwrap`: однаково все зламано"}
-        why: {en: "The file would survive, but the user would not learn which file and why.", uk: "Файл уцілів би, але людина не дізналася б, який файл і чому."}
+        text: {en: "`unwrap`: it is broken anyway", uk: "`unwrap`: однаково все зламано", ru: "`unwrap`: всё равно всё сломано"}
+        why: {en: "The file would survive, but the user would not learn which file and why.", uk: "Файл уцілів би, але людина не дізналася б, який файл і чому.", ru: "Файл уцелел бы, но человек не узнал бы, какой файл и почему."}

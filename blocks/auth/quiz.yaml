@@ -3,38 +3,38 @@ questions:
   - id: known-but-not-allowed
     section: 2
     kind: apply
-    prompt: {en: "A display has a good key that may only read, and it sends a reading. Which status fits?", uk: "Екран має добрий ключ лише для читання й надсилає показник. Який код стану доречний?"}
+    prompt: {en: "A display has a good key that may only read, and it sends a reading. Which status fits?", uk: "Екран має добрий ключ лише для читання й надсилає показник. Який код стану доречний?", ru: "У экрана есть годный ключ только для чтения, и он отправляет показание. Какой код состояния подходит?"}
     choices:
       - id: forbidden
         correct: true
-        text: {en: "403", uk: "403"}
-        why: {en: "The server knows who asks and says no.", uk: "Сервер знає, хто питає, і відмовляє."}
+        text: {en: "403", uk: "403", ru: "403"}
+        why: {en: "The server knows who asks and says no.", uk: "Сервер знає, хто питає, і відмовляє.", ru: "Сервер знает, кто спрашивает, и отказывает."}
       - id: unauthorized
-        text: {en: "401", uk: "401"}
-        why: {en: "Despite its name \"Unauthorized\" it means: I do not know who you are.", uk: "Попри назву «Unauthorized», це означає: я не знаю, хто ви."}
+        text: {en: "401", uk: "401", ru: "401"}
+        why: {en: "Despite its name \"Unauthorized\" it means: I do not know who you are.", uk: "Попри назву «Unauthorized», це означає: я не знаю, хто ви.", ru: "Несмотря на название «Unauthorized», это означает: я не знаю, кто вы."}
       - id: unprocessable
-        text: {en: "422", uk: "422"}
-        why: {en: "The reading itself is in order.", uk: "Із самим показником усе гаразд."}
+        text: {en: "422", uk: "422", ru: "422"}
+        why: {en: "The reading itself is in order.", uk: "Із самим показником усе гаразд.", ru: "С самим показанием всё в порядке."}
   - id: password-hash
     section: 3
     kind: recall
-    prompt: {en: "Why is SHA-256 a poor choice for passwords?", uk: "Чому SHA-256 погано підходить для паролів?"}
+    prompt: {en: "Why is SHA-256 a poor choice for passwords?", uk: "Чому SHA-256 погано підходить для паролів?", ru: "Почему SHA-256 плохо подходит для паролей?"}
     choices:
       - id: fast
         correct: true
-        text: {en: "It is fast, so guessing is cheap", uk: "Він швидкий, тож вгадувати дешево"}
-        why: {en: "A thief tries millions of likely passwords. Argon2 makes each try slow.", uk: "Злодій перебирає мільйони ймовірних паролів. Argon2 робить кожну спробу повільною."}
+        text: {en: "It is fast, so guessing is cheap", uk: "Він швидкий, тож вгадувати дешево", ru: "Он быстрый, поэтому угадывать дёшево"}
+        why: {en: "A thief tries millions of likely passwords. Argon2 makes each try slow.", uk: "Злодій перебирає мільйони ймовірних паролів. Argon2 робить кожну спробу повільною.", ru: "Вор перебирает миллионы вероятных паролей. Argon2 делает каждую попытку медленной."}
       - id: back
-        text: {en: "One can compute the password back from it", uk: "З нього можна обчислити пароль назад"}
-        why: {en: "There is no way back. One guesses forwards.", uk: "Дороги назад немає. Вгадують, ідучи вперед."}
+        text: {en: "One can compute the password back from it", uk: "З нього можна обчислити пароль назад", ru: "Из него можно вычислить пароль обратно"}
+        why: {en: "There is no way back. One guesses forwards.", uk: "Дороги назад немає. Вгадують, ідучи вперед.", ru: "Дороги назад нет. Угадывают, идя вперёд."}
       - id: short
-        text: {en: "The digest is too short to be different for all", uk: "Відбиток закороткий, щоб в усіх бути різним"}
-        why: {en: "Nobody has ever found two texts with the same SHA-256.", uk: "Двох текстів з однаковим SHA-256 ще ніхто не знайшов."}
+        text: {en: "The digest is too short to be different for all", uk: "Відбиток закороткий, щоб в усіх бути різним", ru: "Отпечаток слишком короткий, чтобы у всех быть разным"}
+        why: {en: "Nobody has ever found two texts with the same SHA-256.", uk: "Двох текстів з однаковим SHA-256 ще ніхто не знайшов.", ru: "Двух текстов с одинаковым SHA-256 ещё никто не нашёл."}
   - id: derived-debug
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       #[derive(Debug)]
       struct Key(String);
@@ -52,50 +52,50 @@ questions:
     answer: 'Device { name: "door", key: Key("s3") }'
     traps:
       - answer: 'Device { name: "door", key: Key(hidden) }'
-        why: {en: "`hidden` appears only if you write `Debug` for the key by hand.", uk: "`hidden` з'явиться, лише якщо написати `Debug` для ключа вручну."}
-    why: {en: "A derived `Debug` shows every field, the secret too.", uk: "Виведений через derive `Debug` показує всі поля, і таємницю теж."}
+        why: {en: "`hidden` appears only if you write `Debug` for the key by hand.", uk: "`hidden` з'явиться, лише якщо написати `Debug` для ключа вручну.", ru: "`hidden` появится, только если написать `Debug` для ключа вручную."}
+    why: {en: "A derived `Debug` shows every field, the secret too.", uk: "Виведений через derive `Debug` показує всі поля, і таємницю теж.", ru: "Выведенный через derive `Debug` показывает все поля, и секрет тоже."}
   - id: forgotten-argument
     section: 4
     kind: apply
-    prompt: {en: "A new handler `delete_readings` has no `Caller` argument. Who notices?", uk: "Новий обробник `delete_readings` не має аргументу `Caller`. Хто це помітить?"}
+    prompt: {en: "A new handler `delete_readings` has no `Caller` argument. Who notices?", uk: "Новий обробник `delete_readings` не має аргументу `Caller`. Хто це помітить?", ru: "У нового обработчика `delete_readings` нет аргумента `Caller`. Кто это заметит?"}
     choices:
       - id: test
         correct: true
-        text: {en: "A test that tries every route without a key", uk: "Тест, який пробує кожен маршрут без ключа"}
-        why: {en: "If the new route is on its list, that is.", uk: "Якщо, звісно, новий маршрут є в його списку."}
+        text: {en: "A test that tries every route without a key", uk: "Тест, який пробує кожен маршрут без ключа", ru: "Тест, который пробует каждый маршрут без ключа"}
+        why: {en: "If the new route is on its list, that is.", uk: "Якщо, звісно, новий маршрут є в його списку.", ru: "Если, конечно, новый маршрут есть в его списке."}
       - id: compiler
-        text: {en: "The compiler: the types do not fit", uk: "Компілятор: типи не збігаються"}
-        why: {en: "A handler without a caller is a perfectly good handler, such as `login`.", uk: "Обробник без клієнта цілком правильний, як-от `login`."}
+        text: {en: "The compiler: the types do not fit", uk: "Компілятор: типи не збігаються", ru: "Компилятор: типы не совпадают"}
+        why: {en: "A handler without a caller is a perfectly good handler, such as `login`.", uk: "Обробник без клієнта цілком правильний, як-от `login`.", ru: "Обработчик без клиента вполне правильный, например `login`."}
       - id: axum
-        text: {en: "axum: it answers 401 when no key comes", uk: "axum: він відповідає 401, якщо ключа немає"}
-        why: {en: "axum knows nothing about your keys. Only your extractor does.", uk: "axum нічого не знає про ваші ключі. Знає лише ваш екстрактор."}
+        text: {en: "axum: it answers 401 when no key comes", uk: "axum: він відповідає 401, якщо ключа немає", ru: "axum: он отвечает 401, если ключа нет"}
+        why: {en: "axum knows nothing about your keys. Only your extractor does.", uk: "axum нічого не знає про ваші ключі. Знає лише ваш екстрактор.", ru: "axum ничего не знает о ваших ключах. Знает только ваш экстрактор."}
   - id: unknown-name
     section: 4
     kind: recall
-    prompt: {en: "Why does the login hash the password even if the name is unknown?", uk: "Навіщо під час входу хешувати пароль, навіть якщо ім'я невідоме?"}
+    prompt: {en: "Why does the login hash the password even if the name is unknown?", uk: "Навіщо під час входу хешувати пароль, навіть якщо ім'я невідоме?", ru: "Зачем при входе хешировать пароль, даже если имя неизвестно?"}
     choices:
       - id: time
         correct: true
-        text: {en: "So that the time gives nothing away", uk: "Щоб нічого не видав час відповіді"}
-        why: {en: "A quick no would mean: there is no such account.", uk: "Швидке «ні» означало б: такого облікового запису немає."}
+        text: {en: "So that the time gives nothing away", uk: "Щоб нічого не видав час відповіді", ru: "Чтобы ничего не выдало время ответа"}
+        why: {en: "A quick no would mean: there is no such account.", uk: "Швидке «ні» означало б: такого облікового запису немає.", ru: "Быстрое «нет» означало бы: такой учётной записи нет."}
       - id: store
-        text: {en: "To store it for a later account", uk: "Щоб зберегти його для майбутнього запису"}
-        why: {en: "The result is thrown away.", uk: "Результат викидають."}
+        text: {en: "To store it for a later account", uk: "Щоб зберегти його для майбутнього запису", ru: "Чтобы сохранить его для будущей записи"}
+        why: {en: "The result is thrown away.", uk: "Результат викидають.", ru: "Результат выбрасывают."}
       - id: slow
-        text: {en: "To slow down people who guess", uk: "Щоб сповільнити тих, хто вгадує"}
-        why: {en: "They can ask many times at once. Against that helps a limit on failed logins.", uk: "Вони можуть питати багато разів водночас. Від цього рятує обмеження невдалих спроб."}
+        text: {en: "To slow down people who guess", uk: "Щоб сповільнити тих, хто вгадує", ru: "Чтобы замедлить тех, кто угадывает"}
+        why: {en: "They can ask many times at once. Against that helps a limit on failed logins.", uk: "Вони можуть питати багато разів водночас. Від цього рятує обмеження невдалих спроб.", ru: "Они могут спрашивать много раз одновременно. От этого спасает ограничение неудачных попыток."}
   - id: where-the-secret
     section: 5
     kind: apply
-    prompt: {en: "What may stand in the log after a refused login?", uk: "Що може стояти в журналі після відмови у вході?"}
+    prompt: {en: "What may stand in the log after a refused login?", uk: "Що може стояти в журналі після відмови у вході?", ru: "Что может стоять в журнале после отказа во входе?"}
     choices:
       - id: fact
         correct: true
-        text: {en: "When it was, and that it was refused", uk: "Коли це було й що у вході відмовлено"}
-        why: {en: "That is enough to notice many failures in a row.", uk: "Цього досить, щоб помітити багато невдач поспіль."}
+        text: {en: "When it was, and that it was refused", uk: "Коли це було й що у вході відмовлено", ru: "Когда это было и что во входе отказано"}
+        why: {en: "That is enough to notice many failures in a row.", uk: "Цього досить, щоб помітити багато невдач поспіль.", ru: "Этого достаточно, чтобы заметить много неудач подряд."}
       - id: password
-        text: {en: "The wrong password: it is wrong anyway", uk: "Хибний пароль: він однаково хибний"}
-        why: {en: "Often it is the right one with a slip, or the one of another site.", uk: "Часто це правильний пароль з однією помилкою або пароль від іншого сайту."}
+        text: {en: "The wrong password: it is wrong anyway", uk: "Хибний пароль: він однаково хибний", ru: "Неверный пароль: он всё равно неверный"}
+        why: {en: "Often it is the right one with a slip, or the one of another site.", uk: "Часто це правильний пароль з однією помилкою або пароль від іншого сайту.", ru: "Часто это правильный пароль с одной опечаткой или пароль от другого сайта."}
       - id: digest
-        text: {en: "The SHA-256 digest of the wrong password", uk: "Відбиток SHA-256 хибного пароля"}
-        why: {en: "It can be guessed quickly, and the password is often almost right.", uk: "Його швидко вгадати, а пароль часто майже правильний."}
+        text: {en: "The SHA-256 digest of the wrong password", uk: "Відбиток SHA-256 хибного пароля", ru: "Отпечаток SHA-256 неверного пароля"}
+        why: {en: "It can be guessed quickly, and the password is often almost right.", uk: "Його швидко вгадати, а пароль часто майже правильний.", ru: "Его быстро угадать, а пароль часто почти правильный."}

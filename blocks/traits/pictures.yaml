@@ -18,13 +18,13 @@ pictures:
         потому что разные типы лежат в одном списке или тип зависит от входных данных, берите dyn Price за указателем:
         копия функции одна, а метод она находит в таблице во время работы.
     elements:
-      - {id: choice, shape: decision, name: {en: "one known type\nin each call?", uk: "у виклику один\nвідомий тип?", ru: "в вызове один\nизвестный тип?"}}
+      - {id: choice, shape: decision, name: {en: "one known type\nin each call?", uk: "у виклику один\nвідомий тип?", ru: "в вызове один\nтип?"}}
       - {id: static-form, shape: step, name: {en: "generic\nT: Price", uk: "узагальнення\nT: Price", ru: "обобщение\nT: Price"}}
       - {id: dyn-form, shape: step, name: {en: "&dyn Price\nBox<dyn Price>", uk: "&dyn Price\nBox<dyn Price>", ru: "&dyn Price\nBox<dyn Price>"}}
       - {id: mono, shape: state, name: {en: "a copy\nper type", uk: "копія на\nкожен тип", ru: "копия на\nкаждый тип"}}
       - {id: vtable, shape: state, name: {en: "one copy +\nmethod table", uk: "одна копія +\nтаблиця методів", ru: "одна копия +\nтаблица методов"}}
       - {id: static-end, shape: terminal, name: {en: "direct call", uk: "прямий виклик", ru: "прямой вызов"}}
-      - {id: dyn-end, shape: terminal, name: {en: "mixed types\nin one Vec", uk: "різні типи\nв одному Vec", ru: "разные типы\nв одном Vec"}}
+      - {id: dyn-end, shape: terminal, name: {en: "mixed types\nin one Vec", uk: "різні типи\nв одному Vec", ru: "разные типы\nв Vec"}}
     relations:
       - {from: choice, to: static-form, label: {en: "yes", uk: "так", ru: "да"}}
       - {from: choice, to: dyn-form, label: {en: "no", uk: "ні", ru: "нет"}}

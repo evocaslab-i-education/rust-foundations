@@ -14,18 +14,24 @@ pictures:
         сигнал, future роботи знищується прямо на поточному .await і більше не продовжується. Якщо операція безпечна
         щодо скасування (наприклад, mpsc::Receiver::recv), нічого не губиться; інакше вже прочитані дані можуть
         пропасти.
+      ru: >-
+        tokio::select! одновременно опрашивает две future: вашу работу и сигнал остановки, например тайм-аут или
+        token.cancelled(). Если первой завершается работа, возвращается её результат, а сигнал остановки уничтожается.
+        Если первым срабатывает сигнал, future работы уничтожается прямо на текущем .await и больше не продолжается.
+        Если операция безопасна при отмене (например, mpsc::Receiver::recv), ничего не теряется; если нет, данные, уже
+        прочитанные во внутренний буфер, могут пропасть.
     elements:
-      - {id: select, shape: terminal, name: {en: "tokio::select!", uk: "tokio::select!"}}
-      - {id: work, shape: step, name: {en: "work\nfuture", uk: "робота"}}
-      - {id: stop, shape: step, name: {en: "stop\nsignal", uk: "сигнал\nстоп"}}
-      - {id: done, shape: terminal, icon: check, name: {en: "result", uk: "результат"}}
-      - {id: dropped, shape: state, name: {en: "work\ndropped", uk: "роботу\nзнято"}}
-      - {id: safe, shape: terminal, name: {en: "no loss", uk: "без втрат"}}
-      - {id: unsafe-drop, shape: terminal, name: {en: "data may\nbe lost", uk: "можливі\nвтрати"}}
+      - {id: select, shape: terminal, name: {en: "tokio::select!", uk: "tokio::select!", ru: "tokio::select!"}}
+      - {id: work, shape: step, name: {en: "work\nfuture", uk: "робота", ru: "работа"}}
+      - {id: stop, shape: step, name: {en: "stop\nsignal", uk: "сигнал\nстоп", ru: "сигнал\nстоп"}}
+      - {id: done, shape: terminal, icon: check, name: {en: "result", uk: "результат", ru: "результат"}}
+      - {id: dropped, shape: state, name: {en: "work\ndropped", uk: "роботу\nзнято", ru: "работа\nснята"}}
+      - {id: safe, shape: terminal, name: {en: "no loss", uk: "без втрат", ru: "без потерь"}}
+      - {id: unsafe-drop, shape: terminal, name: {en: "data may\nbe lost", uk: "можливі\nвтрати", ru: "возможны\nпотери"}}
     relations:
       - {from: select, to: work}
       - {from: select, to: stop}
       - {from: work, to: done}
       - {from: stop, to: dropped}
-      - {from: dropped, to: safe, label: {en: "safe", uk: "безпечна"}}
-      - {from: dropped, to: unsafe-drop, kind: bad, label: {en: "not safe", uk: "небезпечна"}}
+      - {from: dropped, to: safe, label: {en: "safe", uk: "безпечна", ru: "безопасна"}}
+      - {from: dropped, to: unsafe-drop, kind: bad, label: {en: "not safe", uk: "небезпечна", ru: "небезопасна"}}
