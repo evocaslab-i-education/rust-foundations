@@ -8,7 +8,8 @@ it is a program that takes two readings and says how many units were used.
 
 **New here:** a function, `if`, `match` on the result of reading text as a number, one test, and `Option`.
 
-You need [rustup](https://rustup.rs), a code editor and a terminal. Check that the tools are there:
+You need Rust, a linker and the course folder on your computer. If you do not have them yet, do "Start here" in the
+[README of the course](https://github.com/evocaslab-i-education/rust-foundations#readme). Check that Rust is there:
 
 ```bash
 cargo --version
@@ -259,12 +260,34 @@ Your program now does what [`code/src/main.rs`](code/src/main.rs) does.
 
 ## 5. Your turn
 
-The second task takes and gives text. `&str` is a borrowed text (its arguments), `String` is a text of your own:
-`"hello".to_string()` makes one, and `format!("total {sum}")` builds one with a value inside.
+Start with Exercise 1: how much change to give when something costs `price` and you are paid `paid`. When the money is
+not enough there is no change: `None`.
 
-Four tasks on other subjects: change from a payment, two purchases from one budget, and the time between
-two moments. Replace each `todo!()` in
-[`code/src/lib.rs`](code/src/lib.rs) and check from the course folder:
+1. **Open the file** from the course folder in your editor, or in the simple one your system already has:
+
+   | System | Command |
+   | --- | --- |
+   | Windows | `notepad blocks\intro\code\src\lib.rs` |
+   | macOS | `open -e blocks/intro/code/src/lib.rs` |
+   | Ubuntu | `gnome-text-editor blocks/intro/code/src/lib.rs` |
+
+   **You should see:** four functions, the first is `change`.
+2. **Write the answer.** In `change` replace `todo!()` with your code and save the file.
+3. **Check** this exercise alone, from the course folder:
+
+   ```bash
+   cargo test -p intro -- --ignored exercise_1
+   ```
+
+   **You should see:** `test exercise_1_change ... ok`. **If it says `not yet implemented`:** the file is not saved, or
+   `todo!()` is still there. **If `left` and `right` differ:** they are two answers, yours and the expected one. **If you
+   see `error`:** the compiler names the line and the reason; start with the first error.
+
+Three more exercises follow. The second task takes and gives text. `&str` is a borrowed text (its arguments), `String` is
+a text of your own: `"hello".to_string()` makes one, and `format!("total {sum}")` builds one with a value inside.
+
+The third is the time between two moments, the fourth two purchases from one budget. Replace the other `todo!()` in
+[`code/src/lib.rs`](code/src/lib.rs) and check all four from the course folder:
 
 ```bash
 cargo test -p intro -- --ignored
