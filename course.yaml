@@ -14,6 +14,20 @@ description:
 blocks:
   - {id: intro, kind: lesson, level: 1, version: 4, requires: [], provides: [rust-first-program], tags: [rust],
      status: draft, title: {uk: "Вступ", en: "Intro"},
+     time: {practise: 45},
+     materials: [
+       {url: "https://rust-lang.org/tools/install/", title: "Install Rust",
+        kind: do, need: needed, lang: en, minutes: 10, checked: 2026-12-26,
+        why: {uk: "Офіційні команди встановлення rustup для Linux, macOS і Windows: без них перший запуск не вийде.",
+          en: "The official rustup commands for Linux, macOS and Windows: without them the first run cannot happen."}},
+       {url: "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html", title: "Hello, Cargo!",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Що створює `cargo new` і чим відрізняються `build`, `run`, `check` та збірка з `--release`.",
+          en: "What `cargo new` creates, and how `build`, `run`, `check` and a `--release` build differ."}},
+       {url: "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html", title: "Functions",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Параметри, значення, що повертається, і чому крапка з комою в останньому рядку дає помилку типів.",
+          en: "Parameters, return values, and why a semicolon on the last line gives a type error."}}],
      changes: [{version: 2, date: "2026-12-24", kind: added, text: {
        uk: "Тепер ви крок за кроком пишете першу програму Meterbook, з вправами, підказками та самоперевіркою.",
        en: "You now build the first Meterbook program step by step, with exercises, hints and a self-check."}},
@@ -25,6 +39,24 @@ blocks:
        en: "Added a new exercise and an everyday example."}}]}
   - {id: basics, kind: lesson, level: 1, version: 3, requires: [intro], provides: [rust-basics], tags: [rust],
      status: draft, title: {uk: "Основи", en: "Basics"},
+     time: {practise: 60},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch03-02-data-types.html", title: "Data Types",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Усі числові та складені типи, а також що відбувається, коли ціле число переповнюється.",
+          en: "All the number and compound types, and what happens when an integer overflows."}},
+       {url: "https://doc.rust-lang.org/book/ch06-02-match.html", title: "The match Control Flow Construct",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`match` з `Option` і повідомлення компілятора, коли якусь гілку пропущено.",
+          en: "`match` on an `Option`, and what the compiler says when an arm is missing."}},
+       {url: "https://doc.rust-lang.org/book/ch08-01-vectors.html", title: "Storing Lists of Values with Vectors",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Ще раз про `Vec`: чим відрізняються `v[i]` та `get(i)` і чому список не можна змінити посеред обходу.",
+          en: "More on `Vec`: how `v[i]` and `get(i)` differ, and why a list cannot change while you walk over it."}},
+       {url: "https://doc.rust-lang.org/std/option/enum.Option.html", title: "Option",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Довідник методів `Option`, як-от `map` та `unwrap_or`, які скорочують `match`.",
+          en: "The reference of `Option` methods such as `map` and `unwrap_or`, which shorten a `match`."}}],
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Урок перебудовано: ви крок за кроком робите звіт із файлу показників, з новими вправами та підказками.",
        en: "The lesson was rebuilt: you build a report from a file of readings step by step, with new exercises and hints."}},
@@ -33,6 +65,20 @@ blocks:
        en: "Added an everyday example."}}]}
   - {id: ownership, kind: lesson, level: 2, version: 4, requires: [basics], provides: [rust-ownership], tags: [rust],
      status: draft, title: {uk: "Володіння та пам'ять", en: "Ownership and memory"},
+     time: {practise: 60},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html", title: "What is Ownership?",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Стек і купа, переміщення, `clone` та `Copy`: чому після присвоєння стара змінна іноді недоступна.",
+          en: "Stack and heap, moves, `clone` and `Copy`: why the old variable is sometimes gone after an assignment."}},
+       {url: "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html", title: "References and Borrowing",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Два правила посилань і приклад посилання в нікуди, який компілятор не пропускає.",
+          en: "The two rules of references, and a dangling reference that the compiler rejects."}},
+       {url: "https://doc.rust-lang.org/book/ch04-03-slices.html", title: "The Slice Type",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Зрізи рядків і масивів: як повернути частину даних, не копіюючи їх.",
+          en: "Slices of text and arrays: how to hand back a part of the data without copying it."}}],
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Урок тепер про додавання показників у файл; часи життя, розумні вказівники та інше — у блоці «Володіння: глибше».",
        en: "The lesson now adds readings to a file; lifetimes, smart pointers and more moved to “Ownership, deeper”."}},
@@ -44,6 +90,20 @@ blocks:
        en: "Added a picture and an everyday example."}}]}
   - {id: errors, kind: lesson, level: 2, version: 4, requires: [ownership], provides: [rust-error-handling], tags: [rust],
      status: draft, title: {uk: "Обробка помилок", en: "Error handling"},
+     time: {practise: 70},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html", title: "Recoverable Errors with Result",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Різні дії для різних помилок файлу та докладно про оператор `?`.",
+          en: "Different actions for different file errors, and the `?` operator in detail."}},
+       {url: "https://doc.rust-lang.org/rust-by-example/std/result/question_mark.html", title: "Rust by Example: ?",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Короткий приклад: ланцюжок кроків, кожен з яких може не вдатися, без вкладених `match`.",
+          en: "A short example: a chain of steps that may each fail, without nested `match`."}},
+       {url: "https://doc.rust-lang.org/std/result/", title: "std::result",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Пошук потрібного методу, зокрема `map_err`, і збирання багатьох `Result` в один.",
+          en: "For finding a method, `map_err` among them, and collecting many `Result` values into one."}}],
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Блок перебудовано й поставлено одразу після володіння; thiserror, anyhow і причини — у «Помилки: глибше».",
        en: "The block was rebuilt and now follows ownership; thiserror, anyhow and cause chains are in “Errors, deeper”."}},
@@ -55,6 +115,24 @@ blocks:
        en: "Added a new exercise and an everyday example."}}]}
   - {id: web-first, kind: lesson, level: 2, version: 3, requires: [errors], provides: [rust-web-first], tags: [rust, web],
      status: draft, title: {uk: "Перший вебсервіс", en: "A first web service"},
+     time: {practise: 75},
+     materials: [
+       {url: "https://tokio.rs/tokio/tutorial/hello-tokio", title: "Hello Tokio",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Що робить `#[tokio::main]` і чому `async` функція нічого не виконує без `.await`.",
+          en: "What `#[tokio::main]` does, and why an `async` function runs nothing without `.await`."}},
+       {url: "https://docs.rs/axum/0.8.9/axum/", title: "axum 0.8.9",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Документація саме тієї версії, що в курсі: маршрути, екстрактори, відповіді та спільний стан.",
+          en: "Documentation of the version the course uses: routes, extractors, responses and shared state."}},
+       {url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status", title: "HTTP response status codes",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Значення кодів 200, 201, 400, 422 та інших, коли обираєте відповідь сервера.",
+          en: "What 200, 201, 400, 422 and the other codes mean, when you choose the answer of a server."}},
+       {url: "https://serde.rs/derive.html", title: "Using derive",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як увімкнути `derive` у serde та що робити з помилкою «trait is not implemented».",
+          en: "How to switch on `derive` in serde, and what to do about «trait is not implemented»."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Перед вправами згадано trim та iter_mut. Команди запуску тепер самі створюють папку `target`.",
        en: "Mentioned trim and iter_mut before the exercises. The run commands now create the `target` folder themselves."}},
@@ -63,6 +141,40 @@ blocks:
        en: "Added a new exercise and an everyday example."}}]}
   - id: errors-deep
     kind: lesson
+    time: {practise: 55}
+    materials:
+      - url: "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html"
+        title: "To panic! or Not to panic!"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Коли повертати `Result`, а коли паніка чи `expect` виправдані.",
+          en: "When to return a `Result`, and when a panic or `expect` is justified."}
+      - url: "https://doc.rust-lang.org/std/error/trait.Error.html"
+        title: "Trait std::error::Error"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Правила для тексту помилки, метод `source` та `downcast_ref` з першоджерела.",
+          en: "The rules for an error message, `source` and `downcast_ref`, from the source itself."}
+      - url: "https://docs.rs/thiserror/2.0.21/thiserror/"
+        title: "thiserror"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Що саме роблять `#[error]`, `#[from]`, `#[source]` та `transparent`.",
+          en: "What `#[error]`, `#[from]`, `#[source]` and `transparent` do exactly."}
+      - url: "https://docs.rs/anyhow/1.0.105/anyhow/"
+        title: "anyhow"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "`context`, `bail!` та пошук конкретної помилки всередині `anyhow::Error`.",
+          en: "`context`, `bail!`, and finding a concrete error inside an `anyhow::Error`."}
     level: 3
     version: 2
     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
@@ -86,6 +198,40 @@ blocks:
           en: "A storage error must keep its cause for the log and hide it from the client."
   - id: ownership-deep
     kind: lesson
+    time: {practise: 40}
+    materials:
+      - url: "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
+        title: "Validating References with Lifetimes"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Правила, за якими часи життя можна не писати, посилання у структурах і `'static`.",
+          en: "The rules that let you leave lifetimes out, references in structs, and `'static`."}
+      - url: "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html"
+        title: "RefCell<T> and the Interior Mutability Pattern"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Перевірка позичань під час роботи програми, паніка при порушенні та пара `Rc<RefCell<T>>`.",
+          en: "Borrow checks while the program runs, the panic when broken, and the pair `Rc<RefCell<T>>`."}
+      - url: "https://doc.rust-lang.org/std/borrow/enum.Cow.html"
+        title: "Cow"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Коли саме `to_mut` та `into_owned` копіюють дані.",
+          en: "When exactly `to_mut` and `into_owned` copy the data."}
+      - url: "https://doc.rust-lang.org/std/pin/"
+        title: "std::pin"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-26
+        why: {uk: "Для допитливих: навіщо взагалі закріплювати значення в пам'яті та що означає `Unpin`.",
+          en: "For the curious: why a value needs pinning in memory at all, and what `Unpin` means."}
     level: 2
     requires: [ownership]
     version: 3
@@ -106,6 +252,24 @@ blocks:
         en: "Lifetimes, `Box`, `Rc` and `Arc`, cells, `Cow`, conversions and `Pin`."
   - {id: traits, kind: lesson, level: 2, version: 3, requires: [ownership-deep], provides: [rust-traits], tags: [rust],
      status: draft, title: {uk: "Трейти й типи", en: "Traits and types"},
+     time: {practise: 50},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch10-02-traits.html", title: "Defining Shared Behavior with Traits",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Типові реалізації методів, обмеження типів і `where` на ще одному прикладі.",
+          en: "Default methods, trait bounds and `where` on one more example."}},
+       {url: "https://doc.rust-lang.org/book/ch18-02-trait-objects.html", title: "Using Trait Objects",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`Box<dyn Trait>` проти узагальнень: коли що обирати і скільки це коштує.",
+          en: "`Box<dyn Trait>` against generics: which to choose, and what each costs."}},
+       {url: "https://doc.rust-lang.org/nomicon/send-and-sync.html", title: "The Rustonomicon: Send and Sync",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чому `Rc` не можна передати в інший потік і які типи ще мають таке обмеження.",
+          en: "Why `Rc` cannot go to another thread, and which other types have the same limit."}},
+       {url: "https://doc.rust-lang.org/std/marker/struct.PhantomData.html", title: "PhantomData",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Випадки, у яких потрібен параметр типу без поля з таким значенням.",
+          en: "The cases that need a type parameter with no field of that type."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Пояснено модулі та pub, гонку даних і показано, як написати Display.",
        en: "Explained modules and pub, a data race, and showed how to write Display."}},
@@ -114,6 +278,28 @@ blocks:
        en: "Added a picture and an everyday example."}}]}
   - {id: idioms, kind: lesson, level: 3, version: 3, requires: [traits], provides: [rust-idioms], tags: [rust],
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"},
+     time: {practise: 50},
+     materials: [
+       {url: "https://rust-lang.github.io/api-guidelines/type-safety.html", title: "Rust API Guidelines: Type safety",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чотири короткі поради: нові типи, змістовні аргументи замість `bool`, прапорці та будівники.",
+          en: "Four short rules: newtypes, meaningful arguments instead of `bool`, flags and builders."}},
+       {url: "https://rust-lang.github.io/api-guidelines/future-proofing.html", title: "Rust API Guidelines: Future proofing",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Запечатані трейти та приватні поля, щоб бібліотеку можна було змінювати без поломок.",
+          en: "Sealed traits and private fields, so that a library can change without breaking its users."}},
+       {url: "https://doc.rust-lang.org/reference/attributes/type_system.html", title: "The Reference: non_exhaustive",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Точні правила: що `#[non_exhaustive]` забороняє іншим крейтам.",
+          en: "The exact rules of what `#[non_exhaustive]` forbids to other crates."}},
+       {url: "https://doc.rust-lang.org/std/mem/fn.take.html", title: "std::mem::take",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Приклад, у якому значення забирають з `&mut` без `clone`.",
+          en: "An example that moves a value out of `&mut` without `clone`."}},
+       {url: "https://rust-unofficial.github.io/patterns/patterns/creational/builder.html", title: "Rust Design Patterns: Builder",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Переваги будівника і його ціна порівняно зі звичайною функцією-конструктором.",
+          en: "What a builder gives, and what it costs compared with a plain constructor."}}],
      changes: [{version: 2, date: "2026-12-25", kind: fix, text: {
        uk: "Виправлено формулювання про будівник.",
        en: "Fixed the wording about the builder."}},
@@ -122,16 +308,78 @@ blocks:
        en: "Added an everyday example."}}]}
   - {id: testing, kind: lesson, level: 3, version: 2, requires: [traits], provides: [rust-testing], tags: [rust],
      status: draft, title: {uk: "Тестування та інструменти", en: "Testing and tooling"},
+     time: {practise: 50},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch11-01-writing-tests.html", title: "How to Write Tests",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`assert_eq!`, власні повідомлення, `should_panic` і тести, що повертають `Result`.",
+          en: "`assert_eq!`, your own messages, `should_panic`, and tests that return a `Result`."}},
+       {url: "https://doc.rust-lang.org/book/ch11-03-test-organization.html", title: "Test Organization",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Де тримати модульні й інтеграційні тести та спільні допоміжні функції.",
+          en: "Where unit tests, integration tests and shared helpers belong."}},
+       {url: "https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html", title: "Documentation tests",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Позначки `no_run`, `compile_fail`, `should_panic` та приховані рядки прикладів.",
+          en: "The marks `no_run`, `compile_fail`, `should_panic`, and hidden lines of examples."}},
+       {url: "https://proptest-rs.github.io/proptest/proptest/getting-started.html", title: "Proptest: getting started",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як властивості знаходять помилку в розборі дати та зменшують приклад до найпростішого.",
+          en: "How properties find a bug in a date parser and shrink the input to the simplest one."}},
+       {url: "https://doc.rust-lang.org/clippy/", title: "Clippy documentation",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Групи перевірок і чому `pedantic` вимкнено, доки ви його не ввімкнете.",
+          en: "The lint groups, and why `pedantic` is off until you turn it on."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
   - {id: ecosystem, kind: lesson, level: 3, version: 2, requires: [errors, traits], provides: [rust-ecosystem], tags: [rust], status: draft,
      title: {uk: "Екосистема", en: "Ecosystem"},
+     time: {practise: 70},
+     materials: [
+       {url: "https://docs.rs/rand/0.10.5/rand/seq/trait.IndexedRandom.html", title: "rand: IndexedRandom",
+        kind: lookup, need: needed, lang: en, checked: 2026-12-26,
+        why: {uk: "Потрібно для вправи 7: `sample` бере кілька різних елементів зрізу.",
+          en: "Needed for exercise 7: `sample` takes several different elements of a slice."}},
+       {url: "https://doc.rust-lang.org/book/ch08-03-hash-maps.html", title: "Storing Keys with Associated Values in Hash Maps",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`entry` та `or_insert` і підрахунок слів, близький до першої вправи.",
+          en: "`entry` and `or_insert`, with a word count close to the first exercise."}},
+       {url: "https://serde.rs/", title: "Serde overview",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чому один `derive` працює з JSON, TOML та іншими форматами.",
+          en: "Why one `derive` works with JSON, TOML and other formats."}},
+       {url: "https://docs.rs/clap/4.6.10/clap/_derive/_tutorial/index.html", title: "clap derive tutorial",
+        kind: do, need: optional, lang: en, minutes: 30, checked: 2026-12-26,
+        why: {uk: "Зберіть командний рядок крок за кроком: підкоманди, типові значення, перевірка аргументів.",
+          en: "Build a command line step by step: subcommands, defaults and checks of arguments."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
   - {id: concurrency, kind: lesson, level: 3, version: 3, requires: [traits], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"},
+     time: {practise: 75},
+     materials: [
+       {url: "https://doc.rust-lang.org/std/thread/fn.scope.html", title: "std::thread::scope",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чому потоки з областю можуть позичати локальні дані: вони завершуються до виходу з неї.",
+          en: "Why scoped threads may borrow local data: they all finish before the scope returns."}},
+       {url: "https://doc.rust-lang.org/book/ch16-03-shared-state.html", title: "Shared-State Concurrency",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`Mutex` разом з `Arc` на прикладі лічильника та звідки беруться взаємні блокування.",
+          en: "`Mutex` with `Arc` on a counter, and where deadlocks come from."}},
+       {url: "https://tokio.rs/tokio/tutorial/shared-state", title: "Tokio tutorial: Shared state",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Який `Mutex` брати в async коді та чому не тримати замок під час `.await`.",
+          en: "Which `Mutex` to take in async code, and why not to hold a lock across `.await`."}},
+       {url: "https://tokio.rs/tokio/tutorial/select", title: "Tokio tutorial: Select",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`select!` і скасування: що стається з гілками, які програли.",
+          en: "`select!` and cancellation: what happens to the branches that lose."}},
+       {url: "https://docs.rs/tokio-util/0.7.20/tokio_util/sync/struct.CancellationToken.html", title: "CancellationToken",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Методи токена скасування та дочірні токени.",
+          en: "The methods of a cancellation token, and child tokens."}}],
      changes: [{version: 2, date: "2026-12-25", kind: fix, text: {
        uk: "Виправлено формулювання про блокування під час .await.",
        en: "Fixed the wording about a lock held across .await."}},
@@ -140,6 +388,24 @@ blocks:
        en: "Added a picture and an everyday example."}}]}
   - {id: backend, version: 4, kind: lesson, level: 3, requires: [concurrency, ecosystem], provides: [rust-backend],
      tags: [rust, web], status: draft, title: {uk: "Бекенд", en: "Backend"},
+     time: {practise: 70},
+     materials: [
+       {url: "https://docs.rs/axum/0.8.9/axum/error_handling/index.html", title: "axum: error handling",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чому помилка обробника для axum є звичайною відповіддю і як тоді працює `?`.",
+          en: "Why a handler's error is a normal response to axum, and how `?` then works."}},
+       {url: "https://docs.rs/sqlx/0.9.1/sqlx/fn.query.html", title: "sqlx::query",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як передавати значення через `bind`, а не вставляти їх у текст SQL.",
+          en: "How to pass values with `bind` instead of putting them into the SQL text."}},
+       {url: "https://docs.rs/sqlx/0.9.1/sqlx/macro.migrate.html", title: "sqlx::migrate!",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як міграції вбудовуються в програму і чому нова міграція може не перезібрати її.",
+          en: "How migrations are built into the program, and why a new one may not trigger a rebuild."}},
+       {url: "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html", title: "OWASP: Query Parameterization",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Захист від SQL-ін'єкцій параметрами запиту, з прикладами різними мовами, зокрема sqlx.",
+          en: "Query parameters against SQL injection, with examples in many languages, sqlx among them."}}],
      changes: [{version: 2, date: "2026-12-24", kind: added, text: {
        uk: "Типи запитів тепер відхиляють невідомі поля (serde deny_unknown_fields), і текст пояснює чому.",
        en: "Request types now refuse unknown fields (serde deny_unknown_fields), and the text explains why."}},
@@ -151,6 +417,24 @@ blocks:
        en: "Added an everyday example."}}]}
   - {id: service, version: 4, kind: lesson, level: 4, requires: [backend], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Сервіс для реальних користувачів", en: "A service for real users"},
+     time: {practise: 70},
+     materials: [
+       {url: "https://tokio.rs/tokio/topics/shutdown", title: "Tokio: Graceful Shutdown",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як сказати задачам зупинитися та дочекатися їх: `CancellationToken` і `TaskTracker`.",
+          en: "How to tell tasks to stop and wait for them: `CancellationToken` and `TaskTracker`."}},
+       {url: "https://12factor.net/config", title: "The Twelve-Factor App: Config",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чому налаштування тримають у змінних середовища, а не в коді.",
+          en: "Why settings live in environment variables and not in the code."}},
+       {url: "https://docs.docker.com/build/building/multi-stage/", title: "Docker: Multi-stage builds",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як лишити інструменти збирання поза готовим образом (приклад мовою Go).",
+          en: "How to keep build tools out of the final image (the example is in Go)."}},
+       {url: "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/", title: "Kubernetes: Liveness, Readiness, and Startup Probes",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чим перевірка «чи живий» відрізняється від «чи готовий» і чим небезпечна помилка в першій.",
+          en: "How a liveness check differs from a readiness check, and why a wrong liveness check is risky."}}],
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
        uk: "Приклад тепер бронює місця: префікси в назвах налаштувань, суворі запити, менший контейнер із перевіркою працездатності.",
        en: "The example now books seats, with prefixed settings, strict requests and a smaller container with a health check."}},
@@ -162,6 +446,20 @@ blocks:
        en: "Added a picture and an everyday example."}}]}
   - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
+     time: {practise: 600},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch12-00-an-io-project.html", title: "An I/O Project: Building a Command Line Program",
+        kind: read, need: optional, lang: en, minutes: 90, checked: 2026-12-26,
+        why: {uk: "Приклад цілого проєкту з тестами та обробкою помилок; глава охоплює кілька сторінок.",
+          en: "An example of a whole project with tests and error handling; the chapter spans several pages."}},
+       {url: "https://rust-lang.github.io/api-guidelines/checklist.html", title: "Rust API Guidelines Checklist",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Список для самоперевірки перед поданням проєкту, насамперед для бібліотечної частини.",
+          en: "A list to check yourself against before you hand in, mainly for the library part."}},
+       {url: "https://docs.rs/serde_json/1.0.157/serde_json/", title: "serde_json",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "`to_string`, `from_str` і `to_writer`, щоб зберігати дані між запусками.",
+          en: "`to_string`, `from_str` and `to_writer`, to keep data between runs."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано нову вправу та приклад із життя.",
        en: "Added a new exercise and an everyday example."}}]}
