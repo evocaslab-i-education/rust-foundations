@@ -593,9 +593,9 @@ blocks:
     changes: [{version: 1, date: "2026-12-26", kind: added, text: {
       uk: "Новий блок: ключі для пристроїв, вхід за паролем і перевірка, кому що можна.",
       en: "A new block: keys for devices, a login with a password, and the check of who may do what."}}]
-  - {id: service, version: 4, kind: lesson, level: 4, requires: [backend, concurrency, ecosystem], provides: [rust-production-service], tags: [rust, web],
+  - {id: service, version: 5, kind: lesson, level: 4, requires: [backend, concurrency], provides: [rust-production-service], tags: [rust, web],
      status: draft, title: {uk: "Сервіс для реальних користувачів", en: "A service for real users"},
-     time: {practise: 70},
+     time: {practise: 110},
      materials: [
        {url: "https://tokio.rs/tokio/topics/shutdown", title: "Tokio: Graceful Shutdown",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
@@ -605,10 +605,6 @@ blocks:
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Чому налаштування тримають у змінних середовища, а не в коді.",
           en: "Why settings live in environment variables and not in the code."}},
-       {url: "https://docs.docker.com/build/building/multi-stage/", title: "Docker: Multi-stage builds",
-        kind: read, need: optional, lang: en, checked: 2026-12-26,
-        why: {uk: "Як лишити інструменти збирання поза готовим образом (приклад мовою Go).",
-          en: "How to keep build tools out of the final image (the example is in Go)."}},
        {url: "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/", title: "Kubernetes: Liveness, Readiness, and Startup Probes",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Чим перевірка «чи живий» відрізняється від «чи готовий» і чим небезпечна помилка в першій.",
@@ -621,7 +617,10 @@ blocks:
        en: "Split the commands: the server and the request run in different terminals."}},
      {version: 4, date: "2026-12-25", kind: added, text: {
        uk: "Додано схему та приклад із життя.",
-       en: "Added a picture and an everyday example."}}]}
+       en: "Added a picture and an everyday example."}},
+     {version: 5, date: "2026-12-26", kind: changed, text: {
+       uk: "Блок тепер продовжує ваш Meterbook: налаштування, журнал, перевірки працездатності, обмеження й чиста зупинка, крок за кроком. Контейнер переїхав в окремий блок.",
+       en: "The block now goes on with your Meterbook: settings, log, health checks, limits and a clean stop, step by step. The container moved to a block of its own."}}]}
   - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
      time: {practise: 600},

@@ -221,11 +221,6 @@
       "code": 21,
       "seconds": 0
     },
-    "https://docs.docker.com/build/building/multi-stage/": {
-      "words": 676,
-      "code": 84,
-      "seconds": 0
-    },
     "https://docs.rs/anyhow/1.0.105/anyhow/": {
       "words": 458,
       "code": 31,

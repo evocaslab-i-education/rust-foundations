@@ -1,13 +1,13 @@
 format: quiz/1
 questions:
   - id: config-lookup
-    section: 1
+    section: 3
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
     code: |
       fn seats(lookup: impl Fn(&str) -> Option<String>) -> Result<u32, String> {
-          let name = "BOOKINGS__SEATS";
+          let name = "DESK__SEATS";
           match lookup(name) {
               None => Ok(10),
               Some(text) => text.parse().map_err(|_| format!("{name} is not a number")),
@@ -20,7 +20,7 @@ questions:
       }
     answer: |
       Ok(10)
-      Err("BOOKINGS__SEATS is not a number")
+      Err("DESK__SEATS is not a number")
     traps:
       - answer: |
           Ok(10)
@@ -28,13 +28,13 @@ questions:
         why: {en: "A wrong value must not be replaced by the default without a word.", uk: "Хибне значення не можна мовчки замінити на типове."}
     why: {en: "Missing gives the safe default; wrong stops with the name of the variable.", uk: "Відсутнє дає безпечне типове значення; хибне зупиняє з назвою змінної."}
   - id: env-in-test
-    section: 1
+    section: 3
     kind: apply
     type: line
     prompt: {en: "By the rules of this block, which line makes `seats` hard to test without changing the environment?", uk: "За правилами цього блоку, який рядок заважає тестувати `seats`, не змінюючи середовище?"}
     code: |
       fn seats() -> u32 {
-          let text = std::env::var("BOOKINGS__SEATS").ok();
+          let text = std::env::var("DESK__SEATS").ok();
           let value = text.and_then(|t| t.parse().ok());
           value.unwrap_or(10)
       }
@@ -66,7 +66,7 @@ questions:
         text: {en: "The answer would not be logged", uk: "Відповідь не потрапить у журнал"}
         why: {en: "Logging has nothing to do with it.", uk: "Журнал тут ні до чого."}
   - id: shutdown-signal
-    section: 5
+    section: 3
     kind: recall
     prompt: {en: "What does a good service do on `SIGTERM`?", uk: "Що робить добрий сервіс на `SIGTERM`?"}
     choices:
@@ -80,8 +80,27 @@ questions:
       - id: ignore
         text: {en: "Ignores it and keeps serving", uk: "Ігнорує й далі обслуговує"}
         why: {en: "Then `SIGKILL` cuts everything off.", uk: "Тоді `SIGKILL` усе обірве."}
+  - id: layer-order
+    section: 4
+    kind: predict
+    type: line
+    prompt: {en: "Which line adds the middleware that sees a request first?", uk: "Який рядок додає middleware, що бачить запит першим?"}
+    code: |
+      let app = Router::new()
+          .route("/", get(hello))
+          .layer(DefaultBodyLimit::max(1024))
+          .layer(time_limit)
+          .layer(middleware::from_fn(log));
+    choices:
+      - line: 5
+        correct: true
+        why: {en: "Each layer goes around all that is already there, so the last one is the outermost.", uk: "Кожен шар обгортає все, що вже є, тож останній — зовнішній."}
+      - line: 3
+        why: {en: "This one is added first and lies innermost, next to the handler.", uk: "Його додано першим, тож він лежить найглибше, поруч з обробником."}
+      - line: 4
+        why: {en: "One more layer was put around it.", uk: "Його обгорнуто ще одним шаром."}
   - id: labels
-    section: 3
+    section: 5
     kind: apply
     prompt: {en: "Which label must not go into a metric?", uk: "Яку мітку не можна класти в метрику?"}
     choices:
@@ -95,18 +114,3 @@ questions:
       - id: status
         text: {en: "The status class", uk: "Клас коду стану"}
         why: {en: "The set is small and fixed.", uk: "Набір малий і сталий."}
-  - id: entrypoint-signal
-    section: 6
-    kind: recall
-    prompt: {en: "Why does the Dockerfile write `ENTRYPOINT` in the list form?", uk: "Навіщо в Dockerfile `ENTRYPOINT` записано списком?"}
-    choices:
-      - id: signal
-        correct: true
-        text: {en: "The program gets `SIGTERM` itself", uk: "Щоб `SIGTERM` дістався програмі"}
-        why: {en: "No shell stands between Docker and the program.", uk: "Між Docker і програмою немає оболонки."}
-      - id: cache
-        text: {en: "The next build of the image is then faster", uk: "Щоб наступне збирання образу було швидшим"}
-        why: {en: "That is the job of the cache mounts.", uk: "Це роблять кеш-монтування."}
-      - id: user
-        text: {en: "The service then is not root", uk: "Щоб сервіс не був root"}
-        why: {en: "The user is chosen separately.", uk: "Користувача задають окремо."}
