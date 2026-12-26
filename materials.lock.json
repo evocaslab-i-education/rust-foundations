@@ -251,6 +251,11 @@
       "code": 782,
       "seconds": 0
     },
+    "https://docs.rs/jiff/1.1.1/jiff/civil/struct.Date.html": {
+      "words": 6418,
+      "code": 487,
+      "seconds": 0
+    },
     "https://docs.rs/rand/0.10.5/rand/seq/trait.IndexedRandom.html": {
       "words": 832,
       "code": 111,

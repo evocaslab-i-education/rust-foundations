@@ -432,10 +432,7 @@ dependencies = [
  "rand",
  "serde",
  "serde_json",
- "sha2",
  "toml",
- "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]

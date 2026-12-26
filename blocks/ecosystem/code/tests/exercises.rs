@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use ecosystem::{
     Config, ConfigError, DurationError, add_days, load_config, open_titles, parse_duration,
-    pick_winners, sha256_hex, word_counts,
+    payment_days, pick_winners, word_counts,
 };
 use rand::SeedableRng;
 use rand::rngs::StdRng;
@@ -89,15 +89,24 @@ fn exercise_5_load_config() {
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_6_sha256_hex() {
+fn exercise_6_payment_days() {
     assert_eq!(
-        sha256_hex(b""),
-        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        payment_days("2026-01-31", 5).unwrap(),
+        [
+            "2026-01-31",
+            "2026-02-28",
+            "2026-03-31",
+            "2026-04-30",
+            "2026-05-31"
+        ]
     );
     assert_eq!(
-        sha256_hex(b"abc"),
-        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        payment_days("2027-12-29", 3).unwrap(),
+        ["2027-12-29", "2028-01-29", "2028-02-29"]
     );
+    assert_eq!(payment_days("2026-01-31", 0).unwrap(), Vec::<String>::new());
+    assert!(payment_days("2026-02-30", 1).is_err());
+    assert!(payment_days("9999-12-01", 2).is_err());
 }
 
 #[test]

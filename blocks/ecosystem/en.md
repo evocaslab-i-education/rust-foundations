@@ -1,188 +1,341 @@
-# Ecosystem
+# Ecosystem: work that others have done
 
-> **You need first:** [Iterators and closures](../iterators/en.md).
+> **You need first:** [Idioms and type safety](../idioms/en.md).
 
-The language is small on purpose. Much of everyday work comes from the standard library and from crates on
-[crates.io](https://crates.io). This block visits the tools most programs need: macros, collections, data formats,
-dates, parsing, randomness and hashing, logging, command lines and configuration. The examples are in
-[`code/src/main.rs`](code/src/main.rs).
+Somebody wants your readings in a spreadsheet, somebody else wants them as JSON, and a third person asks how much was used *per
+day*. You could write all of that yourself: arguments, help text, JSON, the calendar with its leap years. Others have already
+done it, and better than one can on an evening.
+
+**In short:** a *crate* is a library that somebody maintains. You describe with types what you want, and the crate does the work.
+But from now on its code is part of your program, so choose with care.
+
+**New here:** how to choose a crate, `clap` for command lines, `jiff` for the calendar, `serde_json`, optional features of a crate.
+
+## 1. Run it
 
 ```bash
-cargo run -p ecosystem
-cargo run -p ecosystem -- greet Ada --times 2
-cargo test -p ecosystem
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt --from 2026-03-15 --format json
+cargo run -p ecosystem -- --help
 ```
 
-## Choosing a crate
+The first one ends with these lines (the meter was changed at the end of March, so nobody knows what was used then):
 
-A dependency is code you now maintain. Before you add one, look at how recently it was released, who uses it, how
-many dependencies it brings (`cargo tree`), its license, and its documentation on [docs.rs](https://docs.rs).
-
-`cargo add serde --features derive` writes the dependency into `Cargo.toml`. Cargo features switch optional parts
-on. `default-features = false` turns off what the crate enables by default, so you compile only what you use.
-Commit `Cargo.lock` for programs: it records the exact versions, so another machine builds the same thing.
-
-## `macro_rules!`
-
-A macro matches tokens and produces code before type checking. That is why it can take any number of arguments,
-which a function cannot.
-
-```rust
-macro_rules! max_of {
-    ($only:expr) => { $only };
-    ($first:expr, $($rest:expr),+ $(,)?) => {{
-        let first = $first;
-        let rest = max_of!($($rest),+);
-        if first > rest { first } else { rest }
-    }};
-}
+```text
+15 Mar, 14 days: 2.6 a day
+29 Mar, 14 days: unknown
+12 Apr, 14 days: 2.4 a day
 ```
 
-- `$name:expr` captures an expression; other kinds are `ident`, `ty`, `pat`, `tt`.
-- `$(...),+` repeats one or more times, `*` means zero or more.
-- Bind an argument with `let` before using it twice: a macro copies the expression, so `$x` written twice runs
-  twice.
+Read the help text too. Nobody wrote it by hand.
 
-Write a function or a generic first. A macro is for what they cannot express.
+## 2. Predict
 
-## Collections
+What does the program say to each of these? For each one, also guess: who notices the mistake, your code or a crate?
 
-| Type | Use it for |
-| --- | --- |
-| `Vec<T>` | a list in order; the default choice |
-| `VecDeque<T>` | a queue, adding and removing at both ends |
-| `HashMap<K, V>`, `HashSet<T>` | fast lookup by key; iteration order is not defined |
-| `BTreeMap<K, V>`, `BTreeSet<T>` | keys kept sorted |
-
-The `entry` API looks a key up once and lets you insert or update it:
-
-```rust
-*counts.entry(letter).or_insert(0) += 1;
+```bash
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt --form json
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt --from 2026-02-30
+cargo run -p ecosystem -- no-such-file.txt
 ```
 
-Pitfall: do not rely on the order of a `HashMap`. It differs between runs. Use a `BTreeMap` or sort.
+<details>
+<summary>The answers</summary>
 
-## Data with serde
+```text
+error: unexpected argument '--form' found
 
-`serde` describes how a type maps to data; a format crate (`serde_json`, `toml`) does the reading and writing.
-
-```rust
-#[derive(Serialize, Deserialize)]
-struct Task {
-    title: String,
-    #[serde(default)]
-    priority: Priority,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    note: Option<String>,
-}
+  tip: a similar argument exists: '--from'
 ```
 
-- `default` fills a missing field. `rename_all = "lowercase"` changes the spelling in the data.
-- Unknown keys are ignored by default. For configuration files add `#[serde(deny_unknown_fields)]`, so that a typo
-  is an error instead of a silently ignored setting.
-- Deserialize at the edge of the program into your own types, then work with those.
-
-## Dates and time
-
-Use `std::time::Instant` to measure how long something took: it never goes backwards. `SystemTime` is the wall
-clock, which may jump when the machine adjusts it.
-
-For calendars use a library. This block uses [jiff](https://docs.rs/jiff):
-
-```rust
-let start: jiff::civil::Date = "2024-02-28".parse()?;
-let next = start.checked_add(jiff::Span::new().try_days(1)?)?; // 2024-02-29
+```text
+error: invalid value '2026-02-30' for '--from <FROM>': parsed date is not valid: parameter 'day' for `2026-02` is invalid, must be in range `1..=28`
 ```
 
-A `Date` is a calendar day without a time zone. A `Timestamp` is one instant on the time line. A
-`ZonedDateTime` is an instant seen in a time zone. Store instants in UTC and convert to a time zone when you show them.
-This block turns jiff's default features off, so no time zone database is compiled in; add it if you need time zones.
-
-## Parsing
-
-`str` covers a lot: `split_whitespace`, `split_once`, `lines`, `trim`, `strip_prefix`, and `parse::<T>()` for every
-type that implements `FromStr`.
-
-```rust
-fn parse_point(text: &str) -> Option<(i32, i32)> {
-    let (x, y) = text.split_once(',')?;
-    Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
-}
+```text
+error: cannot read the file: No such file or directory (os error 2)
 ```
 
-`?` leaves the function at the first failure. Never `unwrap` on input from outside: bad input is normal, not a bug.
-Use `checked_mul` and `checked_add` for numbers that come from input. For grammars beyond a few splits look at a
-parser library such as `nom` or `winnow`.
+The first is `clap`'s work. In the second one two crates work together: `clap` asks `jiff` to read the day. Only the third message
+is yours.
 
-## Randomness and hashing
+</details>
 
-`rand::rng()` gives a generator for this thread, seeded by the operating system.
+## 3. Build
 
-```rust
-use rand::RngExt;
-let die = rand::rng().random_range(1..=6);
+### Step 1: choose a crate
+
+Search on [crates.io](https://crates.io), and before you add anything, look at five things:
+
+1. Do you need it? Twenty lines of your own are often better than a stranger's library.
+2. When was the last release, and does anybody answer questions?
+3. Who uses it?
+4. How good are its pages on [docs.rs](https://docs.rs)?
+5. What does it bring along, and may you use it (the license)?
+
+The fifth is easy to underrate. `cargo tree` shows it: `serde_json` comes to 5 crates including itself, `clap` with `derive` to 17. All of them are
+compiled, and all of them run with the rights of your program.
+
+In your `meterbook`:
+
+```bash
+cargo add clap@4.6.10 --features derive
+cargo add jiff@1.1.1 --features serde
+cargo add serde@1.0.230 --features derive
+cargo add serde_json@1.0.157
 ```
 
-`StdRng::seed_from_u64(7)` gives the same sequence for the same seed: good for tests and games that replay, wrong
-for anything secret. `rand` does not promise the same sequence in a later version.
+`jiff` you have already; now it gets one more *feature*. A feature is a part of a crate that is compiled only if somebody asks for it.
 
-A cryptographic hash such as SHA-256 (the `sha2` crate) turns data into a fixed-size fingerprint: change one byte
-and it changes completely. It does **not** keep a secret and it is **not** enough for passwords: it is fast, so an
-attacker can try billions of guesses. Use a slow, salted password hash such as Argon2 (the `argon2` crate). To
-prove that a message came from someone with a shared key, use HMAC (the `hmac` crate). Do not write your own
-cryptography.
+### Step 2: the command line as a type
 
-## Logging and tracing
+The export becomes a program of its own beside the first one: the file `src/bin/export.rs`. Now the package has two programs, so tell
+Cargo which one `cargo run` means. In `Cargo.toml`, below `[package]`:
 
-`println!` cannot be filtered or searched. The [`tracing`](https://docs.rs/tracing) crate records events with a
-level (`error`, `warn`, `info`, `debug`, `trace`) and named fields:
-
-```rust
-tracing::info!(order_id = 7, "order received");
+```toml
+default-run = "meterbook"
 ```
 
-Code only emits events. The program decides where they go by installing one subscriber at start, for example
-`tracing_subscriber::fmt().init()`. A library must not install one. With the `env-filter` feature of
-`tracing-subscriber` the level can come from the `RUST_LOG` variable. A span (`tracing::info_span!`) groups the
-events of one piece of work, such as one request. Never log passwords, tokens or personal data.
-
-## Command lines and configuration
-
-[`clap`](https://docs.rs/clap) builds a command line from types. Doc comments become the `--help` text, and wrong
-input gets a clear message.
+`export.rs` begins with what the user can type:
 
 ```rust
-#[derive(Parser)]
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{Parser, ValueEnum};
+use meterbook::{Kind, Reading, describe, load};
+use jiff::civil::Date;
+use serde::Serialize;
+
+/// Export the readings of a meter, one entry for each period between two readings.
+#[derive(Debug, Parser)]
 struct Cli {
-    #[command(subcommand)]
-    command: Option<Command>,
+    /// The file with the readings
+    file: PathBuf,
+    /// Leave out periods that begin before this day, for example 2026-03-01
+    #[arg(long)]
+    from: Option<Date>,
+    /// How to write the result
+    #[arg(long, value_enum, default_value_t = Format::Text)]
+    format: Format,
 }
 
-#[derive(Subcommand)]
-enum Command {
-    /// Greet a person.
-    Greet { name: String, #[arg(long, default_value_t = 1)] times: u8 },
+#[derive(Debug, Clone, Copy, PartialEq, ValueEnum)]
+enum Format {
+    /// Lines for people
+    Text,
+    /// For other programs
+    Json,
+    /// For a spreadsheet
+    Csv,
 }
 ```
 
-`Cli::parse()` reads the real arguments; `Cli::try_parse_from([...])` takes a list, which tests use.
+- **The types decide.** `PathBuf` has to be given, `Option<Date>` need not be. `Date` accepts only days that exist. An enum with
+  `ValueEnum` accepts only its own names.
+- `#[arg(long)]` makes `--from` out of the field `from`. Without it a field is found by its place, as `file` is.
+- **The comments with `///` become the help text.** Now they are read by users too.
 
-Settings usually come in layers, the later one winning: defaults in code, then a file (often TOML), then
-environment variables, then command line flags. Load them once at start, check them, and stop with a clear message
-if they are wrong. Secrets do not belong in a file that is committed to git.
+You wrote all of this by hand before, and it was good to see how it works. With the third option it stops being fun.
 
-> When setting up a kitchen, you do not wind copper wire to build your own toaster: you pick a well-maintained
-> appliance with a clear manual and check how much counter space it takes — the same way you choose a crate on
-> crates.io and inspect `cargo tree`. Layered configuration works like a room thermostat: a factory default of 20 °C,
-> your saved schedule of 21 °C, and a manual turn of the dial overriding both. Where the picture breaks: an unused
-> gadget just sits in a cupboard, while every crate you add is code that runs during build or execution and becomes
-> yours to maintain.
+### Step 3: count days
 
-## Exercises
+The library has to let the new program in: in `lib.rs`, make `Kind`, `Reading` with its three fields, and `load` public (`pub`).
 
-Solve the seven functions in [`code/src/lib.rs`](code/src/lib.rs): word counts, a duration parser, JSON filtering,
-date arithmetic, layered configuration, a SHA-256 text and a random draw. Then run:
+```rust
+/// What was used between two readings.
+#[derive(Debug, PartialEq, Serialize)]
+struct Period {
+    from: Date,
+    to: Date,
+    days: i32,
+    /// `None` when the meter was changed or went down: then nobody knows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    units: Option<u32>,
+}
+
+impl Period {
+    fn between(previous: &Reading, next: &Reading) -> Result<Period, jiff::Error> {
+        let from: Date = previous.day.to_string().parse()?;
+        let to: Date = next.day.to_string().parse()?;
+        let units = match next.kind {
+            Kind::NewMeter => None,
+            Kind::Ordinary => next.value.checked_sub(previous.value),
+        };
+        Ok(Period {
+            from,
+            to,
+            days: from.until(to)?.get_days(),
+            units,
+        })
+    }
+
+    /// The average, if there is one: not for a new meter, and not for two readings of one day.
+    fn per_day(&self) -> Option<f64> {
+        self.units
+            .filter(|_| self.days > 0)
+            .map(|units| f64::from(units) / f64::from(self.days))
+    }
+}
+```
+
+How many days are between 15 February and 1 March? 14, or 15 in a leap year. `until` knows. A calendar looks simple and is not: never
+calculate with "a month has 30 days".
+
+A `Date` is a day in the calendar and has no time zone. If you need a moment ("when did the request arrive?"), take `jiff::Timestamp`,
+store that, and choose the time zone only when you show it.
+
+```rust
+fn periods(readings: &[Reading], from: Option<Date>) -> Result<Vec<Period>, jiff::Error> {
+    let mut periods = readings
+        .windows(2)
+        .map(|pair| Period::between(&pair[0], &pair[1]))
+        .collect::<Result<Vec<_>, _>>()?;
+    if let Some(first) = from {
+        periods.retain(|period| period.from >= first);
+    }
+    Ok(periods)
+}
+```
+
+`from` can be compared with `>=`, because `jiff` implemented `PartialOrd` for `Date`. `retain` keeps the entries for which the closure says
+`true`.
+
+### Step 4: three forms
+
+```rust
+fn write_text(periods: &[Period]) -> String {
+    periods
+        .iter()
+        .map(|period| {
+            let from = period.from.strftime("%d %b");
+            let days = period.days;
+            match period.per_day() {
+                Some(units) => format!("{from}, {days} days: {units:.1} a day\n"),
+                None => format!("{from}, {days} days: unknown\n"),
+            }
+        })
+        .collect()
+}
+
+fn write_csv(periods: &[Period]) -> String {
+    let mut lines = vec!["from,to,days,units".to_string()];
+    for period in periods {
+        let units = period
+            .units
+            .map_or(String::new(), |units| units.to_string());
+        lines.push(format!(
+            "{},{},{},{units}",
+            period.from, period.to, period.days
+        ));
+    }
+    lines.join("\n") + "\n"
+}
+```
+
+For JSON there is almost nothing to write. `#[derive(Serialize)]` from `serde` tells how a `Period` is built up, and `serde_json` turns that
+into text. Even the dates write themselves, thanks to the
+feature `serde` of `jiff`. `skip_serializing_if` leaves out a field with nothing in it.
+
+CSV is written by hand here, and that is all right as long as there are only numbers and days in it. As soon as a text with a comma or
+a quotation mark can appear, take the crate `csv`.
+
+```rust
+fn run(cli: &Cli) -> Result<String, String> {
+    let readings = load(&cli.file.to_string_lossy()).map_err(|error| describe(&error))?;
+    let periods = periods(&readings, cli.from).map_err(|error| error.to_string())?;
+    match cli.format {
+        Format::Text => Ok(write_text(&periods)),
+        Format::Csv => Ok(write_csv(&periods)),
+        Format::Json => serde_json::to_string_pretty(&periods)
+            .map(|json| json + "\n")
+            .map_err(|error| error.to_string()),
+    }
+}
+
+fn main() -> ExitCode {
+    match run(&Cli::parse()) {
+        Ok(text) => {
+            print!("{text}");
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprintln!("error: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+```
+
+`Cli::parse()` reads the arguments. If they are wrong, or if somebody asks for `--help`, it prints the text and ends the program itself.
+In a test `Cli::try_parse_from([...])` gives you a `Result` instead.
+
+```bash
+cargo run --bin export -- readings.txt --format csv
+```
+
+> You do not build a toaster for your kitchen, you buy one: you look at who made it, read the manual and measure the shelf. Where the
+> picture breaks: a toaster that you do not use just stands there. Each crate in your program is compiled and runs with all the
+> rights you have, and it has to be kept up to date.
+
+## 4. Break it
+
+**Take the feature away.** In `Cargo.toml`, remove `serde` from the features of `jiff`:
+
+```text
+error[E0277]: the trait bound `jiff::civil::Date: serde::Serialize` is not satisfied
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+```
+
+You will see this error often, and it does not mean that your code is wrong. The compiler even says what to look for.
+
+**Ask for short names.** Write `#[arg(short, long)]` for both `from` and `format`. It compiles, and then:
+
+```text
+Command ecosystem: Short option names must be unique for each argument, but '-f' is in use by both 'from' and 'format'
+```
+
+Some mistakes a crate finds only when the program runs. Therefore there is this small test, and it belongs to every program with
+`clap` (with `use clap::CommandFactory;`):
+
+```rust
+#[test]
+fn the_command_line_is_well_formed() {
+    Cli::command().debug_assert();
+}
+```
+
+## Short rules
+
+- First ask whether you need the crate, then whether it is well kept.
+- Switch on only the features that you use. `cargo tree` shows what came along.
+- Commit `Cargo.lock`, so that every machine builds the same versions.
+- Never write a calendar, a JSON reader or cryptography yourself.
+- To measure how long something takes, use `std::time::Instant`: it never goes back. The clock on the wall can be set.
+- `HashMap` has no order. Where order matters, use `BTreeMap` or sort.
+- Input from outside goes into your own types at the edge. Refuse unknown fields in settings (`deny_unknown_fields`), so that a typing
+  mistake shows.
+
+## 5. Your turn
+
+Seven tasks in [`code/src/lib.rs`](code/src/lib.rs): count words, read a duration such as `1h30m`, take tasks out of JSON, calculate
+with days and with months of different length, build settings in layers, and draw winners at random. For some you have to look into the
+documentation of a crate. That is part of the task.
 
 ```bash
 cargo test -p ecosystem -- --ignored
 ```
+
+Stuck? There are [hints](hints.en.md); open one at a time.
+
+## 6. Check yourself
+
+[Self-check](self-check.en.md).
+
+## 7. Go deeper
+
+- Names with `!`, such as `println!`, are *macros*: they write code before the types are checked. With `macro_rules!` you can write
+  your own. Do so only when a function cannot do it, for example with any number of arguments.
+- `rand::rng()` gives random numbers for games and draws. The same `StdRng::seed_from_u64(7)` always gives the same row, which is good
+  for tests and unusable for secrets.
+- For complicated texts there are parser libraries, for example `winnow`. For a few words `split_whitespace` and `split_once` are enough.

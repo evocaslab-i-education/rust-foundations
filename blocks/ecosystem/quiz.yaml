@@ -1,7 +1,52 @@
 format: quiz/1
 questions:
-  - id: entry-count
+  - id: month-end
     section: 3
+    kind: predict
+    prompt: {en: "You add one month to 31 January 2026 with `checked_add`. What does `jiff` give you?", uk: "Ви додаєте один місяць до 31 січня 2026 через `checked_add`. Що дасть `jiff`?"}
+    choices:
+      - id: last
+        correct: true
+        text: {en: "28 February", uk: "28 лютого"}
+        why: {en: "If the month is too short, its last day counts.", uk: "Якщо місяць закороткий, береться його останній день."}
+      - id: march
+        text: {en: "3 March, 31 days later", uk: "3 березня, на 31 день пізніше"}
+        why: {en: "A month is not a number of days.", uk: "Місяць — це не кількість днів."}
+      - id: error
+        text: {en: "An error: there is no 31 February", uk: "Помилку: 31 лютого не буває"}
+        why: {en: "Only reading such a date is an error, not reaching it by adding.", uk: "Помилка — прочитати таку дату, а не дійти до неї додаванням."}
+  - id: option-argument
+    section: 3
+    kind: apply
+    prompt: {en: "`clap` should let the user leave out `--from`. What makes it optional?", uk: "`clap` має дозволити не вказувати `--from`. Що робить параметр необов'язковим?"}
+    choices:
+      - id: option
+        correct: true
+        text: {en: "The type `Option<Date>`", uk: "Тип `Option<Date>`"}
+        why: {en: "Without the argument the field is `None`.", uk: "Без цього параметра поле дорівнює `None`."}
+      - id: long
+        text: {en: "The attribute `#[arg(long)]`", uk: "Атрибут `#[arg(long)]`"}
+        why: {en: "It only gives the argument a name. With the type `Date` it would still be required.", uk: "Він лише дає параметру назву. З типом `Date` той однаково був би обов'язковим."}
+      - id: comment
+        text: {en: "A comment `///` that says it is optional", uk: "Коментар `///`, де сказано, що він необов'язковий"}
+        why: {en: "The comment is shown to people. The type decides.", uk: "Коментар показують людям. Вирішує тип."}
+  - id: feature-missing
+    section: 4
+    kind: apply
+    prompt: {en: "The compiler says that `jiff::civil::Date` does not implement `Serialize`. What do you do?", uk: "Компілятор каже, що `jiff::civil::Date` не реалізує `Serialize`. Що робити?"}
+    choices:
+      - id: feature
+        correct: true
+        text: {en: "Switch on the feature `serde` of `jiff`", uk: "Увімкнути можливість `serde` у `jiff`"}
+        why: {en: "The code is there, but it is compiled only on request.", uk: "Код уже є, але компілюється лише на вимогу."}
+      - id: derive
+        text: {en: "Write `impl Serialize for jiff::civil::Date` yourself", uk: "Самому написати `impl Serialize for jiff::civil::Date`"}
+        why: {en: "Neither the trait nor the type is yours, so the compiler refuses.", uk: "Ні трейт, ні тип не ваші, тож компілятор відмовить."}
+      - id: add
+        text: {en: "Add `serde` to your own dependencies once more", uk: "Ще раз додати `serde` до власних залежностей"}
+        why: {en: "You have it already. `jiff` has to be told to use it.", uk: "Він у вас уже є. Сказати про нього треба крейту `jiff`."}
+  - id: entry-count
+    section: 5
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
@@ -26,37 +71,36 @@ questions:
           a2
         why: {en: "A `BTreeMap` keeps the keys sorted, not in the order of insertion.", uk: "`BTreeMap` тримає ключі відсортованими, а не в порядку додавання."}
     why: {en: "`entry` inserts 0 for a new key, then the count grows.", uk: "`entry` вставляє 0 для нового ключа, а далі лічильник росте."}
-  - id: macro-twice
-    section: 2
-    kind: predict
-    type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
-    code: |
-      macro_rules! twice {
-          ($x:expr) => {
-              $x + $x
-          };
-      }
-
-      fn five() -> u32 {
-          println!("called");
-          5
-      }
-
-      fn main() {
-          let total = twice!(five());
-          println!("{total}");
-      }
-    answer: |
-      called
-      called
-      10
-    traps:
-      - answer: |
-          called
-          10
-        why: {en: "A macro copies the expression, so `$x` written twice runs twice.", uk: "Макрос копіює вираз, тож `$x`, записаний двічі, виконується двічі."}
-    why: {en: "Bind the argument with `let` when you need it more than once.", uk: "Якщо аргумент потрібен кілька разів, зв'яжіть його через `let`."}
+  - id: unknown-keys
+    section: 5
+    kind: apply
+    prompt: {en: "A typo in a configuration key must be an error. What do you add to the type?", uk: "Одрук у назві ключа налаштувань має ставати помилкою. Що додати типу?"}
+    choices:
+      - id: deny
+        correct: true
+        text: {en: "`#[serde(deny_unknown_fields)]`", uk: "`#[serde(deny_unknown_fields)]`"}
+        why: {en: "By default unknown keys are ignored.", uk: "Типово невідомі ключі ігноруються."}
+      - id: default
+        text: {en: "`#[serde(default)]`", uk: "`#[serde(default)]`"}
+        why: {en: "It fills a missing field, which hides the typo.", uk: "Він заповнює пропущене поле й тим ховає помилку."}
+      - id: nothing
+        text: {en: "Nothing, serde refuses them", uk: "Нічого, serde їх відхиляє"}
+        why: {en: "It does not, unless you ask.", uk: "Не відхиляє, доки не попросите."}
+  - id: instant
+    section: 5
+    kind: recall
+    prompt: {en: "What measures how long something took?", uk: "Чим виміряти, скільки щось тривало?"}
+    choices:
+      - id: instant
+        correct: true
+        text: {en: "`std::time::Instant`", uk: "`std::time::Instant`"}
+        why: {en: "It never goes backwards.", uk: "Він ніколи не йде назад."}
+      - id: system
+        text: {en: "`std::time::SystemTime`", uk: "`std::time::SystemTime`"}
+        why: {en: "The wall clock may jump.", uk: "Системний годинник може стрибати."}
+      - id: date
+        text: {en: "`jiff::civil::Date`", uk: "`jiff::civil::Date`"}
+        why: {en: "It is a calendar day.", uk: "Це календарний день."}
   - id: question-mark-option
     section: 6
     kind: apply
@@ -79,48 +123,3 @@ questions:
         why: {en: "`x.parse()` gives a `Result`; in a function returning `Option`, add `.ok()` before `?`.", uk: "`x.parse()` дає `Result`; у функції з `Option` перед `?` потрібне `.ok()`."}
       - line: 7
         why: {en: "Printing the `Option` with `{:?}` is fine.", uk: "Друкувати `Option` через `{:?}` можна."}
-  - id: unknown-keys
-    section: 4
-    kind: apply
-    prompt: {en: "A typo in a configuration key must be an error. What do you add to the type?", uk: "Одрук у назві ключа налаштувань має ставати помилкою. Що додати типу?"}
-    choices:
-      - id: deny
-        correct: true
-        text: {en: "`#[serde(deny_unknown_fields)]`", uk: "`#[serde(deny_unknown_fields)]`"}
-        why: {en: "By default unknown keys are ignored.", uk: "Типово невідомі ключі ігноруються."}
-      - id: default
-        text: {en: "`#[serde(default)]`", uk: "`#[serde(default)]`"}
-        why: {en: "It fills a missing field, which hides the typo.", uk: "Він заповнює пропущене поле й тим ховає помилку."}
-      - id: nothing
-        text: {en: "Nothing, serde refuses them", uk: "Нічого, serde їх відхиляє"}
-        why: {en: "It does not, unless you ask.", uk: "Не відхиляє, доки не попросите."}
-  - id: password-hash
-    section: 7
-    kind: recall
-    prompt: {en: "What should you use to store passwords?", uk: "Чим зберігати паролі?"}
-    choices:
-      - id: argon
-        correct: true
-        text: {en: "Argon2", uk: "Argon2"}
-        why: {en: "It is slow and salted, so guessing is expensive.", uk: "Він повільний і з сіллю, тож перебір дорогий."}
-      - id: sha
-        text: {en: "SHA-256", uk: "SHA-256"}
-        why: {en: "It is fast, so an attacker tries billions of guesses.", uk: "Він швидкий, тож зловмисник перебирає мільярди варіантів."}
-      - id: hmac
-        text: {en: "HMAC", uk: "HMAC"}
-        why: {en: "It proves who sent a message with a shared key.", uk: "Він доводить, хто надіслав повідомлення, за спільним ключем."}
-  - id: instant
-    section: 5
-    kind: recall
-    prompt: {en: "What measures how long something took?", uk: "Чим виміряти, скільки щось тривало?"}
-    choices:
-      - id: instant
-        correct: true
-        text: {en: "`std::time::Instant`", uk: "`std::time::Instant`"}
-        why: {en: "It never goes backwards.", uk: "Він ніколи не йде назад."}
-      - id: system
-        text: {en: "`std::time::SystemTime`", uk: "`std::time::SystemTime`"}
-        why: {en: "The wall clock may jump.", uk: "Системний годинник може стрибати."}
-      - id: date
-        text: {en: "`jiff::civil::Date`", uk: "`jiff::civil::Date`"}
-        why: {en: "It is a calendar day.", uk: "Це календарний день."}

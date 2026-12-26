@@ -445,9 +445,9 @@ blocks:
         when:
           uk: "У програми з'являються перші більші залежності."
           en: "The program gets its first bigger dependencies."
-  - {id: ecosystem, kind: lesson, level: 3, version: 2, requires: [iterators], provides: [rust-ecosystem], tags: [rust], status: draft,
+  - {id: ecosystem, kind: lesson, level: 3, version: 3, requires: [idioms], provides: [rust-ecosystem], tags: [rust], status: draft,
      title: {uk: "Екосистема", en: "Ecosystem"},
-     time: {practise: 70},
+     time: {practise: 90},
      materials: [
        {url: "https://docs.rs/rand/0.10.5/rand/seq/trait.IndexedRandom.html", title: "rand: IndexedRandom",
         kind: lookup, need: needed, lang: en, checked: 2026-12-26,
@@ -457,6 +457,10 @@ blocks:
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "`entry` та `or_insert` і підрахунок слів, близький до першої вправи.",
           en: "`entry` and `or_insert`, with a word count close to the first exercise."}},
+       {url: "https://docs.rs/jiff/1.1.1/jiff/civil/struct.Date.html", title: "jiff: Date",
+        kind: lookup, need: needed, lang: en, checked: 2026-12-26,
+        why: {uk: "Потрібно для вправ 4 і 6: `checked_add` і що стається наприкінці місяця.",
+          en: "Needed for exercises 4 and 6: `checked_add` and what happens at the end of a month."}},
        {url: "https://serde.rs/", title: "Serde overview",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Чому один `derive` працює з JSON, TOML та іншими форматами.",
@@ -465,7 +469,10 @@ blocks:
         kind: do, need: optional, lang: en, minutes: 30, checked: 2026-12-26,
         why: {uk: "Зберіть командний рядок крок за кроком: підкоманди, типові значення, перевірка аргументів.",
           en: "Build a command line step by step: subcommands, defaults and checks of arguments."}}],
-     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+     changes: [{version: 3, date: "2026-12-26", kind: changed, text: {
+       uk: "Блок перебудовано навколо Meterbook: експорт показників у JSON і CSV із `clap` та `jiff`. Нова вправа про дні оплати замість SHA-256.",
+       en: "The block is rebuilt around Meterbook: export the readings as JSON and CSV with `clap` and `jiff`. A new exercise on payment days replaces SHA-256."}},
+      {version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
   - {id: concurrency, kind: lesson, level: 3, version: 4, requires: [iterators, web-first], provides: [rust-concurrency], tags: [rust],

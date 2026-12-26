@@ -82,7 +82,7 @@ cargo add tokio@1.54.2 --no-default-features --features macros,net,rt-multi-thre
 cargo add sqlx@0.9.1 --no-default-features --features macros,migrate,runtime-tokio,sqlite
 ```
 
-У `Cargo.toml`, під `[package]`, додайте `default-run = "meterbook"`. Тоді просте `cargo run` і далі означатиме командний
+У `Cargo.toml`, під `[package]`, додайте `default-run = "meterbook"`, якщо його там ще немає. Тоді просте `cargo run` і далі означатиме командний
 рядок.
 
 ### Крок 1: бібліотека відчиняє двері
