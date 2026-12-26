@@ -1,7 +1,7 @@
 # Rust Foundations
 
-Course materials in Ukrainian and English, the first lessons also in Russian. The course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in
-`course.yaml` (format `course/1`).
+Course materials in Ukrainian and English, with a Russian translation in the folder that is not on the site yet. The
+course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in `course.yaml` (format `course/1`).
 
 Status: beta
 
@@ -96,8 +96,8 @@ Then open the block [Intro](blocks/intro/en.md).
 
 ## Начните здесь
 
-Русский перевод ещё не полон: готовы первые уроки, до блока «Первый веб-сервис» включительно. На сайте их пока нет,
-читайте их в папке курса. Дальше курс есть на украинском и английском.
+На русский переведены все уроки, кроме блока «Ваш сервис в контейнере»: он пока есть на украинском и английском. На
+сайте русского текста ещё нет, читайте его в папке курса: в каждой папке `blocks/<id>/` это файл `ru.md`.
 
 Для первого упражнения нужен только Rust: ни Git, ни uv, ни `just`. На Linux загрузка около 315 МБ. Путь для Linux мы
 прошли на чистой Ubuntu; шаги для Windows и macOS сверены с документацией Rust, но не запускались.
@@ -141,7 +141,8 @@ Then open the block [Intro](blocks/intro/en.md).
 
 Затем откройте блок [«Введение»](blocks/intro/ru.md). После него: [«Основы»](blocks/basics/ru.md),
 [«Владение и память»](blocks/ownership/ru.md), [«Обработка ошибок»](blocks/errors/ru.md),
-[«Первый веб-сервис»](blocks/web-first/ru.md).
+[«Первый веб-сервис»](blocks/web-first/ru.md), [«Трейты и типы»](blocks/traits/ru.md) и дальше в порядке пути
+`standard` в конце файла `course.yaml`.
 
 ## Work on the course itself
 
@@ -198,7 +199,7 @@ The commands are the same on Linux, macOS and Windows. Install once what they us
 | Path | What |
 | --- | --- |
 | `course.yaml` | the course map: blocks and paths |
-| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, quiz, hints and self-check, examples, exercises |
+| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, `ru.md`, quiz, hints and self-check, examples, exercises |
 | `tools/course*.py` | the structure check, the site with quizzes, repetition and progress, study packs and the changelog; copied from the course template (`.copier-answers.yml` names the commit) |
 
 ## Use with AI agents
