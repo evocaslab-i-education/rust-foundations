@@ -15,6 +15,7 @@ from typing import NamedTuple, cast
 from course_around import around_parts, blocks_script, news_body, node_of
 from course_atlas import atlas, atlas_drawing
 from course_check import catalogue_problems
+from course_exercises import exercises
 from course_home import Card, Home, Route, duration, home_body
 from course_look import (
     Entry,
@@ -45,6 +46,7 @@ from course_map import (
     words,
 )
 from course_markdown import QUIZ_FILE, study_items
+from course_materials import block_times, materials_section, read_numbers, time_lines
 from course_offline import Found, found_page, search_script, zip_site
 from course_optional import deeper
 from course_pictures import PICTURES_FILE, parse_pictures, with_pictures
@@ -157,6 +159,7 @@ ASSETS = (
     "course_kinds.css",
     "course_kinds.js",
     "course_quiz.js",
+    "course_results.js",
     "course_search.js",
     "course_steps.js",
     "course_updates.js",
@@ -320,8 +323,10 @@ def alternates(course: Course, sheet: Sheet) -> str:
     links = [(lang, sheet.address.format(lang=lang)) for lang in sheet.languages]
     first = course["language"] if course["language"] in sheet.languages else sheet.languages[0]
     links.append(("x-default", sheet.address.format(lang=first)))
+    # A pinned course of a roadmap writes `site`: it is text, never markup.
+    base = html.escape(site or sheet.up)
     return "".join(
-        f'<link rel="alternate" hreflang="{lang}" href="{site or sheet.up}{address}">\n'
+        f'<link rel="alternate" hreflang="{html.escape(lang)}" href="{base}{address}">\n'
         for lang, address in links
     )
 
@@ -336,9 +341,10 @@ def picker(sheet: Sheet) -> str:
         # The name of a link holds its visible text (WCAG 2.5.3): "UA, Українська".
         label = html.escape(f"{name['label']}, {name['name']}")
         now = ' aria-current="true"' if lang == sheet.lang else ""
+        code = html.escape(lang)
         link = (
-            f'<a href="{sheet.up}{sheet.address.format(lang=lang)}" lang="{lang}"'
-            f' data-lang="{lang}" aria-label="{label}"{now}>{html.escape(name["label"])}</a>'
+            f'<a href="{sheet.up}{sheet.address.format(lang=code)}" lang="{code}"'
+            f' data-lang="{code}" aria-label="{label}"{now}>{html.escape(name["label"])}</a>'
         )
         links.append(link)
     group = html.escape(words("site", sheet.lang)["languages"])
@@ -402,7 +408,7 @@ def page(site: SiteBuild, sheet: Sheet, body: str, *, start: bool = False) -> st
     course = site.courses[""]
     say = words("site", sheet.lang)
     return PAGE.format(
-        lang=sheet.lang,
+        lang=html.escape(sheet.lang),
         start=" data-start" if start else "",
         title=html.escape(sheet.title),
         alternates=alternates(course, sheet),
@@ -613,6 +619,45 @@ def warm_up(site: SiteBuild, node: Node, lang: str, up: str) -> tuple[str, list[
     return warm_section(placed, lang, link, RENDER), warm_questions(quiz)
 
 
+def exercise_box(site: SiteBuild, node: Node, lang: str, files: dict[str, bytes], up: str) -> str:
+    """Return the list of a block's exercises; the script says which of them passed."""
+    # `course.py check` knows the exercises of this course's own blocks.
+    if node[0]:
+        return ""
+    course, block = site.courses[""], cast("Block", find_block(site.courses, node))
+    found = sorted(exercises(files)[0], key=lambda item: item.number)
+    if not found:
+        return ""
+    say = words("site", lang)
+    rows: list[str] = []
+    for item in found:
+        file = f"blocks/{block['id']}/{item.file}"
+        text = files[item.file].decode("utf-8", errors="replace")
+        at = re.search(rf"\b(?:def|fn)\s+{item.name}\b", text)
+        line = text.count("\n", 0, at.start()) + 1 if at else 1
+        shown = html.escape(file)
+        name, state = html.escape(item.name), say["exercise_open"]
+        start = f'<li data-n="{item.number}" data-file="{shown}" data-line="{line}">'
+        what = f'<code>{name}</code>: <span class="state">{state}</span>'
+        rows.append(f"{start}{what}<br><code>{shown}:{line}</code></li>")
+    data = {
+        "passed": say["exercise_passed"],
+        "failed": say["exercise_failed"],
+        "open": say["exercise_open"],
+        "vscode": say["open_vscode"],
+        "zed": say["open_zed"],
+    }
+    told = " ".join(f'data-{key}="{html.escape(value)}"' for key, value in data.items())
+    how = say["exercise_how"].replace("{command}", f"tools/course.py check {block['id']}/1")
+    return (
+        f"<h2>{say['exercises']}</h2>\n"
+        f'<div id="exercises" data-block="{html.escape(progress_key(course, block))}"'
+        f"{was_data(old_keys(course, block))} {told}>\n"
+        f"<p>{html.escape(how)}</p>\n<ol>{''.join(rows)}</ol>\n</div>\n"
+        f'<script src="{up}course_results.js" defer></script>\n'
+    )
+
+
 def done_box(course: Course, block: Block, lang: str) -> str:
     """Return the box that marks a block done; the script shows it."""
     key, was = html.escape(progress_key(course, block)), was_data(old_keys(course, block))
@@ -620,6 +665,12 @@ def done_box(course: Course, block: Block, lang: str) -> str:
         f'<p id="mark-done" data-block="{key}"{was} hidden><label><input type="checkbox">'
         f" {words('site', lang)['done']}</label></p>\n"
     )
+
+
+def extra_materials(site: SiteBuild, block: Block, lang: str) -> str:
+    """Return the materials of a block, or an empty string."""
+    numbers = read_numbers(site.root)[0]
+    return materials_section(block, lang, numbers, site.courses[""]["languages"])
 
 
 def write_block_page(
@@ -644,14 +695,16 @@ def write_block_page(
     own = node_of(site.nodes, progress_key(site.courses[node[0]], block))
     need, rest = without_need(rest, lang)
     # The map names what the block needs; the line is for a block that the tree does not show.
-    head = title + close + place_lines(site, node, lang, "" if own else need)
+    head = title + close + place_lines(site, node, lang, "" if own else need, text)
     top, opens, end = around_parts(site.nodes, own, lang, up)
     body = (know_box(lang) if placed else "") + again_note(site, node, lang, up) + warm
     # The warm-up is a box too.
     lesson = few_boxes(marked_notes(framed_code(rest, lang), lang), 1 if warm else 2)
     lesson = pictured(site, node, lang, files, lesson)
     body += outline.add(lesson) + outline.keep(explained)
-    body += outline.add(enough_section(site, node, lang, up))
+    body += outline.add(extra_materials(site, block, lang)) + outline.add(
+        enough_section(site, node, lang, up)
+    )
     if placed:
         site.quizzes.setdefault(lang, []).append(placed)
         body += outline.keep(quiz_section(placed, lang, RENDER))
@@ -660,7 +713,10 @@ def write_block_page(
         body += scripts(up, asked)
     source = site.courses[node[0]]
     site.blocks.update([progress_key(source, block), *old_keys(source, block)])
-    body += outline.add(framed_code(study_section(files, lang), lang, "study"))
+    body += outline.add(
+        exercise_box(site, node, lang, files, up)
+        + framed_code(study_section(files, lang), lang, "study")
+    )
     pack = site_pack(site, node, lang)
     target = inside(site.out, site.out / folder)
     target.mkdir(parents=True, exist_ok=True)
@@ -707,7 +763,7 @@ def places(site: SiteBuild, node: Node, lang: str) -> list[tuple[str, str, int, 
     return found
 
 
-def place_lines(site: SiteBuild, node: Node, lang: str, need: str) -> str:
+def place_lines(site: SiteBuild, node: Node, lang: str, need: str, text: str) -> str:
     """Return where a block stands in its paths, its time and what it needs (HTML).
 
     Only the first path shows; the script shows the one that the learner chose on the first page.
@@ -720,8 +776,14 @@ def place_lines(site: SiteBuild, node: Node, lang: str, need: str) -> str:
         + "</span>"
         for at, (name, title, place, nodes) in enumerate(places(site, node, lang))
     ]
-    minutes = cast("Block", find_block(site.courses, node)).get("minutes")
-    if minutes:
+    block = cast("Block", find_block(site.courses, node))
+    languages = site.courses[""]["languages"]
+    times = block_times(block, text, lang, read_numbers(site.root)[0], languages)
+    minutes = block.get("minutes")
+    if times:
+        # The three times say more than the one number, which the first page still adds up.
+        lines += time_lines(times, lang)
+    elif minutes:
         lines.append(f"<span>{duration(minutes, lang)}</span>")
     if need:
         lines.append(f'<span class="need">{need}</span>')
@@ -1010,9 +1072,9 @@ def prepare(root: Path, out: Path) -> None:
 
 
 def served(content: bytes) -> bytes:
-    """Return a script or a style without its comments and indents: nobody downloads them."""
+    """Return a script or a style without comments, indents and empty lines."""
     lines = [line.lstrip(b" ") for line in content.splitlines(keepends=True)]
-    text = b"".join(line for line in lines if not line.startswith(b"//"))
+    text = b"".join(line for line in lines if line.strip() and not line.startswith(b"//"))
     # The scripts have no such comments; in a style they stand on lines of their own.
     return re.sub(rb"^\s*/\*.*?\*/\n", b"", text, flags=re.MULTILINE | re.DOTALL)
 

@@ -25,9 +25,13 @@ AGENT_HELP = f"""course: check a course (format course/1), build its site, write
 
 Commands (all take --root DIR before the command, default: the current folder):
   check [--json]            structure of course.yaml, the blocks and the paths
+  check EXERCISE|--saved    run the tests of an exercise: <block>, <block>/<n> or a file
+  next                      the first exercise that is not passed
+  hint [EXERCISE|--saved]   one more hint of an exercise, never its solution
   site [--out D] [--strict] static pages in build/site
   pack [BLOCK | --path ID]  study packs for an AI tutor, in build/packs
   fixes                     run the tests: every `(fix)` exercise must still fail one
+  architecture [--check]    docs/architecture/*.svg from its pictures.yaml
   quiz --draft BLOCK        quiz.yaml from a block's self-check, with gaps to fill
   serve [--model NAME]      the site here, feedback from a local model (draft; runs on)
   lock [--check]            write course.lock.json from the pins, or compare
