@@ -1,6 +1,6 @@
 # Errors, deeper
 
-> **You need first:** [Error handling](../errors/en.md), [Traits and types](../traits/en.md).
+> **You need first:** [Iterators and closures](../iterators/en.md).
 
 In "Error handling" your program got its own error `enum` and passed errors up with `?`. Here the errors learn the
 standard trait `Error`: they keep their cause, convert into each other, and two crates write the boilerplate. The

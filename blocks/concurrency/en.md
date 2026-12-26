@@ -1,6 +1,6 @@
 # Concurrency and async
 
-> **You need first:** [Ownership, deeper](../ownership-deep/en.md).
+> **You need first:** [Iterators and closures](../iterators/en.md), [Ownership, deeper](../ownership-deep/en.md).
 
 Concurrency means several pieces of work in progress at once. Rust offers two tools: operating system threads and
 `async` tasks. In a **data race** two threads use the same data at once and at least one of them writes; the

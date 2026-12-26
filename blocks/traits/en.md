@@ -465,5 +465,7 @@ Stuck? There are [hints](hints.en.md); open one at a time.
 
 ## 7. Go deeper
 
+The next block of the standard course is "Iterators and closures": what `|pair|` can do, and the units of each month.
+
 Optional: "Traits, deeper" (`+` for your own type, sorting by your own rule, which traits work as `dyn`, `Send` and
 `Sync`). Open it when the compiler says that a trait is not "dyn compatible", or that a type is not `Sized`.

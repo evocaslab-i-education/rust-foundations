@@ -96,6 +96,11 @@
       "code": 0,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/book/ch13-01-closures.html": {
+      "words": 3002,
+      "code": 245,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html": {
       "words": 2816,
       "code": 286,
@@ -141,9 +146,19 @@
       "code": 104,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/std/collections/index.html": {
+      "words": 2352,
+      "code": 75,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/std/error/trait.Error.html": {
       "words": 1648,
       "code": 189,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/iter/trait.Iterator.html": {
+      "words": 13221,
+      "code": 1061,
       "seconds": 0
     },
     "https://doc.rust-lang.org/std/marker/struct.PhantomData.html": {

@@ -1,6 +1,6 @@
 # Idioms and type safety
 
-> **You need first:** [Traits and types](../traits/en.md).
+> **You need first:** [Iterators and closures](../iterators/en.md).
 
 Patterns that make wrong programs fail to compile, and habits that Rust programmers expect to see. The examples are
 in [`code/src/main.rs`](code/src/main.rs).

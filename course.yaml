@@ -180,7 +180,7 @@ blocks:
     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
       uk: "Додано приклад із життя.",
       en: "Added an everyday example."}}]
-    requires: [errors, traits]
+    requires: [iterators]
     provides: [rust-error-chains]
     tags: [rust]
     status: draft
@@ -304,7 +304,23 @@ blocks:
         when:
           uk: "Компілятор відхиляє `dyn` або ваш тип має навчитися `+`, `sort` чи `HashSet`."
           en: "The compiler refuses a `dyn`, or a type of yours must learn `+`, `sort` or `HashSet`."
-  - {id: idioms, kind: lesson, level: 3, version: 3, requires: [traits], provides: [rust-idioms], tags: [rust],
+  - {id: iterators, kind: lesson, level: 2, version: 1, requires: [traits], provides: [rust-iterators], tags: [rust],
+     status: draft, title: {uk: "Ітератори та замикання", en: "Iterators and closures"},
+     time: {practise: 75},
+     materials: [
+       {url: "https://doc.rust-lang.org/book/ch13-01-closures.html", title: "Closures",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Як замикання позичає або забирає змінні довкола себе і що таке `Fn`, `FnMut` та `FnOnce`.",
+          en: "How a closure borrows or takes the variables around it, and what `Fn`, `FnMut` and `FnOnce` are."}},
+       {url: "https://doc.rust-lang.org/std/iter/trait.Iterator.html", title: "Iterator",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Повний перелік методів: перш ніж писати цикл, гляньте, чи немає готового.",
+          en: "All the methods: before you write a loop, see whether one is ready."}},
+       {url: "https://doc.rust-lang.org/std/collections/index.html", title: "std::collections",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Коли брати `Vec`, `HashMap`, `BTreeMap` чи множину, із порівнянням швидкості.",
+          en: "When to take a `Vec`, `HashMap`, `BTreeMap` or a set, with their speed compared."}}]}
+  - {id: idioms, kind: lesson, level: 3, version: 3, requires: [iterators], provides: [rust-idioms], tags: [rust],
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"},
      time: {practise: 50},
      materials: [
@@ -361,7 +377,7 @@ blocks:
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
-  - {id: ecosystem, kind: lesson, level: 3, version: 2, requires: [errors, traits], provides: [rust-ecosystem], tags: [rust], status: draft,
+  - {id: ecosystem, kind: lesson, level: 3, version: 2, requires: [iterators], provides: [rust-ecosystem], tags: [rust], status: draft,
      title: {uk: "Екосистема", en: "Ecosystem"},
      time: {practise: 70},
      materials: [
@@ -384,7 +400,7 @@ blocks:
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
-  - {id: concurrency, kind: lesson, level: 3, version: 3, requires: [ownership-deep], provides: [rust-concurrency], tags: [rust],
+  - {id: concurrency, kind: lesson, level: 3, version: 3, requires: [iterators, ownership-deep], provides: [rust-concurrency], tags: [rust],
      status: draft, title: {uk: "Конкурентність і async", en: "Concurrency and async"},
      time: {practise: 75},
      materials: [
@@ -509,6 +525,7 @@ paths:
       - errors
       - web-first
       - traits
+      - iterators
       - ownership-deep
       - traits-deep
       - errors-deep

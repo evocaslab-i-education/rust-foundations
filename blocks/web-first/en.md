@@ -571,5 +571,6 @@ Stuck? There are [hints](hints.en.md); open one at a time.
 
 ## 7. Go deeper
 
-- In the standard course the next block is "Traits and types": the program learns to count what the units cost.
+- In the standard course the next block is "Traits and types": the program learns to count what the units
+  cost.
 - The "quick start" path ends here: you have a small web service.
