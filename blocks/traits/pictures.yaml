@@ -12,17 +12,22 @@ pictures:
         функцію, T: Price: компілятор робить її копію для кожного типу й викликає метод напряму. Якщо ні, бо різні типи
         лежать в одному списку або тип залежить від вхідних даних, беріть dyn Price за вказівником: копія функції одна,
         а метод вона знаходить у таблиці під час роботи.
+      ru: >-
+        Начните с вопроса, один ли тип в каждом вызове и известен ли он во время компиляции. Если да, пишите
+        обобщённую функцию, T: Price: компилятор делает её копию для каждого типа и вызывает метод напрямую. Если нет,
+        потому что разные типы лежат в одном списке или тип зависит от входных данных, берите dyn Price за указателем:
+        копия функции одна, а метод она находит в таблице во время работы.
     elements:
-      - {id: choice, shape: decision, name: {en: "one known type\nin each call?", uk: "у виклику один\nвідомий тип?"}}
-      - {id: static-form, shape: step, name: {en: "generic\nT: Price", uk: "узагальнення\nT: Price"}}
-      - {id: dyn-form, shape: step, name: {en: "&dyn Price\nBox<dyn Price>", uk: "&dyn Price\nBox<dyn Price>"}}
-      - {id: mono, shape: state, name: {en: "a copy\nper type", uk: "копія на\nкожен тип"}}
-      - {id: vtable, shape: state, name: {en: "one copy +\nmethod table", uk: "одна копія +\nтаблиця методів"}}
-      - {id: static-end, shape: terminal, name: {en: "direct call", uk: "прямий виклик"}}
-      - {id: dyn-end, shape: terminal, name: {en: "mixed types\nin one Vec", uk: "різні типи\nв одному Vec"}}
+      - {id: choice, shape: decision, name: {en: "one known type\nin each call?", uk: "у виклику один\nвідомий тип?", ru: "в вызове один\nизвестный тип?"}}
+      - {id: static-form, shape: step, name: {en: "generic\nT: Price", uk: "узагальнення\nT: Price", ru: "обобщение\nT: Price"}}
+      - {id: dyn-form, shape: step, name: {en: "&dyn Price\nBox<dyn Price>", uk: "&dyn Price\nBox<dyn Price>", ru: "&dyn Price\nBox<dyn Price>"}}
+      - {id: mono, shape: state, name: {en: "a copy\nper type", uk: "копія на\nкожен тип", ru: "копия на\nкаждый тип"}}
+      - {id: vtable, shape: state, name: {en: "one copy +\nmethod table", uk: "одна копія +\nтаблиця методів", ru: "одна копия +\nтаблица методов"}}
+      - {id: static-end, shape: terminal, name: {en: "direct call", uk: "прямий виклик", ru: "прямой вызов"}}
+      - {id: dyn-end, shape: terminal, name: {en: "mixed types\nin one Vec", uk: "різні типи\nв одному Vec", ru: "разные типы\nв одном Vec"}}
     relations:
-      - {from: choice, to: static-form, label: {en: "yes", uk: "так"}}
-      - {from: choice, to: dyn-form, label: {en: "no", uk: "ні"}}
+      - {from: choice, to: static-form, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: choice, to: dyn-form, label: {en: "no", uk: "ні", ru: "нет"}}
       - {from: static-form, to: mono}
       - {from: dyn-form, to: vtable}
       - {from: mono, to: static-end}

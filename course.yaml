@@ -207,7 +207,8 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Коли повертати `Result`, а коли паніка чи `expect` виправдані.",
-          en: "When to return a `Result`, and when a panic or `expect` is justified."}
+          en: "When to return a `Result`, and when a panic or `expect` is justified.",
+          ru: "Когда возвращать `Result`, а когда паника или `expect` оправданы."}
       - url: "https://doc.rust-lang.org/std/error/trait.Error.html"
         title: "Trait std::error::Error"
         kind: read
@@ -215,7 +216,8 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Правила для тексту помилки, метод `source` та `downcast_ref` з першоджерела.",
-          en: "The rules for an error message, `source` and `downcast_ref`, from the source itself."}
+          en: "The rules for an error message, `source` and `downcast_ref`, from the source itself.",
+          ru: "Правила для текста ошибки, метод `source` и `downcast_ref` из первоисточника."}
       - url: "https://docs.rs/thiserror/2.0.21/thiserror/"
         title: "thiserror"
         kind: lookup
@@ -223,7 +225,8 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Що саме роблять `#[error]`, `#[from]`, `#[source]` та `transparent`.",
-          en: "What `#[error]`, `#[from]`, `#[source]` and `transparent` do exactly."}
+          en: "What `#[error]`, `#[from]`, `#[source]` and `transparent` do exactly.",
+          ru: "Что именно делают `#[error]`, `#[from]`, `#[source]` и `transparent`."}
       - url: "https://docs.rs/anyhow/1.0.105/anyhow/"
         title: "anyhow"
         kind: lookup
@@ -231,31 +234,36 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "`context`, `bail!` та пошук конкретної помилки всередині `anyhow::Error`.",
-          en: "`context`, `bail!`, and finding a concrete error inside an `anyhow::Error`."}
+          en: "`context`, `bail!`, and finding a concrete error inside an `anyhow::Error`.",
+          ru: "`context`, `bail!` и поиск конкретной ошибки внутри `anyhow::Error`."}
     level: 3
     version: 3
     changes: [{version: 3, date: "2026-12-26", kind: changed, text: {
       uk: "Блок перебудовано: ви крок за кроком пишете програму, яка перевіряє кілька файлів і каже, де саме помилка.",
-      en: "The block is rebuilt: step by step you write a program that checks several files and says exactly where the mistake is."}},
+      en: "The block is rebuilt: step by step you write a program that checks several files and says exactly where the mistake is.",
+      ru: "Блок перестроен: вы шаг за шагом пишете программу, которая проверяет несколько файлов и говорит, где именно ошибка."}},
       {version: 2, date: "2026-12-25", kind: added, text: {
       uk: "Додано приклад із життя.",
-      en: "Added an everyday example."}}]
+      en: "Added an everyday example.",
+      ru: "Добавлен пример из жизни."}}]
     requires: [iterators]
     provides: [rust-error-chains]
     tags: [rust]
     status: draft
-    title: {uk: "Помилки: глибше", en: "Errors, deeper"}
+    title: {uk: "Помилки: глибше", en: "Errors, deeper", ru: "Ошибки: глубже"}
     deepens:
       block: errors
       adds:
         uk: "Трейт `Error` і ланцюжок причин, перетворення через `From`, крейти `thiserror` та `anyhow`."
         en: "The `Error` trait and cause chains, conversion with `From`, the crates `thiserror` and `anyhow`."
+        ru: Трейт `Error` и цепочка причин, преобразование через `From`, крейты `thiserror` и `anyhow`.
     importance: optional
     needed_by:
       - block: backend
         when:
           uk: "Помилка сховища має зберегти причину для журналу й сховати її від клієнта."
           en: "A storage error must keep its cause for the log and hide it from the client."
+          ru: Ошибка хранилища должна сохранить причину для журнала и скрыть её от клиента.
   - id: ownership-deep
     kind: lesson
     time: {practise: 85}
@@ -267,7 +275,8 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Правила, за якими часи життя можна не писати, посилання у структурах і `'static`.",
-          en: "The rules that let you leave lifetimes out, references in structs, and `'static`."}
+          en: "The rules that let you leave lifetimes out, references in structs, and `'static`.",
+          ru: "Правила, по которым времена жизни можно не писать, ссылки в структурах и `'static`."}
       - url: "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html"
         title: "RefCell<T> and the Interior Mutability Pattern"
         kind: read
@@ -275,7 +284,8 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Перевірка позичань під час роботи програми, паніка при порушенні та пара `Rc<RefCell<T>>`.",
-          en: "Borrow checks while the program runs, the panic when broken, and the pair `Rc<RefCell<T>>`."}
+          en: "Borrow checks while the program runs, the panic when broken, and the pair `Rc<RefCell<T>>`.",
+          ru: "Проверка заимствований во время работы программы, паника при нарушении и пара `Rc<RefCell<T>>`."}
       - url: "https://doc.rust-lang.org/std/borrow/enum.Cow.html"
         title: "Cow"
         kind: lookup
@@ -283,7 +293,8 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Коли саме `to_mut` та `into_owned` копіюють дані.",
-          en: "When exactly `to_mut` and `into_owned` copy the data."}
+          en: "When exactly `to_mut` and `into_owned` copy the data.",
+          ru: "Когда именно `to_mut` и `into_owned` копируют данные."}
       - url: "https://doc.rust-lang.org/std/pin/"
         title: "std::pin"
         kind: lookup
@@ -291,58 +302,70 @@ blocks:
         lang: en
         checked: 2026-12-26
         why: {uk: "Для допитливих: навіщо взагалі закріплювати значення в пам'яті та що означає `Unpin`.",
-          en: "For the curious: why a value needs pinning in memory at all, and what `Unpin` means."}
+          en: "For the curious: why a value needs pinning in memory at all, and what `Unpin` means.",
+          ru: "Для любопытных: зачем вообще закреплять значение в памяти и что означает `Unpin`."}
     level: 3
     requires: [traits]
     version: 5
     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
       uk: "Коротко пояснено методи, self, трейти й потоки, потрібні в цьому блоці. Уточнено, коли проходити цей блок.",
-      en: "Briefly explained methods, self, traits and threads that this block uses. Made clear when to take this block."}},
+      en: "Briefly explained methods, self, traits and threads that this block uses. Made clear when to take this block.",
+      ru: "Коротко объяснены методы, self, трейты и потоки, нужные в этом блоке. Уточнено, когда проходить этот блок."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
       uk: "Додано схему та приклад із життя.",
-      en: "Added a picture and an everyday example."}},
+      en: "Added a picture and an everyday example.",
+      ru: "Добавлены схема и пример из жизни."}},
      {version: 4, date: "2026-12-26", kind: changed, text: {
       uk: "Блок тепер іде після «Трейти й типи», тож методи й трейти вже знайомі.",
-      en: "The block now comes after \"Traits and types\", so methods and traits are familiar."}},
+      en: "The block now comes after \"Traits and types\", so methods and traits are familiar.",
+      ru: "Блок теперь идёт после «Трейты и типы», поэтому методы и трейты уже знакомы."}},
      {version: 5, date: "2026-12-27", kind: changed, text: {
       uk: "Блок перебудовано навколо маленької програми про будинок з однією ціною. Дві нові вправи: позичені слова і спільна ціна.",
-      en: "The block is rebuilt around a small program about a house with one price. Two new exercises: borrowed words and a shared price."}}]
+      en: "The block is rebuilt around a small program about a house with one price. Two new exercises: borrowed words and a shared price.",
+      ru: "Блок перестроен вокруг маленькой программы о доме с одной ценой. Два новых упражнения: заимствованные слова и общая цена."}}]
     importance: optional
     needed_by:
       - block: concurrency
         when:
           uk: "Одне значення потрібне кільком власникам, або структура має тримати позичений текст."
           en: "One value needs several owners, or a struct has to keep a borrowed text."
+          ru: Одно значение нужно нескольким владельцам, или структура должна хранить заимствованный текст.
     provides: [rust-ownership-deep]
     tags: [rust]
     status: draft
-    title: {uk: "Володіння: глибше", en: "Ownership, deeper"}
+    title: {uk: "Володіння: глибше", en: "Ownership, deeper", ru: "Владение: глубже"}
     deepens:
       block: ownership
       adds:
         uk: "Часи життя, `Box`, `Rc` та `Arc`, комірки, `Cow`, перетворення типів і `Pin`."
         en: "Lifetimes, `Box`, `Rc` and `Arc`, cells, `Cow`, conversions and `Pin`."
+        ru: Времена жизни, `Box`, `Rc` и `Arc`, ячейки, `Cow`, преобразования типов и `Pin`.
   - {id: traits, kind: lesson, level: 2, version: 4, requires: [errors], provides: [rust-traits], tags: [rust],
-     status: draft, title: {uk: "Трейти й типи", en: "Traits and types"},
+     status: draft, title: {uk: "Трейти й типи", en: "Traits and types", ru: "Трейты и типы"},
      time: {practise: 90},
      materials: [
        {url: "https://doc.rust-lang.org/book/ch10-02-traits.html", title: "Defining Shared Behavior with Traits",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Типові реалізації методів, обмеження типів і `where` на ще одному прикладі.",
-          en: "Default methods, trait bounds and `where` on one more example."}},
+          en: "Default methods, trait bounds and `where` on one more example.",
+          ru: "Методы по умолчанию, ограничения типов и `where` на ещё одном примере."}},
        {url: "https://doc.rust-lang.org/book/ch18-02-trait-objects.html", title: "Using Trait Objects",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "`Box<dyn Trait>` проти узагальнень: коли що обирати і скільки це коштує.",
-          en: "`Box<dyn Trait>` against generics: which to choose, and what each costs."}}],
+          en: "`Box<dyn Trait>` against generics: which to choose, and what each costs.",
+          ru: "`Box<dyn Trait>` против обобщений: когда что выбирать и сколько это стоит."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Пояснено модулі та pub, гонку даних і показано, як написати Display.",
-       en: "Explained modules and pub, a data race, and showed how to write Display."}},
+       en: "Explained modules and pub, a data race, and showed how to write Display.",
+       ru: "Объяснены модули и pub, гонка данных и показано, как написать Display."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Додано схему та приклад із життя.",
-       en: "Added a picture and an everyday example."}},
+       en: "Added a picture and an everyday example.",
+       ru: "Добавлены схема и пример из жизни."}},
      {version: 4, date: "2026-12-26", kind: changed, text: {
        uk: "Блок тепер будує програму: ціни лічильника за чотири кроки. Нові вправи; складніші теми переїхали в «Трейти: глибше».",
-       en: "The block now builds a program: prices for the meter in four steps. New exercises; the harder topics moved to \"Traits, deeper\"."}}]}
+       en: "The block now builds a program: prices for the meter in four steps. New exercises; the harder topics moved to \"Traits, deeper\".",
+       ru: "Блок теперь строит программу: цены для счётчика за четыре шага. Новые упражнения; более сложные темы переехали в «Трейты: глубже»."}}]}
   - id: traits-deep
     kind: lesson
     level: 3
@@ -351,66 +374,78 @@ blocks:
     provides: [rust-traits-deep]
     tags: [rust]
     status: draft
-    title: {uk: "Трейти: глибше", en: "Traits, deeper"}
+    title: {uk: "Трейти: глибше", en: "Traits, deeper", ru: "Трейты: глубже"}
     time: {practise: 50}
     materials: [
        {url: "https://doc.rust-lang.org/nomicon/send-and-sync.html", title: "The Rustonomicon: Send and Sync",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Чому `Rc` не можна передати в інший потік і які типи ще мають таке обмеження.",
-          en: "Why `Rc` cannot go to another thread, and which other types have the same limit."}},
+          en: "Why `Rc` cannot go to another thread, and which other types have the same limit.",
+          ru: "Почему `Rc` нельзя передать в другой поток и у каких ещё типов есть такое ограничение."}},
        {url: "https://doc.rust-lang.org/std/marker/struct.PhantomData.html", title: "PhantomData",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Випадки, у яких потрібен параметр типу без поля з таким значенням.",
-          en: "The cases that need a type parameter with no field of that type."}}]
+          en: "The cases that need a type parameter with no field of that type.",
+          ru: "Случаи, в которых нужен параметр типа без поля с таким значением."}}]
     deepens:
       block: traits
       adds:
         uk: "Оператори, правило «сироти», власні `Ord` і `Hash`, dyn-сумісність, `Sized`, `PhantomData`, `Send` і `Sync`."
         en: "Operators, the orphan rule, `Ord` and `Hash` by hand, dyn compatibility, `Sized`, `PhantomData`, `Send` and `Sync`."
+        ru: Операторы, правило «сироты», собственные `Ord` и `Hash`, dyn-совместимость, `Sized`, `PhantomData`, `Send` и `Sync`.
     importance: optional
     needed_by:
       - block: idioms
         when:
           uk: "Компілятор відхиляє `dyn` або ваш тип має навчитися `+`, `sort` чи `HashSet`."
           en: "The compiler refuses a `dyn`, or a type of yours must learn `+`, `sort` or `HashSet`."
+          ru: Компилятор отклоняет `dyn`, или ваш тип должен научиться `+`, `sort` или `HashSet`.
   - {id: iterators, kind: lesson, level: 2, version: 1, requires: [traits], provides: [rust-iterators], tags: [rust],
-     status: draft, title: {uk: "Ітератори та замикання", en: "Iterators and closures"},
+     status: draft, title: {uk: "Ітератори та замикання", en: "Iterators and closures", ru: "Итераторы и замыкания"},
      time: {practise: 75},
      materials: [
        {url: "https://doc.rust-lang.org/book/ch13-01-closures.html", title: "Closures",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Як замикання позичає або забирає змінні довкола себе і що таке `Fn`, `FnMut` та `FnOnce`.",
-          en: "How a closure borrows or takes the variables around it, and what `Fn`, `FnMut` and `FnOnce` are."}},
+          en: "How a closure borrows or takes the variables around it, and what `Fn`, `FnMut` and `FnOnce` are.",
+          ru: "Как замыкание заимствует или забирает переменные вокруг себя и что такое `Fn`, `FnMut` и `FnOnce`."}},
        {url: "https://doc.rust-lang.org/std/iter/trait.Iterator.html", title: "Iterator",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Повний перелік методів: перш ніж писати цикл, гляньте, чи немає готового.",
-          en: "All the methods: before you write a loop, see whether one is ready."}},
+          en: "All the methods: before you write a loop, see whether one is ready.",
+          ru: "Полный перечень методов: прежде чем писать цикл, посмотрите, нет ли готового."}},
        {url: "https://doc.rust-lang.org/std/collections/index.html", title: "std::collections",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Коли брати `Vec`, `HashMap`, `BTreeMap` чи множину, із порівнянням швидкості.",
-          en: "When to take a `Vec`, `HashMap`, `BTreeMap` or a set, with their speed compared."}}]}
+          en: "When to take a `Vec`, `HashMap`, `BTreeMap` or a set, with their speed compared.",
+          ru: "Когда брать `Vec`, `HashMap`, `BTreeMap` или множество, со сравнением скорости."}}]}
   - {id: testing, kind: lesson, level: 3, version: 3, requires: [iterators], provides: [rust-testing], tags: [rust],
-     status: draft, title: {uk: "Тестування", en: "Testing"},
+     status: draft, title: {uk: "Тестування", en: "Testing", ru: "Тестирование"},
      time: {practise: 90},
      materials: [
        {url: "https://doc.rust-lang.org/book/ch11-01-writing-tests.html", title: "How to Write Tests",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "`assert_eq!`, власні повідомлення, `should_panic` і тести, що повертають `Result`.",
-          en: "`assert_eq!`, your own messages, `should_panic`, and tests that return a `Result`."}},
+          en: "`assert_eq!`, your own messages, `should_panic`, and tests that return a `Result`.",
+          ru: "`assert_eq!`, собственные сообщения, `should_panic` и тесты, которые возвращают `Result`."}},
        {url: "https://doc.rust-lang.org/book/ch11-03-test-organization.html", title: "Test Organization",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Де тримати модульні й інтеграційні тести та спільні допоміжні функції.",
-          en: "Where unit tests, integration tests and shared helpers belong."}},
+          en: "Where unit tests, integration tests and shared helpers belong.",
+          ru: "Где держать модульные и интеграционные тесты и общие вспомогательные функции."}},
        {url: "https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html", title: "Documentation tests",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Позначки `no_run`, `compile_fail`, `should_panic` та приховані рядки прикладів.",
-          en: "The marks `no_run`, `compile_fail`, `should_panic`, and hidden lines of examples."}}],
+          en: "The marks `no_run`, `compile_fail`, `should_panic`, and hidden lines of examples.",
+          ru: "Пометки `no_run`, `compile_fail`, `should_panic` и скрытые строки примеров."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
-       en: "Added an everyday example."}},
+       en: "Added an everyday example.",
+       ru: "Добавлен пример из жизни."}},
        {version: 3, date: "2026-12-26", kind: changed, text: {
        uk: "Блок тепер будує програму: лічильник стає бібліотекою з тестами правил, підставним годинником і тестами всієї програми. Інструменти переїхали в окремий блок.",
-       en: "The block now builds a program: the meter becomes a library with tests of its rules, a fake clock and tests of the whole program. The tools moved to a block of their own."}}]}
+       en: "The block now builds a program: the meter becomes a library with tests of its rules, a fake clock and tests of the whole program. The tools moved to a block of their own.",
+       ru: "Блок теперь строит программу: счётчик становится библиотекой с тестами правил, подставными часами и тестами всей программы. Инструменты переехали в отдельный блок."}}]}
   - {id: idioms, kind: lesson, level: 3, version: 4, requires: [testing], provides: [rust-idioms], tags: [rust],
      status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"},
      time: {practise: 80},

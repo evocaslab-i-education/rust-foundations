@@ -13,20 +13,26 @@ pictures:
         потоках. В одному потоці Rc<T> дає спільне читання (передати в інший потік — E0277); додайте всередину
         RefCell<T> (Rc<RefCell<T>>), якщо значення треба ще й змінювати. Між потоками Arc<T> дає спільне читання з
         атомарним лічильником; додайте замок на кшталт Mutex<T> (Arc<Mutex<T>>), коли потрібні зміни.
+      ru: >-
+        Начните со значения в куче. Если владелец один, берите Box<T>. Если владельцев несколько, выясните, в разных
+        ли они потоках. В одном потоке Rc<T> даёт общее чтение (передать в другой поток — E0277); добавьте внутрь
+        RefCell<T> (Rc<RefCell<T>>), если владельцы должны ещё и менять значение. Между потоками Arc<T> даёт общее
+        чтение с атомарным счётчиком; добавьте блокировку, например Mutex<T> (Arc<Mutex<T>>), когда потоки должны и
+        менять значение.
     elements:
-      - {id: start, shape: terminal, name: {en: "value on\nthe heap", uk: "значення\nв купі"}}
-      - {id: owners, shape: decision, name: {en: "more than\none owner?", uk: "більше одного\nвласника?"}}
-      - {id: boxed, shape: terminal, name: {en: "Box<T>\none owner", uk: "Box<T>\nодин власник"}}
-      - {id: threads, shape: decision, name: {en: "threads?", uk: "потоки?"}}
-      - {id: rc, shape: state, name: {en: "Rc<T>\nread", uk: "Rc<T>\nчитати"}}
-      - {id: arc, shape: state, name: {en: "Arc<T>\nread", uk: "Arc<T>\nчитати"}}
-      - {id: rc-cell, shape: terminal, name: {en: "Rc<\nRefCell<T>>", uk: "Rc<\nRefCell<T>>"}}
-      - {id: arc-mutex, shape: terminal, name: {en: "Arc<\nMutex<T>>", uk: "Arc<\nMutex<T>>"}}
+      - {id: start, shape: terminal, name: {en: "value on\nthe heap", uk: "значення\nв купі", ru: "значение\nв куче"}}
+      - {id: owners, shape: decision, name: {en: "more than\none owner?", uk: "більше одного\nвласника?", ru: "больше одного\nвладельца?"}}
+      - {id: boxed, shape: terminal, name: {en: "Box<T>\none owner", uk: "Box<T>\nодин власник", ru: "Box<T>\nодин владелец"}}
+      - {id: threads, shape: decision, name: {en: "threads?", uk: "потоки?", ru: "потоки?"}}
+      - {id: rc, shape: state, name: {en: "Rc<T>\nread", uk: "Rc<T>\nчитати", ru: "Rc<T>\nчитать"}}
+      - {id: arc, shape: state, name: {en: "Arc<T>\nread", uk: "Arc<T>\nчитати", ru: "Arc<T>\nчитать"}}
+      - {id: rc-cell, shape: terminal, name: {en: "Rc<\nRefCell<T>>", uk: "Rc<\nRefCell<T>>", ru: "Rc<\nRefCell<T>>"}}
+      - {id: arc-mutex, shape: terminal, name: {en: "Arc<\nMutex<T>>", uk: "Arc<\nMutex<T>>", ru: "Arc<\nMutex<T>>"}}
     relations:
       - {from: start, to: owners}
-      - {from: owners, to: boxed, label: {en: "no", uk: "ні"}}
-      - {from: owners, to: threads, label: {en: "yes", uk: "так"}}
-      - {from: threads, to: rc, label: {en: "no", uk: "ні"}}
-      - {from: threads, to: arc, label: {en: "yes", uk: "так"}}
-      - {from: rc, to: rc-cell, label: {en: "+ change", uk: "+ зміни"}}
-      - {from: arc, to: arc-mutex, label: {en: "+ change", uk: "+ зміни"}}
+      - {from: owners, to: boxed, label: {en: "no", uk: "ні", ru: "нет"}}
+      - {from: owners, to: threads, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: threads, to: rc, label: {en: "no", uk: "ні", ru: "нет"}}
+      - {from: threads, to: arc, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: rc, to: rc-cell, label: {en: "+ change", uk: "+ зміни", ru: "+ менять"}}
+      - {from: arc, to: arc-mutex, label: {en: "+ change", uk: "+ зміни", ru: "+ менять"}}
