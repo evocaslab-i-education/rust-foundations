@@ -320,36 +320,6 @@ blocks:
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Коли брати `Vec`, `HashMap`, `BTreeMap` чи множину, із порівнянням швидкості.",
           en: "When to take a `Vec`, `HashMap`, `BTreeMap` or a set, with their speed compared."}}]}
-  - {id: idioms, kind: lesson, level: 3, version: 3, requires: [iterators], provides: [rust-idioms], tags: [rust],
-     status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"},
-     time: {practise: 50},
-     materials: [
-       {url: "https://rust-lang.github.io/api-guidelines/type-safety.html", title: "Rust API Guidelines: Type safety",
-        kind: read, need: optional, lang: en, checked: 2026-12-26,
-        why: {uk: "Чотири короткі поради: нові типи, змістовні аргументи замість `bool`, прапорці та будівники.",
-          en: "Four short rules: newtypes, meaningful arguments instead of `bool`, flags and builders."}},
-       {url: "https://rust-lang.github.io/api-guidelines/future-proofing.html", title: "Rust API Guidelines: Future proofing",
-        kind: read, need: optional, lang: en, checked: 2026-12-26,
-        why: {uk: "Запечатані трейти та приватні поля, щоб бібліотеку можна було змінювати без поломок.",
-          en: "Sealed traits and private fields, so that a library can change without breaking its users."}},
-       {url: "https://doc.rust-lang.org/reference/attributes/type_system.html", title: "The Reference: non_exhaustive",
-        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
-        why: {uk: "Точні правила: що `#[non_exhaustive]` забороняє іншим крейтам.",
-          en: "The exact rules of what `#[non_exhaustive]` forbids to other crates."}},
-       {url: "https://doc.rust-lang.org/std/mem/fn.take.html", title: "std::mem::take",
-        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
-        why: {uk: "Приклад, у якому значення забирають з `&mut` без `clone`.",
-          en: "An example that moves a value out of `&mut` without `clone`."}},
-       {url: "https://rust-unofficial.github.io/patterns/patterns/creational/builder.html", title: "Rust Design Patterns: Builder",
-        kind: read, need: optional, lang: en, checked: 2026-12-26,
-        why: {uk: "Переваги будівника і його ціна порівняно зі звичайною функцією-конструктором.",
-          en: "What a builder gives, and what it costs compared with a plain constructor."}}],
-     changes: [{version: 2, date: "2026-12-25", kind: fix, text: {
-       uk: "Виправлено формулювання про будівник.",
-       en: "Fixed the wording about the builder."}},
-     {version: 3, date: "2026-12-25", kind: added, text: {
-       uk: "Додано приклад із життя.",
-       en: "Added an everyday example."}}]}
   - {id: testing, kind: lesson, level: 3, version: 3, requires: [iterators], provides: [rust-testing], tags: [rust],
      status: draft, title: {uk: "Тестування", en: "Testing"},
      time: {practise: 90},
@@ -372,6 +342,65 @@ blocks:
        {version: 3, date: "2026-12-26", kind: changed, text: {
        uk: "Блок тепер будує програму: лічильник стає бібліотекою з тестами правил, підставним годинником і тестами всієї програми. Інструменти переїхали в окремий блок.",
        en: "The block now builds a program: the meter becomes a library with tests of its rules, a fake clock and tests of the whole program. The tools moved to a block of their own."}}]}
+  - {id: idioms, kind: lesson, level: 3, version: 4, requires: [testing], provides: [rust-idioms], tags: [rust],
+     status: draft, title: {uk: "Ідіоми та безпека типів", en: "Idioms and type safety"},
+     time: {practise: 80},
+     materials: [
+       {url: "https://rust-lang.github.io/api-guidelines/type-safety.html", title: "Rust API Guidelines: Type safety",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Чотири короткі поради: нові типи, змістовні аргументи замість `bool`, прапорці та будівники.",
+          en: "Four short rules: newtypes, meaningful arguments instead of `bool`, flags and builders."}},
+       {url: "https://doc.rust-lang.org/reference/patterns.html#slice-patterns", title: "The Reference: Slice patterns",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Усе, що можна написати між `[` і `]` у шаблоні, зокрема `..`.",
+          en: "All that may stand between `[` and `]` in a pattern, `..` included."}}],
+     changes: [{version: 2, date: "2026-12-25", kind: fix, text: {
+       uk: "Виправлено формулювання про будівник.",
+       en: "Fixed the wording about the builder."}},
+     {version: 3, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}},
+     {version: 4, date: "2026-12-26", kind: changed, text: {
+       uk: "Блок тепер будує програму: справжні дні, числа з назвами й перевірені команди. Нові вправи; решта прийомів переїхала в «Ідіоми: глибше».",
+       en: "The block now builds a program: real days, numbers with names and checked commands. New exercises; the other patterns moved to \"Idioms, deeper\"."}}]}
+  - id: idioms-deep
+    kind: lesson
+    level: 3
+    version: 1
+    requires: [idioms]
+    provides: [rust-idioms-deep]
+    tags: [rust]
+    status: draft
+    title: {uk: "Ідіоми: глибше", en: "Idioms, deeper"}
+    time: {practise: 75}
+    materials: [
+       {url: "https://rust-unofficial.github.io/patterns/patterns/creational/builder.html", title: "Rust Design Patterns: Builder",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Переваги будівника і його ціна порівняно зі звичайною функцією-конструктором.",
+          en: "What a builder gives, and what it costs compared with a plain constructor."}},
+       {url: "https://doc.rust-lang.org/std/mem/fn.take.html", title: "std::mem::take",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Приклад, у якому значення забирають з `&mut` без `clone`.",
+          en: "An example that moves a value out of `&mut` without `clone`."}},
+       {url: "https://doc.rust-lang.org/reference/attributes/type_system.html", title: "The Reference: non_exhaustive",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Точні правила: що `#[non_exhaustive]` забороняє іншим крейтам.",
+          en: "The exact rules of what `#[non_exhaustive]` forbids to other crates."}},
+       {url: "https://rust-lang.github.io/api-guidelines/future-proofing.html", title: "Rust API Guidelines: Future proofing",
+        kind: read, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Запечатані трейти та приватні поля, щоб бібліотеку можна було змінювати без поломок.",
+          en: "Sealed traits and private fields, so that a library can change without breaking its users."}}]
+    deepens:
+      block: idioms
+      adds:
+        uk: "Стани, які перевіряє компілятор, будівники, `mem::take`, `impl Trait`, `#[non_exhaustive]` і запечатані трейти."
+        en: "States that the compiler checks, builders, `mem::take`, `impl Trait`, `#[non_exhaustive]` and sealed traits."
+    importance: optional
+    needed_by:
+      - block: capstone
+        when:
+          uk: "Ваш код викликатиме хтось інший."
+          en: "Somebody else is going to call your code."
   - id: tooling
     kind: lesson
     level: 3
@@ -521,7 +550,7 @@ blocks:
      {version: 4, date: "2026-12-25", kind: added, text: {
        uk: "Додано схему та приклад із життя.",
        en: "Added a picture and an everyday example."}}]}
-  - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, testing], provides: [rust-project], tags: [rust],
+  - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
      time: {practise: 600},
      materials: [
@@ -562,10 +591,11 @@ paths:
       - ownership-deep
       - traits-deep
       - errors-deep
-      - idioms
       - testing
+      - idioms
       - ecosystem
       - tooling
+      - idioms-deep
       - concurrency
       - backend
       - service

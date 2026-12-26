@@ -1,0 +1,63 @@
+format: quiz/1
+questions:
+  - id: typestate-self
+    section: 3
+    kind: recall
+    prompt: {en: "`publish(self)` returns a published post. What happens to the draft?", uk: "`publish(self)` повертає опублікований допис. Що стає з чернеткою?"}
+    choices:
+      - id: gone
+        correct: true
+        text: {en: "It cannot be used any more", uk: "Нею вже не скористатися"}
+        why: {en: "`self` is taken by value, so using the draft again is E0382.", uk: "`self` береться за значенням, тож повторне використання дає E0382."}
+      - id: both
+        text: {en: "Both exist side by side, as two values", uk: "Обидва живуть поруч, як два значення"}
+        why: {en: "Nothing was cloned.", uk: "Нічого не клонували."}
+      - id: runtime
+        text: {en: "A flag in it is checked later", uk: "Її прапорець перевіряють потім"}
+        why: {en: "The state is in the type, checked while compiling.", uk: "Стан записано в типі, його перевіряють під час компіляції."}
+  - id: mem-take
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let mut lines = vec!["a", "b"];
+          let taken = std::mem::take(&mut lines);
+          println!("{} {}", taken.len(), lines.len());
+      }
+    answer: "2 0"
+    traps:
+      - answer: "2 2"
+        why: {en: "`take` moves the contents out; nothing is copied.", uk: "`take` забирає вміст; нічого не копіюється."}
+    why: {en: "`take` leaves the default value in place, here an empty `Vec`.", uk: "`take` лишає на місці типове значення, тут порожній `Vec`."}
+  - id: two-iterators
+    section: 6
+    kind: apply
+    prompt: {en: "A function returns `impl Iterator`, and its two branches build different iterator types. What fixes E0308?", uk: "Функція повертає `impl Iterator`, а дві її гілки створюють ітератори різних типів. Як виправити E0308?"}
+    choices:
+      - id: box
+        correct: true
+        text: {en: "Return `Box<dyn Iterator<..>>`", uk: "Повернути `Box<dyn Iterator<..>>`"}
+        why: {en: "`impl Trait` means one concrete type; a boxed `dyn` may hold either.", uk: "`impl Trait` означає один конкретний тип; `dyn` у `Box` вмістить будь-який із двох."}
+      - id: generic
+        text: {en: "Add a generic parameter `<I>` to the function", uk: "Додати функції узагальнений параметр `<I>`"}
+        why: {en: "The caller would choose `I`, not the function.", uk: "Тоді `I` обирав би той, хто викликає, а не функція."}
+      - id: clone
+        text: {en: "Clone both iterators", uk: "Клонувати обидва ітератори"}
+        why: {en: "Their types stay different.", uk: "Їхні типи лишаться різними."}
+  - id: non-exhaustive
+    section: 5
+    kind: recall
+    prompt: {en: "Where does `#[non_exhaustive]` on an enum force a `_` arm?", uk: "Де `#[non_exhaustive]` на переліку вимагає гілку `_`?"}
+    choices:
+      - id: other
+        correct: true
+        text: {en: "In other crates", uk: "В інших крейтах"}
+        why: {en: "Inside the defining crate the attribute changes nothing.", uk: "У крейті, де тип визначено, атрибут нічого не змінює."}
+      - id: own
+        text: {en: "Only in its own crate", uk: "Лише у своєму крейті"}
+        why: {en: "That crate knows all the variants.", uk: "Цей крейт знає всі варіанти."}
+      - id: everywhere
+        text: {en: "In every place", uk: "Усюди без винятку"}
+        why: {en: "The defining crate may still list the variants.", uk: "Крейт, що визначає тип, і далі може перелічити варіанти."}

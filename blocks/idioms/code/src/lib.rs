@@ -8,7 +8,9 @@
     reason = "a `todo!()` body does not read or consume its arguments and fields"
 )]
 
-use std::marker::PhantomData;
+pub mod meterbook;
+
+use std::fmt;
 
 /// An email address that has been checked. The only way to get one is [`Email::parse`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,153 +31,92 @@ impl Email {
     }
 }
 
-/// The state of a post that can still be edited.
-#[derive(Debug)]
-pub struct Draft;
-
-/// The state of a post that everyone can read.
-#[derive(Debug)]
-pub struct Published;
-
-/// A post whose state is part of its type.
-#[derive(Debug)]
-pub struct Post<State> {
-    lines: Vec<String>,
-    state: PhantomData<State>,
+/// A seat in a cinema, `C12`: a row from `A` to `H` and a place from 1 to 20.
+/// The only way to get one is [`Seat::parse`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Seat {
+    row: char,
+    place: u8,
 }
 
-impl Post<Draft> {
-    /// An empty draft.
+impl Seat {
+    /// Exercise 2. Read a seat written exactly as [`Seat`] is shown: a capital letter and a number
+    /// without a zero or a sign in front. `None` for anything else.
     #[must_use]
-    pub fn new() -> Self {
-        Self {
-            lines: Vec::new(),
-            state: PhantomData,
-        }
-    }
-
-    /// Exercise 2. Add a line at the end and give the draft back.
-    #[must_use]
-    pub fn add_line(self, line: impl Into<String>) -> Self {
-        todo!()
-    }
-
-    /// Exercise 3. Turn the draft into a published post with the same lines.
-    #[must_use]
-    pub fn publish(self) -> Post<Published> {
+    pub fn parse(text: &str) -> Option<Self> {
         todo!()
     }
 }
 
-impl Default for Post<Draft> {
-    fn default() -> Self {
-        Self::new()
+impl fmt::Display for Seat {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}{}", self.row, self.place)
     }
 }
 
-impl Post<Published> {
-    /// The lines joined with a newline.
-    #[must_use]
-    pub fn text(&self) -> String {
-        self.lines.join("\n")
-    }
-}
+/// An amount of money.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cents(pub u32);
 
-/// A request that is ready to send.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Request {
-    /// The address.
-    pub url: String,
-    /// The headers, in the order they were added.
-    pub headers: Vec<(String, String)>,
-    /// How many times to try again.
-    pub retries: u8,
-}
+/// Time until the film begins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Hours(pub u32);
 
-/// Collects the parts of a [`Request`].
-#[derive(Debug, Default)]
-pub struct RequestBuilder {
-    url: String,
-    headers: Vec<(String, String)>,
-    retries: Option<u8>,
-}
-
-impl RequestBuilder {
-    /// A builder for `url`.
-    #[must_use]
-    pub fn new(url: impl Into<String>) -> Self {
-        Self {
-            url: url.into(),
-            ..Self::default()
-        }
-    }
-
-    /// Add a header.
-    #[must_use]
-    pub fn header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
-        self.headers.push((name.into(), value.into()));
-        self
-    }
-
-    /// Set the number of retries.
-    #[must_use]
-    pub fn retries(mut self, retries: u8) -> Self {
-        self.retries = Some(retries);
-        self
-    }
-
-    /// Exercise 4. Build the request, or `None` when the address is empty.
-    /// Without a call to [`RequestBuilder::retries`] the number of retries is 3.
-    #[must_use]
-    pub fn build(self) -> Option<Request> {
-        todo!()
-    }
-}
-
-/// Lines waiting to be written.
-#[derive(Debug, Default)]
-pub struct Buffer {
-    /// The waiting lines, oldest first.
-    pub lines: Vec<String>,
-    /// How many times the buffer was flushed with something in it.
-    pub flushes: u32,
-}
-
-impl Buffer {
-    /// Exercise 5. Give back all waiting lines and leave the buffer empty, without cloning them.
-    /// Count the flush only when there was at least one line.
-    pub fn flush(&mut self) -> Vec<String> {
-        todo!()
-    }
-}
-
-/// A job that walks through its steps.
-#[derive(Debug, PartialEq, Eq)]
-pub enum Job {
-    /// Not started yet.
-    Queued(Vec<String>),
-    /// Working on `current`; `rest` are still to do, in order.
-    Running {
-        /// The step in work.
-        current: String,
-        /// The steps after it.
-        rest: Vec<String>,
-    },
-    /// Nothing left.
-    Done,
-}
-
-impl Job {
-    /// Exercise 6. Move to the next step. A queued job starts its first step, a running job takes
-    /// the next one from `rest`; with nothing left the job is `Done`, and `Done` stays `Done`.
-    /// Do not clone the steps.
-    pub fn advance(&mut self) {
-        todo!()
-    }
-}
-
-/// Exercise 7. Every word in capital letters with a `!` at the end, in the same order.
+/// Exercise 3. What a guest gets back for a ticket: everything from 24 hours before the film on,
+/// half (rounded down) from 2 hours on, nothing later.
 #[must_use]
-pub fn shout_all(words: impl IntoIterator<Item = impl AsRef<str>>) -> Vec<String> {
+pub fn refund(paid: Cents, left: Hours) -> Cents {
+    todo!()
+}
+
+/// A seat that somebody wants. Each state holds only what makes sense in it.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Booking {
+    /// Kept without money, up to and including this minute.
+    Held { until: u32 },
+    /// Paid, with the number of the receipt.
+    Paid { receipt: String },
+    /// Free again.
+    Cancelled,
+}
+
+impl Booking {
+    /// Exercise 4. The booking after somebody pays at the minute `now`. A held one becomes paid,
+    /// or cancelled when it is too late. The other two stay as they are: the first receipt counts.
+    #[must_use]
+    pub fn pay(self, now: u32, receipt: String) -> Self {
+        todo!()
+    }
+}
+
+/// What the person at the counter typed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Command {
+    /// `book C12 C13`: at least one seat.
+    Book(Vec<Seat>),
+    /// `cancel C12`: exactly one seat.
+    Cancel(Seat),
+    /// `list`: nothing after it.
+    List,
+}
+
+/// Why a line is not a command.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CommandError {
+    /// The first word is not a command, or the line is empty.
+    Unknown,
+    /// The number of words after the command is wrong.
+    WrongCount,
+    /// This word is not a seat.
+    NotASeat(String),
+}
+
+/// Exercise 5. Read a line such as `book C12 C13`. The words are separated by spaces.
+/// Check the number of words first, then the seats from left to right.
+///
+/// # Errors
+///
+/// Returns the reason when the line is not a command.
+pub fn read_command(line: &str) -> Result<Command, CommandError> {
     todo!()
 }

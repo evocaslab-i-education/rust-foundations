@@ -141,6 +141,11 @@
       "code": 111,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/reference/patterns.html#slice-patterns": {
+      "words": 4002,
+      "code": 380,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/rust-by-example/std/result/question_mark.html": {
       "words": 76,
       "code": 54,

@@ -124,7 +124,7 @@ the first learners.
 | 6 | `testing` | the same command line over a tested library; a broken rule fails a test | library and binary, unit, table and integration tests, a fake clock | `iterators` | 4 |
 | 7 | `traits` | the report shows costs, with a flat or a day and night price | traits, generics, derive, a first `dyn` | `errors` | 5 |
 | 7a | `iterators` (new, added 2026-12-26) | units by month, the months with the most | closures, `map`, `filter_map`, `collect`, `BTreeMap` with `entry` | `traits` | 4 |
-| 8 | `idioms` | a meter id cannot be used as a reading, and bad input stops at the edge | newtypes, parsing into types, states as enums | `traits` | 4 |
+| 8 | `idioms` | a meter id cannot be used as a reading, and bad input stops at the edge | newtypes, parsing into types, states as enums | `testing` | 4 |
 | 9 | `backend` | the server keeps its data in SQLite; the same reading sent twice is stored once | SQL with bound values, migrations, transactions, one error type for the API | `web-first`, `testing`, `idioms` | 6 |
 | 10 | `service` | the server starts from checked settings, logs each request, reports its health, limits input and stops cleanly | configuration, logs, health, limits, shutdown | `backend` | 6 |
 | 11 | `capstone` | the learner's own program | choosing a small scope, review | `testing`, `idioms` | 12 |
