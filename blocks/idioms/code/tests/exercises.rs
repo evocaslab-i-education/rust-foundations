@@ -6,6 +6,14 @@ fn steps(names: &[&str]) -> Vec<String> {
     names.iter().map(|&name| name.to_owned()).collect()
 }
 
+/// Where the text of the current step lies in memory: a copy lies somewhere else.
+fn current_place(job: &Job) -> Option<*const u8> {
+    match job {
+        Job::Running { current, .. } => Some(current.as_ptr()),
+        Job::Queued(_) | Job::Done => None,
+    }
+}
+
 #[test]
 #[ignore = "exercise"]
 fn exercise_1_email() {
@@ -58,7 +66,10 @@ fn exercise_5_flush() {
     assert_eq!(buffer.flush(), Vec::<String>::new());
     assert_eq!(buffer.flushes, 0);
     buffer.lines = steps(&["a", "b"]);
-    assert_eq!(buffer.flush(), ["a", "b"]);
+    let place = buffer.lines[0].as_ptr();
+    let lines = buffer.flush();
+    assert_eq!(lines, ["a", "b"]);
+    assert_eq!(lines[0].as_ptr(), place, "the lines were copied");
     assert_eq!(buffer.lines, Vec::<String>::new());
     assert_eq!(buffer.flushes, 1);
 }
@@ -66,8 +77,11 @@ fn exercise_5_flush() {
 #[test]
 #[ignore = "exercise"]
 fn exercise_6_advance() {
-    let mut job = Job::Queued(steps(&["a", "b"]));
+    let names = steps(&["a", "b"]);
+    let places = [names[0].as_ptr(), names[1].as_ptr()];
+    let mut job = Job::Queued(names);
     job.advance();
+    assert_eq!(current_place(&job), Some(places[0]), "a step was copied");
     assert_eq!(
         job,
         Job::Running {
@@ -83,6 +97,7 @@ fn exercise_6_advance() {
             rest: Vec::new(),
         }
     );
+    assert_eq!(current_place(&job), Some(places[1]), "a step was copied");
     job.advance();
     assert_eq!(job, Job::Done);
     job.advance();

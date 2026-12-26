@@ -83,7 +83,7 @@ blocks:
        uk: "Урок тепер про додавання показників у файл; часи життя, розумні вказівники та інше — у блоці «Володіння: глибше».",
        en: "The lesson now adds readings to a file; lifetimes, smart pointers and more moved to “Ownership, deeper”."}},
      {version: 3, date: "2026-12-25", kind: fix, text: {
-       uk: "Сказано повернути функцію `add` після експерименту. Команди запуску тепер самі створюють папку `target`.",
+       uk: "Сказано повернути функцію `add` після експерименту. Команди запуску тепер самі створюють теку `target`.",
        en: "Said to restore the `add` function after the experiment. The run commands now create the `target` folder themselves."}},
      {version: 4, date: "2026-12-25", kind: added, text: {
        uk: "Додано схему та приклад із життя.",
@@ -134,7 +134,7 @@ blocks:
         why: {uk: "Як увімкнути `derive` у serde та що робити з помилкою «trait is not implemented».",
           en: "How to switch on `derive` in serde, and what to do about «trait is not implemented»."}}],
      changes: [{version: 2, date: "2026-12-25", kind: added, text: {
-       uk: "Перед вправами згадано trim та iter_mut. Команди запуску тепер самі створюють папку `target`.",
+       uk: "Перед вправами згадано trim та iter_mut. Команди запуску тепер самі створюють теку `target`.",
        en: "Mentioned trim and iter_mut before the exercises. The run commands now create the `target` folder themselves."}},
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Додано нову вправу та приклад із життя.",
