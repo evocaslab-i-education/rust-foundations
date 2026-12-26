@@ -1,6 +1,8 @@
 //! Tests of the exercises. They are ignored until you solve them: `cargo test -p errors -- --ignored`.
 
-use errors::{LineError, ShiftError, TimeError, explain, parse_time, parse_times, shift_length};
+use errors::{
+    LineError, ShiftError, TimeError, explain, parse_time, parse_times, shift_length, total_minutes,
+};
 
 fn not_a_number(part: &str) -> TimeError {
     TimeError::NotANumber(String::from(part))
@@ -75,5 +77,23 @@ fn exercise_4_explain() {
     assert_eq!(
         explain(&ShiftError::EndsBeforeStart),
         "the shift ends before it starts"
+    );
+}
+
+#[test]
+#[ignore = "exercise"]
+fn exercise_5_total_minutes() {
+    assert_eq!(
+        total_minutes(&[("09:00", "12:30"), ("13:00", "17:00")]),
+        Ok(450)
+    );
+    assert_eq!(total_minutes(&[]), Ok(0));
+    assert_eq!(
+        total_minutes(&[("09:00", "10:00"), ("14:00", "13:00"), ("bad", "15:00")]),
+        Err((2, ShiftError::EndsBeforeStart))
+    );
+    assert_eq!(
+        total_minutes(&[("bad", "10:00")]),
+        Err((1, ShiftError::Start(TimeError::NoColon)))
     );
 }

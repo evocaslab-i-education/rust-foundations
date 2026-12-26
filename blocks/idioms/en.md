@@ -43,6 +43,12 @@ Because `publish` takes `self`, the draft is gone afterwards: you cannot edit it
 method that does not exist in the current state is E0599. Use it for protocols with a few fixed steps; if the state
 is only known while the program runs, an `enum` is simpler.
 
+> Salt and sugar in plain bowls are easy to mix up, just like two bare `u64` numbers for a user and an order. Labelled
+> jars are newtypes (`UserId`, `OrderId`): salt no longer ends up in your tea. And a letter once sealed and dropped in
+> the postbox is like typestate (`Post<Draft>` -> `Post<Published>`): once sent, editing a sentence inside is no
+> longer an option. Where the picture breaks: in a kitchen you can still pour salt into the sugar jar, while a private
+> field inside a newtype only allows values that passed its constructor.
+
 ## Builder
 
 When a value has many optional settings, a builder reads better than a long argument list.

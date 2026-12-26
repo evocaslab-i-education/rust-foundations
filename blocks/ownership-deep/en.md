@@ -3,12 +3,18 @@
 > **You need first:** [Ownership and memory](../ownership/en.md).
 
 Lifetimes, smart pointers, interior mutability, `Cow`, conversions and `Pin`. You need this block before "Traits and
-types", so take it right after "Ownership and memory". The examples are in [`code/src/main.rs`](code/src/main.rs).
+types"; in the standard course it comes after "A first web service". The examples are in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p ownership-deep
 cargo test -p ownership-deep
 ```
+
+Two things are used below before you meet them in full. `impl Type { ... }` gives a type its own functions, called
+**methods**: in `fn value(&self)`, `self` is the value the method is called on (`x.value()`), and `Self` means the type
+itself. `struct Percent(u8);` is a struct with one unnamed field, read as `self.0`. A **trait** is a set of methods
+that a type promises to have; `impl TheTrait for Type` keeps the promise, and `dyn TheTrait` means "some type that
+keeps it". The next block explains traits; here copy their shape.
 
 ## Lifetimes
 
@@ -35,11 +41,18 @@ E0597. `'static` means "valid for the whole program", as string literals are.
   infinite size), for `Box<dyn Trait>`, and to move a large value cheaply.
 - `Rc<T>` is shared ownership in one thread. `Rc::clone` only adds to a counter; the value is dropped when the
   last owner is gone.
-- `Arc<T>` does the same with an atomic counter, so threads may share it. `Rc` cannot be sent to another thread:
+- `Arc<T>` does the same with an atomic counter, so threads may share it. (A *thread* is a line of work that runs at
+  the same time as others; an *atomic* counter is one that several threads can change safely.) `Rc` cannot be sent to another thread:
   the compiler says `Rc<..>` cannot be sent between threads safely (E0277).
 
 `Rc` and `Arc` give only shared access. Two values that own each other through `Rc` are never freed; `Weak` breaks
 such a cycle.
+
+> In a shared office, several people hold a key: nobody turns off the lights while anyone else is still inside, and
+> the last person out switches them off — that is how `Rc` and `Arc` count owners. A visitor pass valid only while the
+> host is in the building is like a lifetime `'a`: it does not keep the host in the building longer, it only states
+> that the pass stops being valid once the host leaves. Where the picture breaks: a person can forget the light
+> switch, while Rust counts owners automatically and checks lifetimes at compile time.
 
 ## Interior mutability: `Cell` and `RefCell`
 
@@ -52,6 +65,8 @@ Sometimes a value must change behind a `&T`, for example a cache or a counter.
 
 `Rc<RefCell<T>>` is "several owners that may change it". Neither cell can be shared between threads; there you use
 a lock such as `Mutex`, or an atomic.
+
+[How to choose a wrapper for a heap value](pictures.yaml#smart-pointers)
 
 ## `Cow`: copy on write
 

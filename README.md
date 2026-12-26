@@ -23,6 +23,40 @@ To read without a network, download the zip from the first page of the site, unp
 A school can host the site itself: `just host` serves it on port 8080 of the machine (needs Docker), or copy
 `build/site/` to any web server. The pages are static files and collect nothing.
 
+## Read the course
+
+The commands are the same on Linux, macOS and Windows. Install once what they use: [Git](https://git-scm.com/downloads),
+[uv](https://docs.astral.sh/uv/getting-started/installation/) and, for a local model, [Ollama](https://ollama.com/download).
+
+- **Online:** <https://evocaslab-i-education.github.io/rust-foundations/>.
+- **Offline, no commands:** download [the zip](https://evocaslab-i-education.github.io/rust-foundations/offline.zip), unpack it and open `index.html`.
+- **With a local model:** run these, then open the address the last one prints:
+
+  ```bash
+  ollama pull gemma3:4b
+  git clone https://github.com/evocaslab-i-education/rust-foundations.git
+  uv run --directory rust-foundations --script tools/course.py serve
+  ```
+
+  A model on your computer comments on open answers. Its comment is a draft and gives no grade.
+
+### Як читати курс
+
+Команди однакові в Linux, macOS і Windows. Один раз установіть те, що вони використовують:
+[Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/) і, для локальної моделі, [Ollama](https://ollama.com/download).
+
+- **Онлайн:** <https://evocaslab-i-education.github.io/rust-foundations/>.
+- **Офлайн, без команд:** завантажте [zip-архів](https://evocaslab-i-education.github.io/rust-foundations/offline.zip), розпакуйте й відкрийте `index.html`.
+- **З локальною моделлю:** виконайте ці команди й відкрийте адресу, яку виведе остання:
+
+  ```bash
+  ollama pull gemma3:4b
+  git clone https://github.com/evocaslab-i-education/rust-foundations.git
+  uv run --directory rust-foundations --script tools/course.py serve
+  ```
+
+  Модель на вашому комп'ютері коментує відкриті відповіді. Її коментар є чернеткою й не дає оцінки.
+
 ## Layout
 
 | Path | What |

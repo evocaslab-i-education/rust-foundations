@@ -50,6 +50,12 @@ Your project must:
 Commit often, in small steps with a message that says why. Ask for feedback after milestones 2 and 3, when changes
 are still cheap.
 
+> Before carving railings and painting a bridge across a stream, you lay one sturdy plank from bank to bank and walk
+> across it — that is a walking skeleton, one thin path from input to output with a test. Keeping the rules (apply)
+> apart from reading and writing (run) is like a scoring rule that works the same whether scores arrive on paper or
+> aloud. Where the picture breaks: a temporary plank is usually thrown away when a real bridge is built, while a thin
+> tested path in code grows straight into the finished program.
+
 ## Review checklist
 
 Use it on your own code before a reviewer does:
@@ -80,8 +86,8 @@ hard bug or wrong turn and what you learned (2). Record a short terminal session
 
 ## Exercises
 
-Solve the five methods in [`code/src/lib.rs`](code/src/lib.rs): add, complete, list open tasks, save to JSON and
-load from JSON. Then run:
+Solve the six methods in [`code/src/lib.rs`](code/src/lib.rs): add, complete, list open tasks, save to JSON,
+load from JSON and remove. Then run:
 
 ```bash
 cargo test -p capstone -- --ignored

@@ -179,6 +179,12 @@ error[E0004]: non-exhaustive patterns: `(Err(_), _)` not covered
 
 The compiler names a case you forgot. Put the line back.
 
+> A coffee machine will not hand out "minus five cents" in change: either there is enough money and a change amount
+> exists, or there is not. Option works the same way: when no difference makes sense, the function honestly returns
+> None instead of a nonsense number, and match handles each case explicitly. Where the picture breaks: a real machine
+> can swallow a coin without a word, while the Rust compiler refuses to build the program if even one case is missing
+> from match.
+
 ## 4. Break it
 
 Swap the readings:
@@ -253,7 +259,11 @@ Your program now does what [`code/src/main.rs`](code/src/main.rs) does.
 
 ## 5. Your turn
 
-Three tasks on other subjects: change from a payment, and the time between two moments. Replace each `todo!()` in
+The second task takes and gives text. `&str` is a borrowed text (its arguments), `String` is a text of your own:
+`"hello".to_string()` makes one, and `format!("total {sum}")` builds one with a value inside.
+
+Four tasks on other subjects: change from a payment, two purchases from one budget, and the time between
+two moments. Replace each `todo!()` in
 [`code/src/lib.rs`](code/src/lib.rs) and check from the course folder:
 
 ```bash

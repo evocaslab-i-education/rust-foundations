@@ -378,6 +378,11 @@ note: `Use` defined here
 (Your line numbers may differ.) A `match` must have an arm for every variant. This is how an `enum` protects the
 future: when somebody adds a fourth variant, the compiler shows every place that forgot it. Put the arm back.
 
+> A train ticket always holds several named pieces of data together — date, car, seat: that is a `struct`. A folder of
+> tickets from the whole year that grows each month is a `Vec`. And a ticket's status is exactly one of a few choices
+> — valid, used, or refunded: that is an `enum`. Where the picture breaks: on paper someone can leave a blank line or
+> scribble in the margin, while in Rust every field of a `struct` has a fixed type and must be filled in.
+
 ## 5. Your turn
 
 Another subject: the table of results of a race. Five functions in [`code/src/lib.rs`](code/src/lib.rs); the types

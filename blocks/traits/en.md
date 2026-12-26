@@ -10,6 +10,9 @@ cargo run -p traits
 cargo test -p traits
 ```
 
+A **module** (`mod name { ... }`) groups code. What is inside is private: other modules see only what is marked `pub`.
+This holds for functions, types and the fields of a struct.
+
 ## Traits
 
 ```rust
@@ -59,6 +62,14 @@ methods, no method that returns `Self`, and no `Sized` supertrait. Breaking this
 Choose generics when the set of types is known at compile time and speed matters; choose `dyn` for a mixed
 collection, plug-ins, or to keep compile time and binary size down.
 
+[Static and dynamic dispatch](pictures.yaml#dispatch)
+
+> A wall socket does not care whether you plug in a kettle, a lamp or a charger: it only asks that the plug match the
+> standard shape. That shape is a trait. A cable wired straight to one fixed appliance is like a generic (`T: Trait`),
+> while a multi-socket strip holding a lamp and a charger side by side is like `Vec<Box<dyn Trait>>`. Where the
+> picture breaks: you can jam a bad adapter into a real socket and trip the breaker, while Rust checks every trait
+> bound before the program runs.
+
 ## `Sized`
 
 A type is `Sized` when its size is known at compile time. Every generic parameter has an implicit `T: Sized` bound.
@@ -75,7 +86,7 @@ several threads may use `&T`; that is the same as `&T: Send`. The compiler imple
 fields are `Send` or `Sync`.
 
 `Rc<T>` is neither, because its counter is not atomic. `Cell<T>` is `Send` (for a `Send` `T`) but not `Sync`. When
-you spawn a thread with a value that is not `Send`, the compiler refuses the program. Data races are therefore
+you spawn a thread with a value that is not `Send`, the compiler refuses the program. A **data race** is two threads using the same data at once while at least one writes. Data races are therefore
 compile errors, not bugs that appear sometimes.
 
 ## `PhantomData`
@@ -95,6 +106,16 @@ Derive what you need: `#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, O
   declared (or by their numbers, if you assign them).
 - `Default` gives a starting value; `Drop` runs code when a value is destroyed; `Iterator` needs only `next` and
   gives dozens of adapters such as `map`, `filter` and `sum`.
+
+`Display` for a time of day, with two digits for the minutes (`{:02}`):
+
+```rust
+impl std::fmt::Display for Clock {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}:{:02}", self.hours, self.minutes) // 7:05
+    }
+}
+```
 
 ## Operator traits
 

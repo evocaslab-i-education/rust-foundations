@@ -75,4 +75,13 @@ impl Tracker {
     pub fn from_json(text: &str) -> Result<Self, serde_json::Error> {
         todo!()
     }
+
+    /// Exercise 6. Remove the task with this id and return it. The other tasks keep their order.
+    ///
+    /// # Errors
+    ///
+    /// [`TrackerError::NoSuchTask`] when the id is unknown.
+    pub fn remove(&mut self, id: u32) -> Result<Task, TrackerError> {
+        todo!()
+    }
 }

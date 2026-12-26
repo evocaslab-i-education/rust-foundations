@@ -69,6 +69,13 @@ Instead of a few examples, state a rule that holds for all inputs, such as `deco
 generated inputs. Libraries such as `proptest` and `quickcheck` generate them and shrink a failing input to a small
 one. A simple loop over a fixed seed already finds many edge cases.
 
+> To check how a pilot handles a storm, nobody waits for real bad weather: you use a flight simulator where the
+> instructor dials in the wind and the hour on command — that is a fake behind a trait, like a fake clock or
+> `FakeMailer` in the example. A property test is like a rule that must hold for any garment: fold it and unfold it
+> and you always get the same piece back (`decode(encode(x)) == x`), checked on hundreds of items rather than one
+> shirt. Where the picture breaks: a simulator cannot copy every quirk of the real sky, so you still test the real
+> implementation separately.
+
 ## Workspaces and features
 
 A **workspace** holds several packages with one `Cargo.lock` and one `target` directory. `cargo test --workspace`

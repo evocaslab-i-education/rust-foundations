@@ -106,6 +106,14 @@ home:
   tree: How the topics build on each other, and what you can start now.
   offline: Without a network
 site:
+  exercises: Exercises
+  exercise_open: not checked yet
+  exercise_passed: passed
+  exercise_failed: the last check failed
+  exercise_how: 'Check one from your editor, or run: uv run --script {command}. With `course.py serve` the result
+    shows here by itself; elsewhere, import build/course-progress.json.'
+  open_vscode: Open in VS Code
+  open_zed: Open in Zed
   menu: Menu
   skip: To the text
   crumbs: You are here
@@ -147,6 +155,20 @@ site:
   practice: practice
   explainer: explainer
   skill: AI skill
+materials:
+  materials: Extra materials
+  needed: Needed
+  optional: Optional
+  read: read
+  watch: watch
+  do: do
+  lookup: look up
+  language: 'in {name}'
+  range: '{low} to {high} min'
+  up_to: 'up to {high} min'
+  time_read: 'Reading: {time}'
+  time_practise: 'Practice: {time}'
+  time_optional: 'Optional: {time}'
 quiz:
   quiz: Quiz
   answer: Answer and explanations
@@ -224,6 +246,28 @@ progress:
   weak-rule: 'A block stands here when you answered at least 3 of its quiz questions and some were not right
     the last time. The first answer of a day counts.'
   missed: 'not right the last time: {count} of {all}'
+  live-about: 'The learning system that you opened this course from gets your marks and answers in this
+    course. A copy stays in this browser. After you sign out there, come back to a page of this course:
+    it removes the copy. With no page of the course open the copy stays.'
+  live-waiting: 'Not sent yet: {count}. They are kept here and go by themselves when the connection is back.'
+  live-expired: Sending has stopped after a while, for safety. New answers are kept here until you connect
+    again.
+  live-ended: You are signed out of the learning system. What you do now is kept only here.
+  live-removed: Your answers in this course were removed from this browser.
+  live-none: This page has no access to the learning system, so what you do now is kept only here.
+  live-insecure: This page cannot connect to the learning system safely, because its address does not start
+    with https. What you do now is kept only here.
+  live-connect: Connect to the learning system
+  live-ask: 'Send your marks and answers in this course to {origin}?'
+  live-others-name: Answers left in this browser
+  live-others: 'Answers of another account in this course are still in this browser (not sent: {count}). They
+    are not mixed with yours. Keep them separately, or delete them?'
+  live-left: 'Some of your answers in this course were not sent, and are still in this browser (not sent:
+    {count}). They go when you connect again. Keep them for that, or delete them?'
+  live-keep: Keep separately
+  live-delete: Delete
+  live-refused: The learning system takes no more of your answers. New ones are kept only here; export them.
+  live-cleared: Your marks are taken back. Your answers stay in the learning system.
 tree:
   tree: Technology tree
   intro: 'What opens what: a block becomes available when all the blocks it needs are done. This is
@@ -311,6 +355,36 @@ mcp:
     answers included. Your tries are kept in build/course-progress.json of this course; import that file on the
     course site. Your client''s model sends the answers: it can send one that you did not give, and it then counts
     like your own. These tries are marked "via: mcp" in the file.'
+roadmap:
+  goal: 'The goal:'
+  stage: 'Stage {number}: {title}'
+  start: Do you know a part already? Take the quizzes of a stage. When they are easy, go to the next one.
+  progress: Each course keeps its own progress in this browser.
+  choose: Choose one way.
+  optional: Optional
+  project: 'The stage is done when:'
+  tree: in the course tree
+  quiz: check yourself
+  history: Versions of this roadmap
+pictures:
+  words: The picture in words
+run:
+  exercise: '{block} exercise {number} ({name})'
+  passed: passed
+  failed: not passed
+  yours: 'your code is here, in {name}'
+  write: write your code here
+  then: 'Then check it: {tool} check {exercise}'
+  go_on: 'Go on: {tool} next'
+  more: 'One more hint: {tool} hint {exercise}'
+  hint: 'Hint {number} of {total}: {title}'
+  no_hints: This exercise has no written hints.
+  no_more: There are no more hints for this exercise; this is the last one.
+  no_tests: this exercise has no tests to run
+  done: All exercises are passed.
+  none: This course has no exercises yet.
+  unknown: '{ref}: no exercise there. Open the file of an exercise, or run: {tool} next'
+  unsaved: 'The result is not saved: {why}'
 steps:
   back: Back
   next: Next

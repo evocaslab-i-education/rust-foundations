@@ -9,8 +9,16 @@ workshop. The example is in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p service                 # sends a few requests inside the program
-cargo run -p service -- serve        # listens on 127.0.0.1:3000
 cargo test -p service
+```
+
+Then start the server. It runs until you stop it (Ctrl+C), so send the request from a second terminal:
+
+```bash
+cargo run -p service -- serve        # listens on 127.0.0.1:3000
+```
+
+```bash
 curl -X POST -H 'content-type: application/json' -d '{"name":"Ada"}' http://127.0.0.1:3000/bookings
 ```
 
@@ -84,6 +92,15 @@ The signal future waits for Ctrl+C or `SIGTERM`. The open requests are bounded b
 balancer it helps to report "not ready" first and to wait a few seconds before you stop accepting; the example
 stops accepting at once, to stay short. Tasks you spawned yourself need their own shutdown (a cancellation token or
 a `JoinSet` with a deadline).
+
+[How a service stops after `SIGTERM`](pictures.yaml#shutdown)
+
+> When a supermarket closes at 22:00, staff lock the entrance a few minutes early so no new shoppers walk in
+> (`/readyz` says not ready), while cashiers finish serving everyone already in the aisles (draining open requests).
+> They switch off the lights only after the last receipt instead of pulling the main breaker at ten (`SIGKILL`)
+> mid-checkout. Checking whether the building has power (`/healthz`) is also separate from checking whether the card
+> reader is online (`/readyz`). Where the picture breaks: a shop closes on a schedule, while `SIGTERM` can arrive at
+> any second during a deploy, so draining and timeouts must happen automatically.
 
 ## Building a container
 

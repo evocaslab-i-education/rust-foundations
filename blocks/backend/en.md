@@ -64,6 +64,10 @@ enum ApiError {
 For a 500 answer, log the details on the server and send a short message. A database error text can reveal table
 names and queries.
 
+Not every error answer comes from your code. This is the way of `POST /books` in the example:
+
+[Who answers a request, and with which code](pictures.yaml#request)
+
 ## Databases with sqlx
 
 ```rust
@@ -91,6 +95,13 @@ The schema lives in numbered files, such as `migrations/0001_books.sql`. `sqlx::
 them in the program and `run(&pool)` applies the new ones, recording which were applied. Never edit a migration
 that already ran somewhere: add a new one. sqlx compares checksums and refuses a changed file. A small `build.rs`
 tells Cargo to rebuild when the folder changes.
+
+> A bank transfer has two steps: take money from account A and add it to account B. Doing both in one transaction
+> means that if anything fails halfway, neither change sticks and everything rolls back. Database migrations are like
+> numbered pages in a bound ledger: you never erase page 1 after it has been signed — you add page 2. Where the
+> picture breaks: in a paper ledger someone can still alter an old page or forget to cross out a half-finished
+> transfer, while `sqlx` checks migration checksums automatically and rolls back any transaction dropped without
+> commit.
 
 ## Testing handlers without a port
 

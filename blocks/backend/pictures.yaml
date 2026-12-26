@@ -1,0 +1,38 @@
+format: pictures/1
+pictures:
+  - id: request
+    words:
+      en: >-
+        A request "POST /books" passes four places, and each of them can end it with its own answer. The router looks for
+        the path and the method: 404 or 405 if it finds none. The extractor Json reads the body: 400, 415 or 422 if it
+        cannot. Up to here axum answers by itself, and your handler has not started. Then your handler checks the data:
+        422 if the title or the author is empty. Last, it saves the book in the database: 500 if that fails. Only a
+        request that has passed all four gets 201.
+      uk: >-
+        Запит "POST /books" проходить чотири місця, і кожне може завершити його своєю відповіддю. Маршрутизатор шукає шлях
+        і метод: 404 або 405, якщо не знаходить. Екстрактор Json читає тіло: 400, 415 або 422, якщо не може. До цього місця
+        axum відповідає сам, а ваш обробник ще не почав роботу. Далі ваш обробник перевіряє дані: 422, якщо назва або
+        автор порожні. Наостанок він зберігає книгу в базі: 500, якщо не вдалося. Лише запит, що пройшов усі чотири
+        місця, отримує 201.
+    # The answers with an error stand on the right and on the left in turn, so the picture fits a phone.
+    elements:
+      - {id: start, shape: terminal, name: {en: POST /books, uk: POST /books}}
+      - {id: router, name: {en: "axum:\nrouter", uk: "axum:\nмаршрутизатор"}}
+      - {id: json, name: {en: "axum:\nJson", uk: "axum:\nJson"}}
+      - {id: no-path, shape: terminal, name: {en: "404, 405\nno such path", uk: "404, 405\nнемає шляху"}}
+      - {id: no-body, shape: terminal, name: {en: "400, 415, 422\nbad body", uk: "400, 415, 422\nхибне тіло"}}
+      - {id: checks, shape: state, name: {en: "your code:\nchecks", uk: "ваш код:\nперевіряє"}}
+      - {id: saves, shape: state, name: {en: "your code:\nsaves", uk: "ваш код:\nзберігає"}}
+      - {id: empty, shape: terminal, name: {en: "422\nempty field", uk: "422\nпорожньо"}}
+      - {id: not-saved, shape: terminal, name: {en: "500\nnot saved", uk: "500\nне збережено"}}
+      - {id: created, shape: terminal, icon: check, name: {en: "201", uk: "201"}}
+    relations:
+      - {from: start, to: router}
+      - {from: router, to: json}
+      - {from: router, to: no-path, kind: bad}
+      - {from: json, to: checks}
+      - {from: json, to: no-body, kind: bad}
+      - {from: checks, to: saves}
+      - {from: checks, to: empty, kind: bad}
+      - {from: saves, to: created}
+      - {from: saves, to: not-saved, kind: bad}

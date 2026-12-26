@@ -1,0 +1,30 @@
+format: pictures/1
+pictures:
+  - id: borrow-rules
+    words:
+      en: >-
+        An owner holds a value. Passing a non-Copy value without & moves it to a new owner; using the old name gives
+        E0382. Passing with & borrows it. A shared borrow &T allows many readers at once, with no &mut alive (E0502).
+        An exclusive borrow &mut T allows one writer alone, with no other borrow alive (E0499). Both borrows end at
+        their last use, and the owner can use the value again.
+      uk: >-
+        Значення тримає власник. Передача не-Copy значення без & переміщує його новому власнику; старе ім'я дає E0382.
+        Передача з & позичає його. Спільна позика &T дає багато читачів без &mut поруч (E0502). Виняткова позика
+        &mut T дає одного записувача без інших посилань (E0499). Обидві позики закінчуються на останньому використанні,
+        і власник знову вільний.
+    elements:
+      - {id: owner, shape: terminal, name: {en: "owner holds\nvalue", uk: "власник тримає\nзначення"}}
+      - {id: pass, shape: decision, name: {en: "non-Copy\nwithout &?", uk: "без Copy\nі без &?"}}
+      - {id: moved, shape: terminal, name: {en: "moved\n(E0382)", uk: "переміщено\n(E0382)"}}
+      - {id: change, shape: decision, name: {en: "change\nit?", uk: "зміни?"}}
+      - {id: shared, shape: state, name: {en: "&T\nreaders", uk: "&T\nчитачі"}}
+      - {id: exclusive, shape: state, name: {en: "&mut T\nalone", uk: "&mut T\nодин"}}
+      - {id: free, shape: terminal, icon: check, name: {en: "owner free\nagain", uk: "власник знову\nвільний"}}
+    relations:
+      - {from: owner, to: pass}
+      - {from: pass, to: moved, label: {en: "yes", uk: "так"}}
+      - {from: pass, to: change, label: {en: "no (&)", uk: "ні (&)"}}
+      - {from: change, to: shared, label: {en: "no", uk: "ні"}}
+      - {from: change, to: exclusive, label: {en: "yes", uk: "так"}}
+      - {from: shared, to: free, label: {en: "last use", uk: "востаннє"}}
+      - {from: exclusive, to: free, label: {en: "last use", uk: "востаннє"}}

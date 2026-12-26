@@ -1,0 +1,31 @@
+format: pictures/1
+pictures:
+  - id: select-cancel
+    words:
+      en: >-
+        tokio::select! polls two futures together: your work and a stop signal such as a timeout or token.cancelled().
+        If the work finishes first, its result is returned and the stop future is dropped. If the stop signal fires
+        first, the work future is dropped right at its current .await and never continues. If that operation is cancel
+        safe (such as mpsc::Receiver::recv), nothing is lost; if it is not cancel safe, data already read into an
+        internal buffer can be lost.
+      uk: >-
+        tokio::select! одночасно опитує дві future: вашу роботу й сигнал зупинки, як-от тайм-аут або token.cancelled().
+        Якщо першою завершується робота, повертається її результат, а сигнал зупинки знищується. Якщо першим спрацьовує
+        сигнал, future роботи знищується прямо на поточному .await і більше не продовжується. Якщо операція безпечна
+        щодо скасування (наприклад, mpsc::Receiver::recv), нічого не губиться; інакше вже прочитані дані можуть
+        пропасти.
+    elements:
+      - {id: select, shape: terminal, name: {en: "tokio::select!", uk: "tokio::select!"}}
+      - {id: work, shape: step, name: {en: "work\nfuture", uk: "робота"}}
+      - {id: stop, shape: step, name: {en: "stop\nsignal", uk: "сигнал\nстоп"}}
+      - {id: done, shape: terminal, icon: check, name: {en: "result", uk: "результат"}}
+      - {id: dropped, shape: state, name: {en: "work\ndropped", uk: "роботу\nзнято"}}
+      - {id: safe, shape: terminal, name: {en: "no loss", uk: "без втрат"}}
+      - {id: unsafe-drop, shape: terminal, name: {en: "data may\nbe lost", uk: "можливі\nвтрати"}}
+    relations:
+      - {from: select, to: work}
+      - {from: select, to: stop}
+      - {from: work, to: done}
+      - {from: stop, to: dropped}
+      - {from: dropped, to: safe, label: {en: "safe", uk: "безпечна"}}
+      - {from: dropped, to: unsafe-drop, kind: bad, label: {en: "not safe", uk: "небезпечна"}}

@@ -69,7 +69,7 @@ questions:
         text: {en: "A case with no value", uk: "Випадок без значення"}
         why: {en: "`Option` has that: `None`.", uk: "Він є і в `Option`: це `None`."}
   - id: panic-when
-    section: 4
+    section: 5
     kind: apply
     prompt: {en: "Where is a panic the right answer?", uk: "Коли паніка є доречною відповіддю?"}
     choices:

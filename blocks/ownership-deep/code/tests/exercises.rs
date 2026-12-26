@@ -21,6 +21,9 @@ fn exercise_2_squeeze_spaces() {
     assert_eq!(squeeze_spaces("   "), " ");
     assert!(matches!(squeeze_spaces("a b c"), Cow::Borrowed("a b c")));
     assert!(matches!(squeeze_spaces("a  b"), Cow::Owned(_)));
+    // Only spaces count, and the ends are not trimmed.
+    assert_eq!(squeeze_spaces("  a\t\tb  "), " a\t\tb ");
+    assert!(matches!(squeeze_spaces("a\t\tb"), Cow::Borrowed("a\t\tb")));
 }
 
 #[test]
