@@ -1,6 +1,6 @@
 # Capstone project
 
-> **You need first:** [Ecosystem](../ecosystem/en.md), [Testing and tooling](../testing/en.md).
+> **You need first:** [Ecosystem](../ecosystem/en.md), [Testing](../testing/en.md).
 
 In the capstone you build a program of your own, from idea to presentation. Pick something you would use: a
 personal tool with a command line, or a small web service. Keep it small enough to finish. The example in

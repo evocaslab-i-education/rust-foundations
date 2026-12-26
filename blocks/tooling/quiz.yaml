@@ -1,0 +1,80 @@
+format: quiz/1
+questions:
+  - id: feature-off
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "The package declares the feature `verbose`, and you run it without any feature flag (it is not a default). What does this print?", uk: "Пакет оголошує можливість `verbose`, а ви запускаєте його без прапорців (типовою вона не є). Що надрукується?"}
+    code: |
+      fn main() {
+          if cfg!(feature = "verbose") {
+              println!("details");
+          } else {
+              println!("short");
+          }
+      }
+    answer: "short"
+    traps:
+      - answer: "details"
+        why: {en: "A declared feature is off until something turns it on.", uk: "Оголошена можливість вимкнена, доки її не ввімкнуть."}
+    why: {en: "`cfg!` is `false` for a feature that is not on.", uk: "Для невімкненої можливості `cfg!` дає `false`."}
+  - id: additive
+    section: 3
+    kind: recall
+    prompt: {en: "Why must a feature only add things?", uk: "Чому можливість (feature) має лише додавати?"}
+    choices:
+      - id: unify
+        correct: true
+        text: {en: "Requested features are combined", uk: "Запитані можливості об'єднуються"}
+        why: {en: "Two users of one library get the union of what they ask for.", uk: "Двоє користувачів однієї бібліотеки отримують об'єднання того, що просили."}
+      - id: lock
+        text: {en: "`Cargo.lock` cannot store less", uk: "`Cargo.lock` не зберігає меншого"}
+        why: {en: "The lock file records versions.", uk: "`Cargo.lock` записує версії."}
+      - id: tests
+        text: {en: "Tests always turn all of them on", uk: "Тести завжди вмикають усі"}
+        why: {en: "They turn on only the default ones unless told otherwise.", uk: "Без вказівки вмикаються лише типові."}
+  - id: which-version
+    section: 5
+    kind: apply
+    prompt: {en: "`Cargo.toml` says `rand = \"0.9.1\"`. Which version may `cargo update` take?", uk: "У `Cargo.toml` стоїть `rand = \"0.9.1\"`. Яку версію може взяти `cargo update`?"}
+    choices:
+      - id: patch
+        correct: true
+        text: {en: "0.9.4", uk: "0.9.4"}
+        why: {en: "The first number that is not 0 is the 9, and it stays.", uk: "Перше число, яке не 0, — це 9, і воно лишається."}
+      - id: minor
+        text: {en: "0.10.0", uk: "0.10.0"}
+        why: {en: "With 0 in front, a new second number means that something may break.", uk: "Коли спереду 0, нове друге число означає, що щось може зламатися."}
+      - id: exact
+        text: {en: "0.9.1 and no other", uk: "Лише 0.9.1"}
+        why: {en: "That would be `\"=0.9.1\"`.", uk: "Для цього треба написати `\"=0.9.1\"`."}
+  - id: failing-rule
+    section: 3
+    kind: apply
+    prompt: {en: "A property test reports `minimal failing input: a = 0`. What do you do first?", uk: "Тест властивості повідомляє `minimal failing input: a = 0`. Що зробити найперше?"}
+    choices:
+      - id: by-hand
+        correct: true
+        text: {en: "Work out by hand what is right for 0", uk: "Порахувати руками, що правильно для 0"}
+        why: {en: "Only then you know whether the program is wrong or the rule.", uk: "Лише тоді ви знатимете, що хибне: програма чи правило."}
+      - id: range
+        text: {en: "Let the range of the test begin with 1 instead of 0", uk: "Почати діапазон тесту з 1, а не з 0"}
+        why: {en: "That hides the case, and your users will still enter 0.", uk: "Це ховає випадок, а користувачі однаково введуть 0."}
+      - id: file
+        text: {en: "Delete the file with the saved failing cases", uk: "Видалити файл зі збереженими випадками"}
+        why: {en: "The mistake stays; it is only found more slowly.", uk: "Помилка лишається, просто знайдеться повільніше."}
+  - id: nextest-doc
+    section: 6
+    kind: recall
+    prompt: {en: "Which tests does `cargo nextest run` not run?", uk: "Які тести не запускає `cargo nextest run`?"}
+    choices:
+      - id: doc
+        correct: true
+        text: {en: "Documentation tests", uk: "Тести в документації"}
+        why: {en: "Keep `cargo test --doc` beside it.", uk: "Тримайте поруч `cargo test --doc`."}
+      - id: integration
+        text: {en: "Integration tests", uk: "Інтеграційні тести"}
+        why: {en: "It runs them.", uk: "Їх він запускає."}
+      - id: unit
+        text: {en: "Unit tests", uk: "Модульні тести"}
+        why: {en: "It runs them, each in its own process.", uk: "Їх він запускає, кожен в окремому процесі."}

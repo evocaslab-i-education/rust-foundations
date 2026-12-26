@@ -1,25 +1,30 @@
 format: quiz/1
 questions:
-  - id: feature-off
-    section: 7
+  - id: missing-edge
+    section: 3
     kind: predict
     type: output
-    prompt: {en: "The package declares the feature `verbose`, and you run it without any feature flag (it is not a default). What does this print?", uk: "Пакет оголошує можливість `verbose`, а ви запускаєте його без прапорців (типовою вона не є). Що надрукується?"}
+    prompt: {en: "From 20 kg on, a parcel is heavy. The function has a mistake. What does the program print?", uk: "Посилка важка, починаючи з 20 кг. У функції є помилка. Що надрукує програма?"}
     code: |
-      fn main() {
-          if cfg!(feature = "verbose") {
-              println!("details");
-          } else {
-              println!("short");
-          }
+      fn is_heavy(kilos: u32) -> bool {
+          kilos > 20
       }
-    answer: "short"
+
+      fn main() {
+          let cases = [(5, false), (19, false), (21, true), (90, true)];
+          for (kilos, expected) in cases {
+              assert_eq!(is_heavy(kilos), expected, "{kilos} kg");
+          }
+          println!("all cases pass");
+      }
+    answer: |
+      all cases pass
     traps:
-      - answer: "details"
-        why: {en: "A declared feature is off until something turns it on.", uk: "Оголошена можливість вимкнена, доки її не ввімкнуть."}
-    why: {en: "`cfg!` is `false` for a feature that is not on.", uk: "Для невімкненої можливості `cfg!` дає `false`."}
+      - answer: "20 kg"
+        why: {en: "The table has no row for 20, so nobody asks about it.", uk: "Рядка для 20 в таблиці немає, тож про нього ніхто не питає."}
+    why: {en: "The table jumps from 19 to 21 and misses the border itself, where the mistake is.", uk: "Таблиця перестрибує з 19 на 21 і минає саму межу, де й сидить помилка."}
   - id: missing-use
-    section: 10
+    section: 3
     kind: apply
     type: line
     prompt: {en: "`cargo test` reports E0425 (cannot find function). After which line is something missing?", uk: "`cargo test` повідомляє E0425 (функцію не знайдено). Після якого рядка чогось бракує?"}
@@ -46,7 +51,7 @@ questions:
       - line: 13
         why: {en: "An empty `main` has nothing to do with the test.", uk: "Порожній `main` не стосується тесту."}
   - id: integration-sees
-    section: 2
+    section: 4
     kind: recall
     prompt: {en: "What can a test file in `tests/` use from your library?", uk: "Що з вашої бібліотеки бачить тестовий файл у `tests/`?"}
     choices:
@@ -61,7 +66,7 @@ questions:
         text: {en: "Whatever `main.rs` defines", uk: "Усе, що є в `main.rs`"}
         why: {en: "A binary crate cannot be imported.", uk: "Бінарний крейт імпортувати не можна."}
   - id: fake-clock
-    section: 5
+    section: 3
     kind: apply
     prompt: {en: "A rule depends on the current time and is hard to test. What does the block advise?", uk: "Правило залежить від поточного часу, і його важко тестувати. Що радить блок?"}
     choices:
@@ -75,33 +80,18 @@ questions:
       - id: skip
         text: {en: "Leaving that rule untested", uk: "Не тестувати це правило"}
         why: {en: "The boundary can be replaced, so the rule can be tested.", uk: "Межу можна підмінити, тож правило тестується."}
-  - id: additive
-    section: 7
-    kind: recall
-    prompt: {en: "Why must a feature only add things?", uk: "Чому можливість (feature) має лише додавати?"}
+  - id: shared-file
+    section: 5
+    kind: apply
+    prompt: {en: "Two tests write `data.txt` and read it back. Alone each passes, together one fails now and then. What is the best repair?", uk: "Два тести пишуть у `data.txt` і читають звідти. Поодинці кожен проходить, а разом один часом падає. Як це найкраще виправити?"}
     choices:
-      - id: unify
+      - id: own-name
         correct: true
-        text: {en: "Requested features are combined", uk: "Запитані можливості об'єднуються"}
-        why: {en: "Two users of one library get the union of what they ask for.", uk: "Двоє користувачів однієї бібліотеки отримують об'єднання того, що просили."}
-      - id: lock
-        text: {en: "`Cargo.lock` cannot store less", uk: "`Cargo.lock` не зберігає меншого"}
-        why: {en: "The lock file records versions.", uk: "`Cargo.lock` записує версії."}
-      - id: tests
-        text: {en: "Tests always turn all of them on", uk: "Тести завжди вмикають усі"}
-        why: {en: "They turn on only the default ones unless told otherwise.", uk: "Без вказівки вмикаються лише типові."}
-  - id: nextest-doc
-    section: 8
-    kind: recall
-    prompt: {en: "Which tests does `cargo nextest run` not run?", uk: "Які тести не запускає `cargo nextest run`?"}
-    choices:
-      - id: doc
-        correct: true
-        text: {en: "Documentation tests", uk: "Тести в документації"}
-        why: {en: "Keep `cargo test --doc` beside it.", uk: "Тримайте поруч `cargo test --doc`."}
-      - id: integration
-        text: {en: "Integration tests", uk: "Інтеграційні тести"}
-        why: {en: "It runs them.", uk: "Їх він запускає."}
-      - id: unit
-        text: {en: "Unit tests", uk: "Модульні тести"}
-        why: {en: "It runs them, each in its own process.", uk: "Їх він запускає, кожен в окремому процесі."}
+        text: {en: "Give each test a file of its own", uk: "Дати кожному тестові власний файл"}
+        why: {en: "Tests run at the same time. With nothing shared, the order does not matter.", uk: "Тести виконуються одночасно. Коли спільного немає, порядок не важливий."}
+      - id: again
+        text: {en: "Run the tests again whenever one of them fails", uk: "Запускати тести ще раз, коли котрийсь упав"}
+        why: {en: "Then nobody believes a red test any more, not even a right one.", uk: "Тоді червоному тестові вже ніхто не повірить, навіть коли він має рацію."}
+      - id: pause
+        text: {en: "Let the second test wait for half a second", uk: "Змусити другий тест зачекати пів секунди"}
+        why: {en: "On a slower computer half a second is not enough.", uk: "На повільнішому комп'ютері пів секунди не вистачить."}

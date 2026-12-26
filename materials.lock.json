@@ -116,6 +116,16 @@
       "code": 121,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/cargo/reference/features.html": {
+      "words": 2618,
+      "code": 62,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html": {
+      "words": 2949,
+      "code": 125,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/clippy/": {
       "words": 285,
       "code": 0,

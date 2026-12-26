@@ -350,9 +350,9 @@ blocks:
      {version: 3, date: "2026-12-25", kind: added, text: {
        uk: "Додано приклад із життя.",
        en: "Added an everyday example."}}]}
-  - {id: testing, kind: lesson, level: 3, version: 2, requires: [traits], provides: [rust-testing], tags: [rust],
-     status: draft, title: {uk: "Тестування та інструменти", en: "Testing and tooling"},
-     time: {practise: 50},
+  - {id: testing, kind: lesson, level: 3, version: 3, requires: [iterators], provides: [rust-testing], tags: [rust],
+     status: draft, title: {uk: "Тестування", en: "Testing"},
+     time: {practise: 90},
      materials: [
        {url: "https://doc.rust-lang.org/book/ch11-01-writing-tests.html", title: "How to Write Tests",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
@@ -365,7 +365,24 @@ blocks:
        {url: "https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html", title: "Documentation tests",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Позначки `no_run`, `compile_fail`, `should_panic` та приховані рядки прикладів.",
-          en: "The marks `no_run`, `compile_fail`, `should_panic`, and hidden lines of examples."}},
+          en: "The marks `no_run`, `compile_fail`, `should_panic`, and hidden lines of examples."}}],
+     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
+       uk: "Додано приклад із життя.",
+       en: "Added an everyday example."}},
+       {version: 3, date: "2026-12-26", kind: changed, text: {
+       uk: "Блок тепер будує програму: лічильник стає бібліотекою з тестами правил, підставним годинником і тестами всієї програми. Інструменти переїхали в окремий блок.",
+       en: "The block now builds a program: the meter becomes a library with tests of its rules, a fake clock and tests of the whole program. The tools moved to a block of their own."}}]}
+  - id: tooling
+    kind: lesson
+    level: 3
+    version: 1
+    requires: [testing]
+    provides: [rust-tooling]
+    tags: [rust]
+    status: draft
+    title: {uk: "Інструменти", en: "Tooling"}
+    time: {practise: 60}
+    materials: [
        {url: "https://proptest-rs.github.io/proptest/proptest/getting-started.html", title: "Proptest: getting started",
         kind: read, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Як властивості знаходять помилку в розборі дати та зменшують приклад до найпростішого.",
@@ -373,10 +390,26 @@ blocks:
        {url: "https://doc.rust-lang.org/clippy/", title: "Clippy documentation",
         kind: lookup, need: optional, lang: en, checked: 2026-12-26,
         why: {uk: "Групи перевірок і чому `pedantic` вимкнено, доки ви його не ввімкнете.",
-          en: "The lint groups, and why `pedantic` is off until you turn it on."}}],
-     changes: [{version: 2, date: "2026-12-25", kind: added, text: {
-       uk: "Додано приклад із життя.",
-       en: "Added an everyday example."}}]}
+          en: "The lint groups, and why `pedantic` is off until you turn it on."}},
+       {url: "https://doc.rust-lang.org/cargo/reference/features.html", title: "Cargo: Features",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Необов'язкові залежності, типові можливості та чому вони мають лише додавати.",
+          en: "Optional dependencies, default features, and why features must only add."}},
+       {url: "https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html", title: "Specifying Dependencies",
+        kind: lookup, need: optional, lang: en, checked: 2026-12-26,
+        why: {uk: "Повна таблиця: яку версію Cargo може взяти для кожного запису.",
+          en: "The full table of which version Cargo may take for each way to write it."}}]
+    deepens:
+      block: testing
+      adds:
+        uk: "Тести властивостей, можливості пакета, номери версій, перевірка залежностей, робочі простори."
+        en: "Property tests, features, version numbers, checks of dependencies, workspaces."
+    importance: optional
+    needed_by:
+      - block: capstone
+        when:
+          uk: "У програми з'являються перші більші залежності."
+          en: "The program gets its first bigger dependencies."
   - {id: ecosystem, kind: lesson, level: 3, version: 2, requires: [iterators], provides: [rust-ecosystem], tags: [rust], status: draft,
      title: {uk: "Екосистема", en: "Ecosystem"},
      time: {practise: 70},
@@ -532,6 +565,7 @@ paths:
       - idioms
       - testing
       - ecosystem
+      - tooling
       - concurrency
       - backend
       - service

@@ -121,7 +121,7 @@ the first learners.
 | 3 | `ownership` | `add` puts a reading into the file; the report shows it | move, borrow, `&mut`, slices, when to clone | `basics` | 5 |
 | 4 | `errors` | a damaged file gives the line number, the reason and exit code 2 | `Result`, `?`, an error enum | `ownership` | 4 |
 | 5 | `web-first` (new) | a server on localhost: send a reading with `curl`, get the report as JSON | routes, JSON, shared state, status codes; `async` as a recipe | `errors` | 4 |
-| 6 | `testing` | the same command line over a tested library; a broken rule fails a test | library and binary, unit, table and integration tests, a fake clock | `errors` | 4 |
+| 6 | `testing` | the same command line over a tested library; a broken rule fails a test | library and binary, unit, table and integration tests, a fake clock | `iterators` | 4 |
 | 7 | `traits` | the report shows costs, with a flat or a day and night price | traits, generics, derive, a first `dyn` | `errors` | 5 |
 | 7a | `iterators` (new, added 2026-12-26) | units by month, the months with the most | closures, `map`, `filter_map`, `collect`, `BTreeMap` with `entry` | `traits` | 4 |
 | 8 | `idioms` | a meter id cannot be used as a reading, and bad input stops at the edge | newtypes, parsing into types, states as enums | `traits` | 4 |
@@ -138,7 +138,7 @@ Together about 56 hours: 19 to the first web service, 44 to the finished service
 | `ownership-deep` (new, split) | lifetimes in structs, `Box`, `Rc`, `Arc`, cells, `Cow`, `Pin` | a list must hold different price rules, or a struct should keep a borrowed text | `traits` | `ownership` | 4 |
 | `ecosystem` | choosing a crate, collections, dates, parsing, hashing, macros | a price depends on the date | `traits` | `errors` | 4 |
 | `cli` (new, split) | `clap`, help text, settings in layers | the third command makes hand-written argument parsing painful | `testing` | `errors` | 3 |
-| `tooling` (new, split) | workspaces, features, nextest, dependency checks, property test libraries | the project gets its first larger dependencies | `backend` | `testing` | 3 |
+| `tooling` (new, split) | workspaces, features, nextest, dependency checks, property test libraries | the project gets its first larger dependencies | `capstone` | `testing` | 3 |
 | `errors-deep` (new, split) | cause chains, `thiserror`, `anyhow` | a storage error must keep its cause for the log and hide it from the client | `backend` | `errors`, `traits` | 2 |
 | `traits-deep` (new, split) | `Sized`, dyn compatibility, `PhantomData`, operator traits | the compiler refuses a `dyn` price rule | `idioms` | `traits` | 3 |
 | `idioms-deep` (new, split) | typestate, builder, sealed traits, `mem::take`, `impl Trait` | other people will call your library | `capstone` | `idioms` | 3 |
