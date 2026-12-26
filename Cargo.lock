@@ -339,6 +339,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "container"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "serde",
+ "sqlx",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "cpufeatures"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

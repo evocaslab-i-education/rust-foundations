@@ -631,6 +631,66 @@ blocks:
      {version: 5, date: "2026-12-26", kind: changed, text: {
        uk: "Блок тепер продовжує ваш Meterbook: налаштування, журнал, перевірки працездатності, обмеження й чиста зупинка, крок за кроком. Контейнер переїхав в окремий блок.",
        en: "The block now goes on with your Meterbook: settings, log, health checks, limits and a clean stop, step by step. The container moved to a block of its own."}}]}
+  - id: container
+    kind: lesson
+    level: 4
+    version: 1
+    requires: [service]
+    provides: [rust-container]
+    tags: [rust, web, docker]
+    status: draft
+    title: {uk: "Ваш сервіс у контейнері", en: "Your service in a container"}
+    time: {practise: 90}
+    importance: optional
+    needed_by:
+      - block: service
+        when:
+          uk: "Ваш сервіс має працювати на іншій машині."
+          en: "Your service has to run on another machine."
+    materials:
+      - url: "https://docs.docker.com/build/building/multi-stage/"
+        title: "Docker: Multi-stage builds"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Як лишити інструменти збирання поза готовим образом (приклад мовою Go).",
+          en: "How to keep build tools out of the finished image (the example is in Go)."}
+      - url: "https://docs.docker.com/engine/storage/volumes/"
+        title: "Docker: Volumes"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Де живуть дані, які мають пережити контейнер.",
+          en: "Where the data lives that has to outlast a container."}
+      - url: "https://docs.docker.com/reference/dockerfile/"
+        title: "Dockerfile reference"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Кожна інструкція, зокрема `ENTRYPOINT` і `HEALTHCHECK`.",
+          en: "Every instruction, `ENTRYPOINT` and `HEALTHCHECK` among them."}
+      - url: "https://docs.docker.com/build/building/secrets/"
+        title: "Docker: Build secrets"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Чому `ARG` і `ENV` не для таємниць і що взяти замість них.",
+          en: "Why `ARG` and `ENV` are not for secrets, and what to use instead."}
+      - url: "https://github.com/GoogleContainerTools/distroless"
+        title: "Distroless images"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-27
+        why: {uk: "Що є в цих образах, а чого в них навмисно немає.",
+          en: "What these images contain, and what they leave out on purpose."}
+    changes: [{version: 1, date: "2026-12-27", kind: added, text: {
+      uk: "Новий блок: образ у два етапи, звичайний користувач, том для даних і перевірка працездатності.",
+      en: "A new block: an image in two stages, an ordinary user, a volume for the data, and a health check."}}]
   - {id: capstone, kind: practice, level: 4, version: 2, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
      time: {practise: 600},
@@ -681,4 +741,5 @@ paths:
       - concurrency
       - auth
       - service
+      - container
       - capstone

@@ -221,6 +221,26 @@
       "code": 21,
       "seconds": 0
     },
+    "https://docs.docker.com/build/building/multi-stage/": {
+      "words": 676,
+      "code": 84,
+      "seconds": 0
+    },
+    "https://docs.docker.com/build/building/secrets/": {
+      "words": 1069,
+      "code": 46,
+      "seconds": 0
+    },
+    "https://docs.docker.com/engine/storage/volumes/": {
+      "words": 3138,
+      "code": 159,
+      "seconds": 0
+    },
+    "https://docs.docker.com/reference/dockerfile/": {
+      "words": 13725,
+      "code": 499,
+      "seconds": 0
+    },
     "https://docs.rs/anyhow/1.0.105/anyhow/": {
       "words": 458,
       "code": 31,
@@ -284,6 +304,11 @@
     "https://docs.rs/tokio-util/0.7.20/tokio_util/sync/struct.CancellationToken.html": {
       "words": 1359,
       "code": 47,
+      "seconds": 0
+    },
+    "https://github.com/GoogleContainerTools/distroless": {
+      "words": 1251,
+      "code": 18,
       "seconds": 0
     },
     "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/": {

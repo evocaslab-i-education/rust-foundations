@@ -1,0 +1,22 @@
+format: pictures/1
+pictures:
+  - id: stages
+    words:
+      en: >-
+        The source code goes into stage 1, which has the Rust tools and compiles. Stage 2 takes only the program from it
+        and becomes the image. Containers are started from the image. What they write goes into the volume, which stays
+        when a container is deleted.
+      uk: >-
+        Код іде на етап 1, де є інструменти Rust, і там компілюється. Етап 2 бере звідти лише програму й стає образом. З
+        образу запускають контейнери. Те, що вони пишуть, іде в том, а він лишається, коли контейнер видаляють.
+    elements:
+      - {id: source, shape: terminal, name: {en: "your code", uk: "ваш код"}}
+      - {id: build, shape: step, name: {en: "stage 1:\nRust compiles", uk: "етап 1:\nRust компілює"}}
+      - {id: image, shape: step, name: {en: "stage 2:\nthe image", uk: "етап 2:\nобраз"}}
+      - {id: container, shape: step, name: {en: "container", uk: "контейнер"}}
+      - {id: volume, shape: state, name: {en: "volume\nstays", uk: "том\nлишається"}}
+    relations:
+      - {from: source, to: build}
+      - {from: build, to: image, label: {en: "program", uk: "програма"}}
+      - {from: image, to: container, label: {en: "run", uk: "запуск"}}
+      - {from: container, to: volume, label: {en: "data", uk: "дані"}}
