@@ -436,7 +436,7 @@ blocks:
         why: {uk: "Чим перевірка «чи живий» відрізняється від «чи готовий» і чим небезпечна помилка в першій.",
           en: "How a liveness check differs from a readiness check, and why a wrong liveness check is risky."}}],
      changes: [{version: 2, date: "2026-12-24", kind: changed, text: {
-       uk: "Приклад тепер бронює місця: префікси в назвах налаштувань, суворі запити, менший контейнер із перевіркою працездатності.",
+       uk: "Приклад тепер бронює місця: префікси в назвах налаштувань, суворі запити, менший контейнер із перевіркою працездатності (health check).",
        en: "The example now books seats, with prefixed settings, strict requests and a smaller container with a health check."}},
      {version: 3, date: "2026-12-25", kind: fix, text: {
        uk: "Команди розділено: сервер і запит запускають у різних терміналах.",
