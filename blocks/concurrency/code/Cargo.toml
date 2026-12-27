@@ -6,7 +6,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-tokio = { version = "1.54.2", default-features = false, features = ["macros", "rt", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1.54.2", default-features = false, features = ["macros", "rt", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-util = { version = "0.7.20", default-features = false }
 
 [dev-dependencies]

@@ -1,20 +1,14 @@
 # Ownership, deeper
 
-> **You need first:** [Ownership and memory](../ownership/en.md).
+> **You need first:** [Traits and types](../traits/en.md).
 
-Lifetimes, smart pointers, interior mutability, `Cow`, conversions and `Pin`. You need this block before "Traits and
-types"; in the standard course it comes after "A first web service". The examples are in [`code/src/main.rs`](code/src/main.rs).
+"Ownership and memory" gave you one owner and borrows that the compiler checks. That covers most programs. This block is
+about the rest: a struct that keeps a borrowed text, a value with several owners, a change behind a `&`. The examples are in [`code/src/main.rs`](code/src/main.rs).
 
 ```bash
 cargo run -p ownership-deep
 cargo test -p ownership-deep
 ```
-
-Two things are used below before you meet them in full. `impl Type { ... }` gives a type its own functions, called
-**methods**: in `fn value(&self)`, `self` is the value the method is called on (`x.value()`), and `Self` means the type
-itself. `struct Percent(u8);` is a struct with one unnamed field, read as `self.0`. A **trait** is a set of methods
-that a type promises to have; `impl TheTrait for Type` keeps the promise, and `dyn TheTrait` means "some type that
-keeps it". The next block explains traits; here copy their shape.
 
 ## Lifetimes
 

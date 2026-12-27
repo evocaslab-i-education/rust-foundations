@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 publish = false
 
+[dependencies]
+jiff = "1.1.1"
+
 [[bin]]
 name = "idioms"
 path = "src/main.rs"

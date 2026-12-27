@@ -1,7 +1,34 @@
 format: quiz/1
 questions:
+  - id: self-borrow
+    section: 3
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0594: `self.units` cannot be assigned to. Which line must change?", uk: "Ця програма не компілюється з E0594: у `self.units` не можна присвоїти значення. Який рядок треба змінити?"}
+    code: |
+      struct Meter { units: u32 }
+
+      impl Meter {
+          fn add(&self, more: u32) {
+              self.units += more;
+          }
+      }
+
+      fn main() {
+          let mut meter = Meter { units: 5 };
+          meter.add(2);
+          println!("{}", meter.units);
+      }
+    choices:
+      - line: 4
+        correct: true
+        why: {en: "`&self` only lets the method read. To change a field it needs `&mut self`.", uk: "`&self` дозволяє методу лише читати. Щоб змінити поле, потрібно `&mut self`."}
+      - line: 5
+        why: {en: "This is the change you want; the method has to be allowed to make it.", uk: "Саме цю зміну ви й хочете зробити; дозволити її має заголовок методу."}
+      - line: 10
+        why: {en: "`meter` is already `mut`; without that, line 11 would fail as well.", uk: "`meter` уже `mut`; без цього не працював би ще й рядок 11."}
   - id: default-method
-    section: 1
+    section: 3
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
@@ -45,8 +72,42 @@ questions:
           I am Mia
         why: {en: "`Cat` has its own `greet`, which replaces the default one, also through `dyn`.", uk: "У `Cat` власний `greet`, і він замінює типовий, зокрема й через `dyn`."}
     why: {en: "Each value calls the method of its own type.", uk: "Кожне значення викликає метод свого типу."}
+  - id: only-the-bound
+    section: 3
+    kind: apply
+    type: line
+    prompt: {en: "This program does not compile. Which line is refused?", uk: "Ця програма не компілюється. Який рядок відхилено?"}
+    code: |
+      trait Shape {
+          fn area(&self) -> u32;
+      }
+
+      struct Square { side: u32 }
+
+      impl Shape for Square {
+          fn area(&self) -> u32 { self.side * self.side }
+      }
+
+      fn show<S: Shape>(shape: &S) {
+          println!("{}", shape.area());
+          println!("{}", shape.side);
+      }
+
+      fn main() {
+          show(&Square { side: 3 });
+      }
+    choices:
+      - line: 13
+        correct: true
+        why: {en: "The bound promises `area` and nothing more. That every caller today passes a `Square` does not matter.", uk: "Обмеження обіцяє `area`, і більше нічого. Те, що сьогодні всі передають `Square`, значення не має."}
+      - line: 8
+        why: {en: "Here the type is known: `self` is a `Square`, so its fields are visible.", uk: "Тут тип відомий: `self` — це `Square`, тож його поля видно."}
+      - line: 12
+        why: {en: "`area` is in the trait, so any `S` has it.", uk: "`area` є в трейті, тож його має будь-який `S`."}
+      - line: 17
+        why: {en: "`Square` has the trait `Shape`, so it may be passed.", uk: "`Square` має трейт `Shape`, тож передати його можна."}
   - id: missing-bound
-    section: 2
+    section: 3
     kind: apply
     type: line
     prompt: {en: "This program fails with E0369. Which line needs a trait bound?", uk: "Ця програма не компілюється з E0369. Якому рядку бракує обмеження трейтом?"}
@@ -67,7 +128,7 @@ questions:
       - line: 6
         why: {en: "Integers can be compared; the call is fine.", uk: "Цілі числа порівнюються; виклик правильний."}
   - id: dispatch
-    section: 3
+    section: 5
     kind: apply
     prompt: {en: "You need one `Vec` that holds values of different types with the same behaviour. What do you use?", uk: "Потрібен один `Vec` зі значеннями різних типів і спільною поведінкою. Що взяти?"}
     choices:
@@ -81,33 +142,3 @@ questions:
       - id: trait
         text: {en: "`Vec<Shape>`", uk: "`Vec<Shape>`"}
         why: {en: "`dyn Shape` has no known size, so it cannot be stored directly.", uk: "`dyn Shape` не має відомого розміру, тож напряму його не зберегти."}
-  - id: orphan-rule
-    section: 1
-    kind: recall
-    prompt: {en: "Which implementation does the orphan rule forbid in your crate?", uk: "Яку реалізацію у вашому крейті забороняє правило «сироти»?"}
-    choices:
-      - id: foreign
-        correct: true
-        text: {en: "`Display` for `Vec<u32>`", uk: "`Display` для `Vec<u32>`"}
-        why: {en: "Neither the trait nor the type is yours (E0117).", uk: "Ні трейт, ні тип не ваші (E0117)."}
-      - id: own-type
-        text: {en: "`Display` for your struct", uk: "`Display` для вашої структури"}
-        why: {en: "The type is yours.", uk: "Тип ваш."}
-      - id: own-trait
-        text: {en: "Your trait for `u32`", uk: "Ваш трейт для `u32`"}
-        why: {en: "The trait is yours.", uk: "Трейт ваш."}
-  - id: f64-key
-    section: 7
-    kind: recall
-    prompt: {en: "Why can `f64` not be a key of a `HashMap`?", uk: "Чому `f64` не може бути ключем `HashMap`?"}
-    choices:
-      - id: nan
-        correct: true
-        text: {en: "`NAN` is not equal to itself", uk: "`NAN` не дорівнює самому собі"}
-        why: {en: "So `f64` has no `Eq`, which a key needs.", uk: "Тому `f64` не має `Eq`, а ключу він потрібен."}
-      - id: copy
-        text: {en: "A float cannot be copied", uk: "Дробове число не копіюється"}
-        why: {en: "`f64` is `Copy`.", uk: "`f64` має `Copy`."}
-      - id: size
-        text: {en: "A float has no fixed size in memory", uk: "Дробове число не має сталого розміру"}
-        why: {en: "It always takes 8 bytes.", uk: "Воно завжди займає 8 байтів."}

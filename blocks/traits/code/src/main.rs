@@ -1,188 +1,358 @@
-//! Examples of the traits block: run them with `cargo run -p traits`.
+//! Meterbook: what the units cost under several prices, and which price is the cheapest.
+//!
+//! Run it with `cargo run -p traits -- <file> [add <day> <value> [new] | cost <price>...]`.
 
-use std::fmt::{self, Display};
-use std::marker::PhantomData;
-use std::ops::{Add, Index};
-use std::thread;
+mod price;
 
-/// A behaviour that several types can share; `summary` has a default.
-trait Animal {
-    fn name(&self) -> String;
+use std::env;
+use std::fs;
+use std::io;
+use std::process::ExitCode;
 
-    fn sound(&self) -> &'static str;
+use price::{Flat, Money, Price, Steps};
 
-    fn summary(&self) -> String {
-        format!("{} says {}", self.name(), self.sound())
+enum Kind {
+    Ordinary,
+    NewMeter,
+}
+
+struct Reading {
+    day: String,
+    value: u32,
+    kind: Kind,
+}
+
+/// What the difference between two neighbouring readings means.
+#[derive(Debug, PartialEq)]
+enum Use {
+    Units(u32),
+    NewMeter,
+    WentDown,
+}
+
+fn use_between(previous: &Reading, next: &Reading) -> Use {
+    match next.kind {
+        Kind::NewMeter => Use::NewMeter,
+        Kind::Ordinary => match next.value.checked_sub(previous.value) {
+            Some(units) => Use::Units(units),
+            None => Use::WentDown,
+        },
     }
 }
 
-struct Dog;
-
-impl Animal for Dog {
-    fn name(&self) -> String {
-        String::from("Rex")
-    }
-
-    fn sound(&self) -> &'static str {
-        "woof"
-    }
-}
-
-struct Cat;
-
-impl Animal for Cat {
-    fn name(&self) -> String {
-        String::from("Murka")
-    }
-
-    fn sound(&self) -> &'static str {
-        "meow"
-    }
-}
-
-/// Static dispatch: the compiler makes one copy of this function for each `A` it is called with.
-fn announce<A: Animal>(animal: &A) -> String {
-    animal.summary()
-}
-
-/// Dynamic dispatch: one function, the method is found through a table while the program runs.
-fn chorus(animals: &[Box<dyn Animal>]) -> Vec<String> {
-    animals.iter().map(|animal| animal.summary()).collect()
-}
-
-/// `?Sized` lifts the default `Sized` bound, so `str` and `[u8]` are accepted behind a reference.
-fn size_of_referenced<T: ?Sized>(value: &T) -> usize {
-    size_of_val(value)
-}
-
-/// A generic with two bounds written in a `where` clause.
-fn largest_text<T>(values: &[T]) -> Option<String>
-where
-    T: PartialOrd + Display,
-{
-    let mut best: Option<&T> = None;
-    for value in values {
-        if best.is_none_or(|current| value > current) {
-            best = Some(value);
+/// Put `reading` at the end of the list, unless it is smaller than the last one.
+fn add(readings: &mut Vec<Reading>, reading: Reading) -> Result<(), AppError> {
+    match readings.last() {
+        Some(last) if use_between(last, &reading) == Use::WentDown => {
+            Err(AppError::WentDown(last.value))
         }
-    }
-    best.map(ToString::to_string)
-}
-
-/// An identifier that remembers what it identifies, at no cost at run time.
-struct Id<T> {
-    number: u32,
-    kind: PhantomData<T>,
-}
-
-impl<T> Id<T> {
-    fn new(number: u32) -> Self {
-        Self {
-            number,
-            kind: PhantomData,
+        _ => {
+            readings.push(reading);
+            Ok(())
         }
     }
 }
 
-struct User;
+/// Why a line is not a reading.
+#[derive(Debug, PartialEq)]
+enum LineError {
+    WrongWords,
+    NotANumber(String),
+    NotNew(String),
+}
 
-/// An operator is a trait: implement `Add` and `+` works.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Meters(u32);
-
-impl Add for Meters {
-    type Output = Meters;
-
-    fn add(self, other: Meters) -> Meters {
-        Meters(self.0 + other.0)
+fn reason(error: &LineError) -> String {
+    match error {
+        LineError::WrongWords => "expected a day, a value and maybe the word new".to_string(),
+        LineError::NotANumber(word) => format!("`{word}` is not a value"),
+        LineError::NotNew(word) => format!("`{word}` should be `new`"),
     }
 }
 
-impl Display for Meters {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} m", self.0)
+/// Everything that can stop the program.
+#[derive(Debug)]
+enum AppError {
+    Usage,
+    Read(io::Error),
+    Line(usize, LineError),
+    Input(LineError),
+    WentDown(u32),
+    Write(io::Error),
+    Price(String),
+}
+
+fn describe(error: &AppError) -> String {
+    match error {
+        AppError::Usage => "usage: <file> [add <day> <value> [new] | cost <price>...]".to_string(),
+        AppError::Read(cause) => format!("cannot read the file: {cause}"),
+        AppError::Line(number, error) => format!("line {number}: {}", reason(error)),
+        AppError::Input(error) => reason(error),
+        AppError::WentDown(last) => format!("not added: the last value is already {last}"),
+        AppError::Write(cause) => format!("cannot write the file: {cause}"),
+        AppError::Price(word) => format!("`{word}` is not a price"),
     }
 }
 
-/// `Index` gives `[]`.
-struct Week([&'static str; 7]);
-
-impl Index<usize> for Week {
-    type Output = str;
-
-    fn index(&self, day: usize) -> &str {
-        self.0[day % 7]
+/// 2: what the program was given is wrong. 1: the system failed.
+fn exit_code(error: &AppError) -> u8 {
+    match error {
+        AppError::Usage
+        | AppError::Line(..)
+        | AppError::Input(_)
+        | AppError::WentDown(_)
+        | AppError::Price(_) => 2,
+        AppError::Read(_) | AppError::Write(_) => 1,
     }
 }
 
-/// Compiles only when `T` may move to another thread and be shared between threads.
-fn assert_send_sync<T: Send + Sync>() {}
+fn parse_line(line: &str) -> Result<Reading, LineError> {
+    let parts: Vec<&str> = line.split_whitespace().collect();
+    let kind = if parts.len() == 2 {
+        Kind::Ordinary
+    } else if parts.len() == 3 {
+        if parts[2] != "new" {
+            return Err(LineError::NotNew(parts[2].to_string()));
+        }
+        Kind::NewMeter
+    } else {
+        return Err(LineError::WrongWords);
+    };
+    let Ok(value) = parts[1].parse::<u32>() else {
+        return Err(LineError::NotANumber(parts[1].to_string()));
+    };
+    Ok(Reading {
+        day: parts[0].to_string(),
+        value,
+        kind,
+    })
+}
 
-fn main() {
-    println!("{}", announce(&Dog));
-    println!("{}", announce(&Cat));
-    let zoo: Vec<Box<dyn Animal>> = vec![Box::new(Dog), Box::new(Cat)];
-    println!("{:?}", chorus(&zoo));
+/// All readings, or the first line that is not a reading: saving must not lose it.
+fn parse_text(text: &str) -> Result<Vec<Reading>, AppError> {
+    let mut readings = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let reading = parse_line(line).map_err(|error| AppError::Line(index + 1, error))?;
+        readings.push(reading);
+    }
+    Ok(readings)
+}
 
-    println!("str \"abc\" takes {} bytes", size_of_referenced("abc"));
-    println!("largest: {:?}", largest_text(&[3, 9, 2]));
+fn to_line(reading: &Reading) -> String {
+    match reading.kind {
+        Kind::Ordinary => format!("{} {}\n", reading.day, reading.value),
+        Kind::NewMeter => format!("{} {} new\n", reading.day, reading.value),
+    }
+}
 
-    let id: Id<User> = Id::new(7);
-    println!("user {}, marker size {}", id.number, size_of_val(&id.kind));
+fn to_text(readings: &[Reading]) -> String {
+    let mut text = String::new();
+    for reading in readings {
+        text.push_str(&to_line(reading));
+    }
+    text
+}
 
-    println!("{}", Meters(2) + Meters(3));
-    let week = Week(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
-    println!("{}", &week[8]);
+fn report(readings: &[Reading]) {
+    for pair in readings.windows(2) {
+        let previous = &pair[0];
+        let next = &pair[1];
+        let text = match use_between(previous, next) {
+            Use::Units(units) => format!("used {units}"),
+            Use::NewMeter => "new meter".to_string(),
+            Use::WentDown => "the reading went down".to_string(),
+        };
+        println!("{} .. {}: {text}", previous.day, next.day);
+    }
+    match highest(readings) {
+        Some((day, units)) => println!("highest: {units} units, up to {day}"),
+        None => println!("nothing to compare yet"),
+    }
+}
 
-    assert_send_sync::<Meters>();
-    let handle = thread::spawn(|| Meters(1) + Meters(1));
-    if let Ok(total) = handle.join() {
-        println!("from a thread: {total}");
+/// The day that ends the period with the most units, borrowed from `readings`.
+fn highest(readings: &[Reading]) -> Option<(&str, u32)> {
+    let mut best = None;
+    for pair in readings.windows(2) {
+        if let Use::Units(units) = use_between(&pair[0], &pair[1]) {
+            let is_higher = match best {
+                Some((_, most)) => units > most,
+                None => true,
+            };
+            if is_higher {
+                best = Some((pair[1].day.as_str(), units));
+            }
+        }
+    }
+    best
+}
+
+fn load(path: &str) -> Result<Vec<Reading>, AppError> {
+    let text = fs::read_to_string(path).map_err(AppError::Read)?;
+    parse_text(&text)
+}
+
+fn save(path: &str, readings: &[Reading]) -> Result<(), AppError> {
+    fs::write(path, to_text(readings)).map_err(AppError::Write)
+}
+
+/// Add the reading that `words` describe and save the file.
+fn add_and_save(path: &str, readings: &mut Vec<Reading>, words: &[String]) -> Result<(), AppError> {
+    let reading = parse_line(&words.join(" ")).map_err(AppError::Input)?;
+    add(readings, reading)?;
+    save(path, readings)
+}
+
+/// Read a whole number of cents, or units, that is a part of the price `word`.
+fn parse_number(text: &str, word: &str) -> Result<u32, AppError> {
+    text.parse::<u32>()
+        .map_err(|_| AppError::Price(word.to_string()))
+}
+
+/// `26` is a flat price, `20/100/35` is a price in steps.
+fn parse_price(word: &str) -> Result<Box<dyn Price>, AppError> {
+    let parts: Vec<&str> = word.split('/').collect();
+    if parts.len() == 1 {
+        return Ok(Box::new(Flat {
+            cents: parse_number(parts[0], word)?,
+        }));
+    }
+    if parts.len() == 3 {
+        return Ok(Box::new(Steps {
+            low: parse_number(parts[0], word)?,
+            limit: parse_number(parts[1], word)?,
+            high: parse_number(parts[2], word)?,
+        }));
+    }
+    Err(AppError::Price(word.to_string()))
+}
+
+fn total(readings: &[Reading], price: &dyn Price) -> Money {
+    let mut cents = 0;
+    for pair in readings.windows(2) {
+        if let Use::Units(units) = use_between(&pair[0], &pair[1]) {
+            cents += price.cost(units).0;
+        }
+    }
+    Money(cents)
+}
+
+/// One price: a line for each period. Several prices: the total of each and the cheapest.
+fn show_cost(path: &str, words: &[String]) -> Result<(), AppError> {
+    let readings = load(path)?;
+    let mut prices = Vec::new();
+    for word in words {
+        prices.push(parse_price(word)?);
+    }
+    if prices.len() == 1 {
+        print_cost(&readings, prices[0].as_ref());
+        return Ok(());
+    }
+    let mut best: Option<(Money, String)> = None;
+    for price in &prices {
+        let money = total(&readings, price.as_ref());
+        println!("{}: {money}", price.label());
+        let is_cheaper = match &best {
+            Some((least, _)) => money < *least,
+            None => true,
+        };
+        if is_cheaper {
+            best = Some((money, price.label()));
+        }
+    }
+    if let Some((_, label)) = best {
+        println!("cheapest: {label}");
+    }
+    Ok(())
+}
+
+fn print_cost(readings: &[Reading], price: &dyn Price) {
+    println!("{}", price.label());
+    for pair in readings.windows(2) {
+        if let Use::Units(units) = use_between(&pair[0], &pair[1]) {
+            println!("{}: {}", pair[1].day, price.line(units));
+        }
+    }
+    println!("total: {}", total(readings, price));
+}
+
+fn run(args: &[String]) -> Result<(), AppError> {
+    if args.len() > 2 && args[1] == "cost" {
+        return show_cost(&args[0], &args[2..]);
+    }
+    if args.is_empty() || (args.len() > 1 && args[1] != "add") {
+        return Err(AppError::Usage);
+    }
+    let path = &args[0];
+    let mut readings = load(path)?;
+    if args.len() > 1 {
+        add_and_save(path, &mut readings, &args[2..])?;
+    }
+    report(&readings);
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("error: {}", describe(&error));
+            ExitCode::from(exit_code(&error))
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::marker::PhantomData;
-
     use super::{
-        Animal, Cat, Dog, Id, Meters, User, Week, announce, assert_send_sync, chorus, largest_text,
-        size_of_referenced,
+        AppError, Money, describe, exit_code, load, parse_price, parse_text, run, to_text, total,
     };
 
     #[test]
-    fn default_and_dispatch() {
-        assert_eq!(announce(&Dog), "Rex says woof");
-        let zoo: Vec<Box<dyn Animal>> = vec![Box::new(Cat)];
-        assert_eq!(chorus(&zoo), ["Murka says meow"]);
+    fn saved_text_reads_back() {
+        let saved = parse_text("a 100\nb 5 new\n").map(|readings| to_text(&readings));
+        assert_eq!(saved.ok().as_deref(), Some("a 100\nb 5 new\n"));
     }
 
     #[test]
-    fn unsized_values() {
-        assert_eq!(size_of_referenced("abc"), 3);
-        assert_eq!(size_of_referenced(&[1_u16, 2][..]), 4);
+    fn a_damaged_line_has_a_number_and_exit_code_2() {
+        let error = parse_text("a 100\nb 1x\n").err();
+        let said = error
+            .as_ref()
+            .map(|error| (describe(error), exit_code(error)));
+        assert_eq!(said, Some(("line 2: `1x` is not a value".to_string(), 2)));
     }
 
     #[test]
-    fn largest_of_any_displayable() {
-        assert_eq!(largest_text(&["b", "a"]), Some(String::from("b")));
-        assert_eq!(largest_text::<i32>(&[]), None);
+    fn a_missing_file_has_exit_code_1() {
+        let code = load("no-such-file.txt")
+            .err()
+            .map(|error| exit_code(&error));
+        assert_eq!(code, Some(1));
+        assert_eq!(run(&[]).map_err(|error| exit_code(&error)), Err(2));
+        assert_eq!(exit_code(&AppError::WentDown(1)), 2);
     }
 
     #[test]
-    fn phantom_takes_no_space() {
-        let id: Id<User> = Id::new(1);
-        assert_eq!(id.number, 1);
-        assert_eq!(size_of::<PhantomData<User>>(), 0);
-        assert_eq!(size_of::<Id<User>>(), size_of::<u32>());
+    fn prices_of_different_types_are_compared() {
+        let costs = |word: &str| {
+            let readings = parse_text("a 1200\nb 1340\nc 1490\nd 5 new\ne 65\n").ok()?;
+            let price = parse_price(word).ok()?;
+            Some(total(&readings, price.as_ref()))
+        };
+        assert_eq!(costs("26"), Some(Money(9100)));
+        assert_eq!(costs("20/100/35"), Some(Money(8350)));
+        assert_eq!(costs("20/100/60"), Some(Money(10600)));
     }
 
     #[test]
-    fn operators() {
-        assert_eq!(Meters(1) + Meters(2), Meters(3));
-        assert_eq!(Meters(5).to_string(), "5 m");
-        let week = Week(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
-        assert_eq!(&week[7], "Mon");
-        assert_send_sync::<Meters>();
+    fn a_bad_price_is_named_whole() {
+        let said = |word: &str| parse_price(word).err().map(|error| describe(&error));
+        assert_eq!(
+            said("20/x/35"),
+            Some("`20/x/35` is not a price".to_string())
+        );
+        assert_eq!(said("20/35"), Some("`20/35` is not a price".to_string()));
+        assert_eq!(said("26"), None);
     }
 }

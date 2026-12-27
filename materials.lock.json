@@ -96,6 +96,11 @@
       "code": 0,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/book/ch13-01-closures.html": {
+      "words": 3002,
+      "code": 245,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html": {
       "words": 2816,
       "code": 286,
@@ -109,6 +114,16 @@
     "https://doc.rust-lang.org/book/ch18-02-trait-objects.html": {
       "words": 1927,
       "code": 121,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/cargo/reference/features.html": {
+      "words": 2618,
+      "code": 62,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html": {
+      "words": 2949,
+      "code": 125,
       "seconds": 0
     },
     "https://doc.rust-lang.org/clippy/": {
@@ -126,6 +141,11 @@
       "code": 111,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/reference/patterns.html#slice-patterns": {
+      "words": 4002,
+      "code": 380,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/rust-by-example/std/result/question_mark.html": {
       "words": 76,
       "code": 54,
@@ -141,9 +161,19 @@
       "code": 104,
       "seconds": 0
     },
+    "https://doc.rust-lang.org/std/collections/index.html": {
+      "words": 2352,
+      "code": 75,
+      "seconds": 0
+    },
     "https://doc.rust-lang.org/std/error/trait.Error.html": {
       "words": 1648,
       "code": 189,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/iter/trait.Iterator.html": {
+      "words": 13221,
+      "code": 1061,
       "seconds": 0
     },
     "https://doc.rust-lang.org/std/marker/struct.PhantomData.html": {

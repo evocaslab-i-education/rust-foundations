@@ -1,6 +1,6 @@
 # Ecosystem
 
-> **You need first:** [Error handling](../errors/en.md), [Traits and types](../traits/en.md).
+> **You need first:** [Iterators and closures](../iterators/en.md).
 
 The language is small on purpose. Much of everyday work comes from the standard library and from crates on
 [crates.io](https://crates.io). This block visits the tools most programs need: macros, collections, data formats,
@@ -94,9 +94,9 @@ let start: jiff::civil::Date = "2024-02-28".parse()?;
 let next = start.checked_add(jiff::Span::new().try_days(1)?)?; // 2024-02-29
 ```
 
-A `Date` is a calendar day without a time zone. A `Timestamp` is one instant on the time line. A `Zoned` is an
-instant seen in a time zone. Store instants in UTC and convert to a time zone when you show them. This repo turns
-jiff's default features off, so no time zone database is compiled in; add it if you need time zones.
+A `Date` is a calendar day without a time zone. A `Timestamp` is one instant on the time line. A
+`ZonedDateTime` is an instant seen in a time zone. Store instants in UTC and convert to a time zone when you show them.
+This block turns jiff's default features off, so no time zone database is compiled in; add it if you need time zones.
 
 ## Parsing
 

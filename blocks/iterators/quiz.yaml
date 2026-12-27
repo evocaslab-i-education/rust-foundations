@@ -1,0 +1,106 @@
+format: quiz/1
+questions:
+  - id: lazy-map
+    section: 2
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print? (The compiler gives a warning, but builds it.)", uk: "Що надрукує ця програма? (Компілятор попереджає, але програму збирає.)"}
+    code: |
+      fn main() {
+          let numbers = [1, 2, 3];
+          numbers.iter().map(|number| println!("{number}"));
+          println!("end");
+      }
+    answer: |
+      end
+    traps:
+      - answer: |
+          1
+          2
+          3
+          end
+        why: {en: "`map` only remembers the closure. Nobody asks for the values, so it never runs.", uk: "`map` лише запам'ятовує замикання. Значень ніхто не просить, тож воно не спрацьовує."}
+    why: {en: "An iterator works only when something pulls values out of it. For printing, write a `for`.", uk: "Ітератор працює лише тоді, коли з нього хтось бере значення. Для друку пишіть `for`."}
+  - id: used-up
+    section: 4
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0382: `words` was moved. Which line moves it?", uk: "Ця програма не компілюється з E0382: `words` переміщено. Який рядок його переміщує?"}
+    code: |
+      fn main() {
+          let words = vec![String::from("a")];
+          for word in words {
+              println!("{word}");
+          }
+          println!("{}", words.len());
+      }
+    choices:
+      - line: 3
+        correct: true
+        why: {en: "Without `&` the loop takes the list itself and uses it up. `for word in &words` borrows.", uk: "Без `&` цикл забирає сам список і витрачає його. `for word in &words` позичає."}
+      - line: 4
+        why: {en: "`println!` only borrows what it prints.", uk: "`println!` лише позичає те, що друкує."}
+      - line: 6
+        why: {en: "Here the compiler notices it, but `len` moves nothing.", uk: "Тут компілятор це помічає, але `len` нічого не переміщує."}
+  - id: first-error
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn main() {
+          let numbers: Result<Vec<u32>, String> = ["1", "x", "y"]
+              .iter()
+              .map(|word| {
+                  println!("{word}");
+                  word.parse::<u32>().map_err(|_| word.to_string())
+              })
+              .collect();
+          println!("{numbers:?}");
+      }
+    answer: |
+      1
+      x
+      Err("x")
+    traps:
+      - answer: |
+          1
+          x
+          y
+          Err("x")
+        why: {en: "After the first `Err` the answer is known, so `collect` does not ask for `y`.", uk: "Після першого `Err` відповідь уже відома, тож про `y` `collect` не питає."}
+    why: {en: "`collect` into a `Result` stops at the first error and returns it.", uk: "`collect` у `Result` зупиняється на першій помилці й повертає її."}
+  - id: equal-maximum
+    section: 5
+    kind: predict
+    type: output
+    prompt: {en: "February and March are equal. What does the program print?", uk: "Лютий і березень однакові. Що надрукує програма?"}
+    code: |
+      fn main() {
+          let uses = [("jan", 5), ("feb", 9), ("mar", 9)];
+          if let Some((month, _)) = uses.iter().max_by_key(|(_, units)| *units) {
+              println!("{month}");
+          }
+      }
+    answer: |
+      mar
+    traps:
+      - answer: |
+          feb
+        why: {en: "That is what a loop with `>` would keep. `max_by_key` returns the last of several equal values.", uk: "Так вийшло б у циклі з `>`. `max_by_key` повертає останнє з кількох рівних значень."}
+    why: {en: "Of equal maxima `max_by_key` gives the last one, and `min_by_key` the first of equal minima.", uk: "З рівних найбільших `max_by_key` дає останнє, а `min_by_key` з рівних найменших — перше."}
+  - id: change-in-place
+    section: 4
+    kind: apply
+    prompt: {en: "Every number in `list` must become one larger, in the same list. Which loop is right?", uk: "Кожне число у `list` має стати на один більшим, у тому самому списку. Який цикл правильний?"}
+    choices:
+      - id: mutable
+        correct: true
+        text: {en: "`for x in &mut list { *x += 1; }`", uk: "`for x in &mut list { *x += 1; }`"}
+        why: {en: "`x` is a `&mut` to the number inside the list.", uk: "`x` — це `&mut` на число всередині списку."}
+      - id: owned
+        text: {en: "`for mut x in list { x += 1; }`", uk: "`for mut x in list { x += 1; }`"}
+        why: {en: "It compiles, but changes the values that were taken out; the list is used up.", uk: "Компілюється, але змінює вже вийняті значення; сам список витрачено."}
+      - id: shared
+        text: {en: "`for x in &list { *x += 1; }`", uk: "`for x in &list { *x += 1; }`"}
+        why: {en: "`&` only lets you read: E0594.", uk: "`&` дозволяє лише читати: E0594."}

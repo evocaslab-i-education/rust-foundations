@@ -1,7 +1,7 @@
 format: quiz/1
 questions:
   - id: swapped-newtypes
-    section: 1
+    section: 3
     kind: apply
     type: line
     prompt: {en: "This program fails with E0308. Which line is the mistake?", uk: "Ця програма не компілюється з E0308. У якому рядку помилка?"}
@@ -26,64 +26,99 @@ questions:
       - line: 11
         correct: true
         why: {en: "The arguments are swapped; with bare `u64` the compiler would not notice.", uk: "Аргументи переставлені; зі звичайними `u64` компілятор цього не помітив би."}
-  - id: mem-take
+  - id: alias-is-no-newtype
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "The arguments are swapped. What does this program print?", uk: "Аргументи переставлено. Що надрукує ця програма?"}
+    code: |
+      type Cents = u32;
+      type Units = u32;
+
+      fn cost(price: Cents, units: Units) -> Cents {
+          price * units + 100
+      }
+
+      fn main() {
+          let units: Units = 5;
+          let price: Cents = 20;
+          println!("{}", cost(units, price));
+      }
+    answer: "200"
+    traps:
+      - answer: "E0308"
+        why: {en: "`type` is only a second name for `u32`; it compiles. A `struct` would have stopped it.", uk: "`type` — лише друга назва для `u32`; усе компілюється. Зупинила б `struct`."}
+    why: {en: "`type` makes no new type, so nobody notices the swap. Here the sum is even right by chance.", uk: "`type` не створює нового типу, тож підміни ніхто не помічає. Сума тут навіть правильна, та лише випадково."}
+  - id: private-field-door
     section: 4
+    kind: apply
+    type: line
+    prompt: {en: "This program does not compile. Which line is the mistake?", uk: "Ця програма не компілюється. У якому рядку помилка?"}
+    code: |
+      mod percent {
+          pub struct Percent(u32);
+
+          impl Percent {
+              pub fn new(value: u32) -> Option<Self> {
+                  (value <= 100).then_some(Self(value))
+              }
+
+              pub fn value(&self) -> u32 {
+                  self.0
+              }
+          }
+      }
+
+      use percent::Percent;
+
+      fn main() {
+          let half = Percent::new(50);
+          let much = Percent(150);
+          println!("{:?} {}", half.map(|it| it.value()), much.value());
+      }
+    choices:
+      - line: 6
+        why: {en: "Inside the module the private field may be used.", uk: "Усередині модуля приватним полем можна користуватися."}
+      - line: 18
+        why: {en: "`new` is public and checks the value: this is the door.", uk: "`new` публічна й перевіряє значення: це і є двері."}
+      - line: 19
+        correct: true
+        why: {en: "The field is private, so nobody outside gets past the check (E0423).", uk: "Поле приватне, тож ззовні повз перевірку не пройти (E0423)."}
+  - id: slice-pattern-arm
+    section: 3
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
     code: |
       fn main() {
-          let mut lines = vec!["a", "b"];
-          let taken = std::mem::take(&mut lines);
-          println!("{} {}", taken.len(), lines.len());
+          let words = ["move", "box", "shelf"];
+          let answer = match words[..] {
+              ["move"] => "what?".to_string(),
+              ["move", thing] => format!("{thing} to where?"),
+              ["move", thing, place] => format!("{thing} -> {place}"),
+              _ => "no".to_string(),
+          };
+          println!("{answer}");
       }
-    answer: "2 0"
+    answer: "box -> shelf"
     traps:
-      - answer: "2 2"
-        why: {en: "`take` moves the contents out; nothing is copied.", uk: "`take` забирає вміст; нічого не копіюється."}
-    why: {en: "`take` leaves the default value in place, here an empty `Vec`.", uk: "`take` лишає на місці типове значення, тут порожній `Vec`."}
-  - id: typestate-self
-    section: 2
+      - answer: "what?"
+        why: {en: "A pattern without `..` fits only a list of exactly that length.", uk: "Шаблон без `..` підходить лише до списку саме такої довжини."}
+      - answer: "box to where?"
+        why: {en: "That arm wants two words, and there are three.", uk: "Та гілка хоче два слова, а їх три."}
+    why: {en: "Only the third arm has three elements, and the first word fits.", uk: "Три елементи має лише третя гілка, і перше слово збігається."}
+  - id: check-where
+    section: 3
     kind: recall
-    prompt: {en: "`publish(self)` returns a published post. What happens to the draft?", uk: "`publish(self)` повертає опублікований допис. Що стає з чернеткою?"}
+    prompt: {en: "Six functions use an e-mail address. Where do you check that it is valid?", uk: "Адресу пошти використовують шість функцій. Де перевіряти, що вона правильна?"}
     choices:
-      - id: gone
+      - id: edge
         correct: true
-        text: {en: "It cannot be used any more", uk: "Нею вже не скористатися"}
-        why: {en: "`self` is taken by value, so using the draft again is E0382.", uk: "`self` береться за значенням, тож повторне використання дає E0382."}
-      - id: both
-        text: {en: "Both exist side by side", uk: "Обидва живуть поруч"}
-        why: {en: "Nothing was cloned.", uk: "Нічого не клонували."}
-      - id: runtime
-        text: {en: "A flag in it is checked later", uk: "Її прапорець перевіряють потім"}
-        why: {en: "The state is in the type, checked while compiling.", uk: "Стан записано в типі, його перевіряють під час компіляції."}
-  - id: non-exhaustive
-    section: 7
-    kind: recall
-    prompt: {en: "Where does `#[non_exhaustive]` on an enum force a `_` arm?", uk: "Де `#[non_exhaustive]` на переліку вимагає гілку `_`?"}
-    choices:
-      - id: other
-        correct: true
-        text: {en: "In other crates", uk: "В інших крейтах"}
-        why: {en: "Inside the defining crate the attribute changes nothing.", uk: "У крейті, де тип визначено, атрибут нічого не змінює."}
-      - id: own
-        text: {en: "Only in its own crate", uk: "Лише у своєму крейті"}
-        why: {en: "That crate knows all the variants.", uk: "Цей крейт знає всі варіанти."}
-      - id: everywhere
-        text: {en: "In every place", uk: "Усюди без винятку"}
-        why: {en: "The defining crate may still list the variants.", uk: "Крейт, що визначає тип, і далі може перелічити варіанти."}
-  - id: two-iterators
-    section: 5
-    kind: apply
-    prompt: {en: "A function returns `impl Iterator`, and its two branches build different iterator types. What fixes E0308?", uk: "Функція повертає `impl Iterator`, а дві її гілки створюють ітератори різних типів. Як виправити E0308?"}
-    choices:
-      - id: box
-        correct: true
-        text: {en: "Return `Box<dyn Iterator<..>>`", uk: "Повернути `Box<dyn Iterator<..>>`"}
-        why: {en: "`impl Trait` means one concrete type; a boxed `dyn` may hold either.", uk: "`impl Trait` означає один конкретний тип; `dyn` у `Box` вмістить будь-який із двох."}
-      - id: generic
-        text: {en: "Add a generic `<I>` to it", uk: "Додати узагальнений `<I>`"}
-        why: {en: "The caller would choose `I`, not the function.", uk: "Тоді `I` обирав би той, хто викликає, а не функція."}
-      - id: clone
-        text: {en: "Clone both iterators", uk: "Клонувати обидва ітератори"}
-        why: {en: "Their types stay different.", uk: "Їхні типи лишаться різними."}
+        text: {en: "Once, where the text comes in and becomes an `Email`", uk: "Один раз, де текст заходить і стає `Email`"}
+        why: {en: "After that the type is the proof, and all six can rely on it.", uk: "Далі доказом є сам тип, і всі шість можуть на нього покластися."}
+      - id: each
+        text: {en: "At the start of each of the six, to be on the safe side", uk: "На початку кожної із шести, щоб було надійніше"}
+        why: {en: "The seventh function will forget it, and the six checks drift apart.", uk: "Сьома функція про це забуде, а шість перевірок із часом розійдуться."}
+      - id: comment
+        text: {en: "Nowhere; a comment says that the text must be valid", uk: "Ніде; коментар каже, що текст має бути правильним"}
+        why: {en: "The compiler does not read comments.", uk: "Компілятор не читає коментарів."}
