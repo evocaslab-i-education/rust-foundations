@@ -10,12 +10,16 @@ pictures:
         Ланцюжок росте зсередини назовні. Метод parse каже «invalid digit». Функція read_value каже, що значення — не число,
         і зберігає ту помилку як причину. Прохід по рядках у read_values додає номер рядка. Функція check додає назву файлу.
         А main друкує всі чотири, починаючи з останньої.
+      ru: >-
+        Цепочка растёт изнутри наружу. Метод parse говорит «invalid digit». Функция read_value говорит, что значение —
+        не число, и хранит ту ошибку как причину. Проход по строкам в read_values добавляет номер строки. Функция
+        check добавляет имя файла. А main печатает все четыре, начиная с последней.
     elements:
-      - {id: parse, shape: terminal, name: {en: "parse:\ndigit", uk: "parse:\nцифра"}}
-      - {id: value, shape: state, name: {en: "read_value:\nvalue", uk: "read_value:\nзначення"}}
-      - {id: line, shape: state, name: {en: "read_values:\nline", uk: "read_values:\nрядок"}}
-      - {id: file, shape: state, name: {en: "check:\nfile", uk: "check:\nфайл"}}
-      - {id: show, shape: terminal, name: {en: "main:\nprints all", uk: "main:\nдрукує все"}}
+      - {id: parse, shape: terminal, name: {en: "parse:\ndigit", uk: "parse:\nцифра", ru: "parse:\nцифра"}}
+      - {id: value, shape: state, name: {en: "read_value:\nvalue", uk: "read_value:\nзначення", ru: "read_value:\nзначение"}}
+      - {id: line, shape: state, name: {en: "read_values:\nline", uk: "read_values:\nрядок", ru: "read_values:\nстрока"}}
+      - {id: file, shape: state, name: {en: "check:\nfile", uk: "check:\nфайл", ru: "check:\nфайл"}}
+      - {id: show, shape: terminal, name: {en: "main:\nprints all", uk: "main:\nдрукує все", ru: "main:\nпечатает всё"}}
     relations:
       - {from: parse, to: value}
       - {from: value, to: line}

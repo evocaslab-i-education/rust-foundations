@@ -1,7 +1,7 @@
 # Rust Foundations
 
-Course materials in Ukrainian and English. The course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in
-`course.yaml` (format `course/1`).
+Course materials in Ukrainian and English, with a Russian translation in the folder that is not on the site yet. The
+course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in `course.yaml` (format `course/1`).
 
 Status: beta
 
@@ -94,6 +94,56 @@ Linux path on a clean Ubuntu; the steps for Windows and macOS were checked again
 
 Then open the block [Intro](blocks/intro/en.md).
 
+## Начните здесь
+
+На русский переведены все уроки, кроме блока «Ваш сервис в контейнере»: он пока есть на украинском и английском. На
+сайте русского текста ещё нет, читайте его в папке курса: в каждой папке `blocks/<id>/` это файл `ru.md`.
+
+Для первого упражнения нужен только Rust: ни Git, ни uv, ни `just`. На Linux загрузка около 315 МБ. Путь для Linux мы
+прошли на чистой Ubuntu; шаги для Windows и macOS сверены с документацией Rust, но не запускались.
+
+1. **Скачайте курс.** На [странице курса](https://github.com/evocaslab-i-education/rust-foundations) нажмите **Code**, затем
+   **Download ZIP**, и распакуйте архив. **Должно быть:** папка `rust-foundations-main` с файлом `course.yaml`. **Если
+   нет:** Windows кладёт одну такую папку в другую; вам нужна та, где лежит `course.yaml`.
+2. **Установите компоновщик** (linker): без него Rust не соберёт ни одной программы.
+
+   | Система | Что сделать |
+   | --- | --- |
+   | Ubuntu | в терминале (Ctrl+Alt+T): `sudo apt install build-essential`; нужен пароль администратора |
+   | macOS | в Terminal: `xcode-select --install` |
+   | Windows | ничего: на шаге 3 установщик Rust сам предложит Visual Studio, согласитесь; это несколько гигабайтов |
+
+   **Должно быть:** в Ubuntu и macOS `cc --version` печатает номер. **Если нет прав администратора:** спросите
+   преподавателя.
+3. **Установите Rust** (если `cargo --version` уже печатает номер, пропустите). В Windows скачайте и запустите
+   `rustup-init.exe` с [официальной страницы](https://rust-lang.org/tools/install/). В macOS и Linux строка сразу
+   запускает скачанный установщик, поэтому адрес должен быть именно `sh.rustup.rs`:
+
+   | Система | Строка |
+   | --- | --- |
+   | macOS | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+   | Linux | `wget -qO- https://sh.rustup.rs \| sh` |
+
+   На вопрос установщика нажмите Enter: подходит обычная установка. Закройте терминал и откройте новый.
+   **Должно быть:** `cargo --version` печатает номер. **Если `cargo` не найден:** закройте все окна терминала или
+   перезагрузите компьютер.
+4. **Перейдите в папку курса:** `cd`, пробел и путь к папке, например `cd ~/Downloads/rust-foundations-main`. В Ubuntu
+   на русском папка называется `~/Загрузки`; в Windows щёлкните папку правой кнопкой, **Copy as path**, и вставьте путь.
+   **Должно быть:** `ls` показывает `course.yaml`. **Если нет:** повторите `cd` с правильной папкой.
+5. **Запустите программу:**
+
+   ```bash
+   cargo run -p intro -- 1200 1340
+   ```
+
+   **Должно быть:** последняя строка `used 140`. **Если ``linker `cc` not found`` или `link.exe`:** вернитесь к шагу 2.
+   **Если `could not find Cargo.toml`:** вернитесь к шагу 4.
+
+Затем откройте блок [«Введение»](blocks/intro/ru.md). После него: [«Основы»](blocks/basics/ru.md),
+[«Владение и память»](blocks/ownership/ru.md), [«Обработка ошибок»](blocks/errors/ru.md),
+[«Первый веб-сервис»](blocks/web-first/ru.md), [«Трейты и типы»](blocks/traits/ru.md) и дальше в порядке пути
+`standard` в конце файла `course.yaml`.
+
 ## Work on the course itself
 
 Install [rustup](https://rustup.rs), [uv](https://docs.astral.sh/uv/getting-started/installation/) and `just`
@@ -149,7 +199,7 @@ The commands are the same on Linux, macOS and Windows. Install once what they us
 | Path | What |
 | --- | --- |
 | `course.yaml` | the course map: blocks and paths |
-| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, quiz, hints and self-check, examples, exercises |
+| `blocks/<id>/` | one atomic block: `uk.md`, `en.md`, `ru.md`, quiz, hints and self-check, examples, exercises |
 | `tools/course*.py` | the structure check, the site with quizzes, repetition and progress, study packs and the changelog; copied from the course template (`.copier-answers.yml` names the commit) |
 
 ## Use with AI agents
