@@ -1,34 +1,7 @@
 format: quiz/1
 questions:
-  - id: collect-first-error
-    section: 2
-    kind: predict
-    type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
-    code: |
-      fn number(word: &str) -> Result<u32, String> {
-          println!("see {word}");
-          word.parse().map_err(|_| format!("bad {word}"))
-      }
-
-      fn main() {
-          let all: Result<Vec<u32>, String> = "1 x 3".split(' ').map(number).collect();
-          println!("{all:?}");
-      }
-    answer: |
-      see 1
-      see x
-      Err("bad x")
-    traps:
-      - answer: |
-          see 1
-          see x
-          see 3
-          Err("bad x")
-        why: {en: "Collecting into a `Result` stops at the first `Err`, so `3` is never read.", uk: "Збирання в `Result` зупиняється на першій `Err`, тож `3` не читається."}
-    why: {en: "The iterator is lazy, and `collect` asks for nothing after the first error.", uk: "Ітератор лінивий, і після першої помилки `collect` більше нічого не просить."}
   - id: missing-from
-    section: 1
+    section: 3
     kind: apply
     type: line
     prompt: {en: "This program fails with E0277, `?` could not convert the error. Which line?", uk: "Ця програма не компілюється з E0277, `?` не може перетворити помилку. Який це рядок?"}
@@ -54,6 +27,78 @@ questions:
         why: {en: "`years` is a `u32`, as promised.", uk: "`years` є `u32`, як і обіцяно."}
       - line: 11
         why: {en: "Calling `age` is fine.", uk: "Виклик `age` правильний."}
+  - id: collect-first-error
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      fn number(word: &str) -> Result<u32, String> {
+          println!("see {word}");
+          word.parse().map_err(|_| format!("bad {word}"))
+      }
+
+      fn main() {
+          let all: Result<Vec<u32>, String> = "1 x 3".split(' ').map(number).collect();
+          println!("{all:?}");
+      }
+    answer: |
+      see 1
+      see x
+      Err("bad x")
+    traps:
+      - answer: |
+          see 1
+          see x
+          see 3
+          Err("bad x")
+        why: {en: "Collecting into a `Result` stops at the first `Err`, so `3` is never read.", uk: "Збирання в `Result` зупиняється на першій `Err`, тож `3` не читається."}
+    why: {en: "The iterator is lazy, and `collect` asks for nothing after the first error.", uk: "Ітератор лінивий, і після першої помилки `collect` більше нічого не просить."}
+  - id: from-attribute
+    section: 3
+    kind: recall
+    prompt: {en: "What does `#[from]` on a field give with `thiserror`?", uk: "Що дає `#[from]` на полі з `thiserror`?"}
+    choices:
+      - id: both
+        correct: true
+        text: {en: "A `From` and the cause", uk: "`From` і причину"}
+        why: {en: "`?` can convert, and `source()` returns that field.", uk: "`?` зможе перетворювати, а `source()` повертатиме це поле."}
+      - id: text
+        text: {en: "The text of the message", uk: "Текст повідомлення"}
+        why: {en: "The text comes from `#[error(...)]`.", uk: "Текст задає `#[error(...)]`."}
+      - id: panic
+        text: {en: "A panic on that error", uk: "Паніку на цій помилці"}
+        why: {en: "Nothing panics here.", uk: "Тут ніщо не панікує."}
+  - id: anyhow-where
+    section: 3
+    kind: recall
+    prompt: {en: "By the common rule, where does `anyhow` belong?", uk: "Де за загальним правилом місце для `anyhow`?"}
+    choices:
+      - id: app
+        correct: true
+        text: {en: "In a program that reports errors", uk: "У програмі, яка повідомляє про помилки"}
+        why: {en: "An application only reports; a library should let callers `match` on a typed error.", uk: "Застосунок лише повідомляє; бібліотека має дати змогу зробити `match` за типом помилки."}
+      - id: lib
+        text: {en: "In a library that other people will call", uk: "У бібліотеці, яку викликатимуть інші люди"}
+        why: {en: "It would force callers to downcast.", uk: "Це змусило б тих, хто викликає, робити downcast."}
+      - id: never
+        text: {en: "Only in tests of the code", uk: "Лише в тестах цього коду"}
+        why: {en: "It is made for ordinary program code.", uk: "Він створений для звичайного коду програм."}
+  - id: context-hides
+    section: 3
+    kind: predict
+    prompt: {en: "You add `context` to an error. Does `downcast_ref` still find the original type?", uk: "Ви додали до помилки `context`. Чи знайде `downcast_ref` початковий тип?"}
+    choices:
+      - id: finds
+        correct: true
+        text: {en: "Yes, the error is still in the chain", uk: "Так, помилка досі в ланцюжку"}
+        why: {en: "The context is one more link on top; nothing is lost.", uk: "Контекст — це ще одна ланка зверху; нічого не губиться."}
+      - id: text
+        text: {en: "No, `context` turns the error into a text", uk: "Ні, `context` робить із помилки текст"}
+        why: {en: "The error itself stays. `map_err` with `format!` would make a text of it.", uk: "Сама помилка лишається. Текст із неї зробив би `map_err` із `format!`."}
+      - id: remove
+        text: {en: "Only after you have removed the context again", uk: "Лише після того, як контекст знову прибрати"}
+        why: {en: "`anyhow` looks under the context by itself.", uk: "`anyhow` сам дивиться під контекст."}
   - id: cause-once
     section: 4
     kind: apply
@@ -69,38 +114,8 @@ questions:
       - id: cause
         text: {en: "Only the text of the cause", uk: "Лише текст причини"}
         why: {en: "Then the reader does not learn what failed here.", uk: "Тоді читач не дізнається, що не вдалося тут."}
-  - id: anyhow-where
-    section: 5
-    kind: recall
-    prompt: {en: "By the common rule, where does `anyhow` belong?", uk: "Де за загальним правилом місце для `anyhow`?"}
-    choices:
-      - id: app
-        correct: true
-        text: {en: "In a program that reports errors", uk: "У програмі, яка повідомляє про помилки"}
-        why: {en: "An application only reports; a library should let callers `match` on a typed error.", uk: "Застосунок лише повідомляє; бібліотека має дати змогу зробити `match` за типом помилки."}
-      - id: lib
-        text: {en: "In a library that other people will call", uk: "У бібліотеці, яку викликатимуть інші люди"}
-        why: {en: "It would force callers to downcast.", uk: "Це змусило б тих, хто викликає, робити downcast."}
-      - id: never
-        text: {en: "Only in tests of the code", uk: "Лише в тестах цього коду"}
-        why: {en: "It is made for ordinary program code.", uk: "Він створений для звичайного коду програм."}
-  - id: from-attribute
-    section: 5
-    kind: recall
-    prompt: {en: "What does `#[from]` on a field give with `thiserror`?", uk: "Що дає `#[from]` на полі з `thiserror`?"}
-    choices:
-      - id: both
-        correct: true
-        text: {en: "A `From` and the cause", uk: "`From` і причину"}
-        why: {en: "`?` can convert, and `source()` returns that field.", uk: "`?` зможе перетворювати, а `source()` повертатиме це поле."}
-      - id: text
-        text: {en: "The text of the message", uk: "Текст повідомлення"}
-        why: {en: "The text comes from `#[error(...)]`.", uk: "Текст задає `#[error(...)]`."}
-      - id: panic
-        text: {en: "A panic on that error", uk: "Паніку на цій помилці"}
-        why: {en: "Nothing panics here.", uk: "Тут ніщо не панікує."}
   - id: exit-101
-    section: 7
+    section: 8
     kind: recall
     prompt: {en: "With which exit code does a panic in the main thread end the program?", uk: "З яким кодом виходу завершує програму паніка в головному потоці?"}
     choices:

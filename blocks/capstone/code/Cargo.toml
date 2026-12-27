@@ -14,5 +14,9 @@ thiserror = "2.0.21"
 name = "capstone"
 path = "src/main.rs"
 
+[[example]]
+name = "skeleton"
+test = true
+
 [lints]
 workspace = true

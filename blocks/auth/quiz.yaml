@@ -1,0 +1,101 @@
+format: quiz/1
+questions:
+  - id: known-but-not-allowed
+    section: 2
+    kind: apply
+    prompt: {en: "A display has a good key that may only read, and it sends a reading. Which status fits?", uk: "Екран має добрий ключ лише для читання й надсилає показник. Який код стану доречний?"}
+    choices:
+      - id: forbidden
+        correct: true
+        text: {en: "403", uk: "403"}
+        why: {en: "The server knows who asks and says no.", uk: "Сервер знає, хто питає, і відмовляє."}
+      - id: unauthorized
+        text: {en: "401", uk: "401"}
+        why: {en: "Despite its name \"Unauthorized\" it means: I do not know who you are.", uk: "Попри назву «Unauthorized», це означає: я не знаю, хто ви."}
+      - id: unprocessable
+        text: {en: "422", uk: "422"}
+        why: {en: "The reading itself is in order.", uk: "Із самим показником усе гаразд."}
+  - id: password-hash
+    section: 3
+    kind: recall
+    prompt: {en: "Why is SHA-256 a poor choice for passwords?", uk: "Чому SHA-256 погано підходить для паролів?"}
+    choices:
+      - id: fast
+        correct: true
+        text: {en: "It is fast, so guessing is cheap", uk: "Він швидкий, тож вгадувати дешево"}
+        why: {en: "A thief tries millions of likely passwords. Argon2 makes each try slow.", uk: "Злодій перебирає мільйони ймовірних паролів. Argon2 робить кожну спробу повільною."}
+      - id: back
+        text: {en: "One can compute the password back from it", uk: "З нього можна обчислити пароль назад"}
+        why: {en: "There is no way back. One guesses forwards.", uk: "Дороги назад немає. Вгадують, ідучи вперед."}
+      - id: short
+        text: {en: "The digest is too short to be different for all", uk: "Відбиток закороткий, щоб в усіх бути різним"}
+        why: {en: "Nobody has ever found two texts with the same SHA-256.", uk: "Двох текстів з однаковим SHA-256 ще ніхто не знайшов."}
+  - id: derived-debug
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    code: |
+      #[derive(Debug)]
+      struct Key(String);
+
+      #[derive(Debug)]
+      struct Device {
+          name: String,
+          key: Key,
+      }
+
+      fn main() {
+          let device = Device { name: "door".to_string(), key: Key("s3".to_string()) };
+          println!("{device:?}");
+      }
+    answer: 'Device { name: "door", key: Key("s3") }'
+    traps:
+      - answer: 'Device { name: "door", key: Key(hidden) }'
+        why: {en: "`hidden` appears only if you write `Debug` for the key by hand.", uk: "`hidden` з'явиться, лише якщо написати `Debug` для ключа вручну."}
+    why: {en: "A derived `Debug` shows every field, the secret too.", uk: "Виведений через derive `Debug` показує всі поля, і таємницю теж."}
+  - id: forgotten-argument
+    section: 4
+    kind: apply
+    prompt: {en: "A new handler `delete_readings` has no `Caller` argument. Who notices?", uk: "Новий обробник `delete_readings` не має аргументу `Caller`. Хто це помітить?"}
+    choices:
+      - id: test
+        correct: true
+        text: {en: "A test that tries every route without a key", uk: "Тест, який пробує кожен маршрут без ключа"}
+        why: {en: "If the new route is on its list, that is.", uk: "Якщо, звісно, новий маршрут є в його списку."}
+      - id: compiler
+        text: {en: "The compiler: the types do not fit", uk: "Компілятор: типи не збігаються"}
+        why: {en: "A handler without a caller is a perfectly good handler, such as `login`.", uk: "Обробник без клієнта цілком правильний, як-от `login`."}
+      - id: axum
+        text: {en: "axum: it answers 401 when no key comes", uk: "axum: він відповідає 401, якщо ключа немає"}
+        why: {en: "axum knows nothing about your keys. Only your extractor does.", uk: "axum нічого не знає про ваші ключі. Знає лише ваш екстрактор."}
+  - id: unknown-name
+    section: 4
+    kind: recall
+    prompt: {en: "Why does the login hash the password even if the name is unknown?", uk: "Навіщо під час входу хешувати пароль, навіть якщо ім'я невідоме?"}
+    choices:
+      - id: time
+        correct: true
+        text: {en: "So that the time gives nothing away", uk: "Щоб нічого не видав час відповіді"}
+        why: {en: "A quick no would mean: there is no such account.", uk: "Швидке «ні» означало б: такого облікового запису немає."}
+      - id: store
+        text: {en: "To store it for a later account", uk: "Щоб зберегти його для майбутнього запису"}
+        why: {en: "The result is thrown away.", uk: "Результат викидають."}
+      - id: slow
+        text: {en: "To slow down people who guess", uk: "Щоб сповільнити тих, хто вгадує"}
+        why: {en: "They can ask many times at once. Against that helps a limit on failed logins.", uk: "Вони можуть питати багато разів водночас. Від цього рятує обмеження невдалих спроб."}
+  - id: where-the-secret
+    section: 5
+    kind: apply
+    prompt: {en: "What may stand in the log after a refused login?", uk: "Що може стояти в журналі після відмови у вході?"}
+    choices:
+      - id: fact
+        correct: true
+        text: {en: "When it was, and that it was refused", uk: "Коли це було й що у вході відмовлено"}
+        why: {en: "That is enough to notice many failures in a row.", uk: "Цього досить, щоб помітити багато невдач поспіль."}
+      - id: password
+        text: {en: "The wrong password: it is wrong anyway", uk: "Хибний пароль: він однаково хибний"}
+        why: {en: "Often it is the right one with a slip, or the one of another site.", uk: "Часто це правильний пароль з однією помилкою або пароль від іншого сайту."}
+      - id: digest
+        text: {en: "The SHA-256 digest of the wrong password", uk: "Відбиток SHA-256 хибного пароля"}
+        why: {en: "It can be guessed quickly, and the password is often almost right.", uk: "Його швидко вгадати, а пароль часто майже правильний."}

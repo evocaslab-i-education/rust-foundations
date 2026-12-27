@@ -2,143 +2,299 @@
 
 > **Спочатку потрібно:** [Ітератори та замикання](../iterators/uk.md).
 
-У блоці «Обробка помилок» ваша програма отримала власний `enum` помилок і передавала їх нагору через `?`. Тут помилки
-вчаться стандартного трейта `Error`: зберігають причину, перетворюються одна на одну, а шаблонний код пишуть два крейти.
-Приклади лежать у [`code/src/main.rs`](code/src/main.rs).
+Тепер квартир три, у кожної свій лічильник і свій файл. Один із файлів пошкоджено. «invalid digit found in string», — каже програма.
+Правда, але де? У якому файлі, у якому рядку?
+
+**Коротко:** кожна частина програми каже лише те, що не вдалося *в неї самої*, і зберігає помилку, яка це спричинила. Разом виходить
+ланцюжок, від файлу аж до цифри.
+
+**Нове тут:** трейт `Error` з методом `source`, `From` і `?`, крейти `thiserror` та `anyhow`, `downcast_ref`.
+
+## 1. Запустіть
 
 ```bash
-cargo run -p errors-deep
-cargo test -p errors-deep
+cd blocks/errors-deep/code/data
+cargo run -p errors-deep -- flat-1.txt flat-2.txt flat-3.txt
 ```
 
-## `From` і `?`
-
-```rust
-fn total(a: &str, b: &str) -> Result<i64, std::num::ParseIntError> {
-    Ok(a.parse::<i64>()? + b.parse::<i64>()?)
-}
+```text
+flat-1.txt: 3 readings
+error: flat-2.txt is damaged: line 2 is wrong: the value is not a number: invalid digit found in string
+error: cannot read flat-3.txt: No such file or directory (os error 2)
+  is the name right?
 ```
 
-Перед поверненням `?` перетворює помилку через `From::from`, тож реалізація `From` дозволяє одній функції зібрати кілька
-типів помилок. Коли її немає, буде E0277 («`?` couldn't convert the error»).
+А тепер відкрийте `flat-2.txt` і знайдіть помилку. Де шукати, ви знаєте, та придивіться уважно.
 
-## Ще два помічники
+## 2. Передбачте
 
-`ok_or_else` перетворює `Option` на `Result`, як і `ok_or`, але створює помилку лише тоді, коли значення немає: беріть
-його, коли створення чогось коштує, як `format!`. А `collect` уміє зібрати ітератор результатів в один
-`Result<Vec<_>, _>`: він зупиняється на першому `Err`.
+Друге повідомлення має чотири частини, розділені двокрапками. Їх написали чотири місця програми, і жодне не знає про решту. Котре з
+них знає назву файлу? Котре — номер рядка? І хто каже «invalid digit»?
+
+<details>
+<summary>Відповіді</summary>
+
+| Частина | Хто це каже |
+| --- | --- |
+| `flat-2.txt is damaged` | функція, яка відкриває файл |
+| `line 2 is wrong` | прохід по рядках |
+| `the value is not a number` | функція, яка читає один рядок |
+| `invalid digit found in string` | `parse` зі стандартної бібліотеки |
+
+А помилка ось у чому: останній знак у `35l` — це літера, мала L, а не цифра 1.
+
+</details>
+
+## 3. Зберіть
+
+Створіть невеликий пакет: `cargo new flats`.
+
+### Крок 1: помилка з причиною, вручну
 
 ```rust
-fn key(line: &str) -> Result<&str, String> {
-    let (key, _) = line.split_once('=').ok_or_else(|| format!("no `=` in {line}"))?;
-    Ok(key)
-}
+use std::error::Error;
+use std::fmt;
+use std::num::ParseIntError;
 
-fn quantities(text: &str) -> Result<Vec<u32>, QuantityError> {
-    text.split_whitespace().map(parse_quantity).collect()
-}
-```
-
-`QuantityError` та `parse_quantity` узято з прикладів нижче.
-
-## Власний тип помилки
-
-У бібліотеці зазвичай є `enum` з варіантом на кожен спосіб невдачі, щоб код, який викликає, міг зробити `match`. Він реалізує
-`Debug`, `Display` та `std::error::Error`.
-
-```rust
+/// Why one line is not a reading.
 #[derive(Debug)]
-enum AgeError { NotANumber(ParseIntError), TooBig(u32) }
-impl std::fmt::Display for AgeError { /* коротке повідомлення з малої літери, без крапки */ }
-impl std::error::Error for AgeError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> { /* причина */ }
+enum ReadingError {
+    TwoWords,
+    Value(ParseIntError),
 }
-```
 
-## Ланцюжок причин (cause chain)
-
-`source()` повертає помилку, яка спричинила цю. Добра помилка каже, що сталося на її рівні, а причину лишає
-`source`; звіт проходить ланцюжком і друкує «cannot load settings: bad port: the port is empty». Не вставляйте текст
-причини ще й у `Display`, інакше він з'явиться двічі.
-
-> Коли доставка не приїхала, замовник бачить короткий підсумок «посилку не доставлено», диспетчер відкриває причину
-> глибше — «кур'єр не зміг під'їхати», а під нею першопричину — «вулицю перекрили на ремонт». Кожен рівень записує
-> лише своє і лишає решту для `source()`, тому звіт складає повний ланцюжок без повторів. Де порівняння не працює:
-> люди по дорозі переказують деталі по-своєму, а `Error::source()` зберігає кожну вихідну помилку незмінною, тож її
-> можна й надрукувати цілком, і перевірити за типом через `downcast_ref`.
-
-## `thiserror` і `anyhow`
-
-[`thiserror`](https://docs.rs/thiserror) пише шаблонний код для власних типів:
-
-```rust
-#[derive(Debug, thiserror::Error)]
-enum QuantityError {
-    #[error("the quantity is not a number")]
-    NotANumber(#[from] ParseIntError),   // From і причина (source)
-    #[error("the quantity must be above zero")]
-    Zero,
+impl fmt::Display for ReadingError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ReadingError::TwoWords => f.write_str("a day and a value are needed"),
+            ReadingError::Value(_) => f.write_str("the value is not a number"),
+        }
+    }
 }
-```
 
-Поле з назвою `source` або з `#[source]` чи `#[from]` стає причиною.
-
-[`anyhow`](https://docs.rs/anyhow) є єдиним типом помилки для **застосунків**, які лише повідомляють про помилки.
-Будь-який `std::error::Error`, що є `Send + Sync + 'static`, перетворюється на `anyhow::Error` через `?`. Додавайте, що ви робили, через `context`
-чи `with_context` (замикання виконується лише при невдачі), виходьте достроково через `bail!` та `ensure!`,
-друкуйте з `{:#}` в один рядок або з `{:?}` зі списком причин, а певний тип шукайте через `downcast_ref`.
-
-Поширене правило: бібліотеки повертають типізовану помилку (часто з `thiserror`), бінарні програми беруть `anyhow`.
-Бібліотека, що повертає `anyhow::Error`, змушує код, який її викликає, робити downcast.
-
-## Коли панікувати
-
-Паніка призначена для помилок у коді (bugs): порушений інваріант, індекс, який «не може» вийти за межі. Очікувані невдачі, як-от відсутній
-файл чи хибні дані — це `Result`. `unwrap()` і `expect("чому це не може не вдатися")` панікують на `Err`; у тестах та
-малих прикладах це нормально, а в логіці програми беріть `?`. `Box<dyn Error>` є швидкою заміною `anyhow` без
-помічників для контексту.
-
-## Коди виходу
-
-Програма повідомляє про успіх кодом виходу 0. `fn main() -> Result<(), E>` друкує `Err` через `Debug` і завершується
-з кодом 1. Паніка в головному потоці дає код 101. Щоб обрати код самому, поверніть `std::process::ExitCode`:
-
-```rust
-fn main() -> std::process::ExitCode {
-    match run() {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            eprintln!("error: {error:#}");   // помилки йдуть у стандартний потік помилок
-            ExitCode::from(2)
+impl Error for ReadingError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            ReadingError::TwoWords => None,
+            ReadingError::Value(cause) => Some(cause),
         }
     }
 }
 ```
 
-`std::process::exit` теж завершує програму, але не виконує деструктори, тож буферизовані дані можуть загубитися.
+- **`Display` — це повідомлення для людей.** Одне коротке речення з малої літери й без крапки, бо воно може опинитися посеред
+  ланцюжка.
+- **`Error` робить із типу помилку, з якою вміють працювати інші.** Він вимагає `Debug` і `Display`. Його метод `source` віддає причину,
+  якщо вона є. `dyn Error` ви знаєте з трейтів: якийсь тип, що вміє все, що обіцяє `Error`.
+- Повідомлення `Value` про причину не згадує. Хто друкує ланцюжок, візьме її з `source`.
 
-## Помилки, які вам трапляться, і що вони означають
+### Крок 2: `?` уміє перетворювати
 
-- E0277 «`?` couldn't convert the error to ...»: немає `From` з наявної помилки в ту, яку повертає функція. Додайте
-  його, скористайтеся `#[from]` або `map_err`.
-- E0277 «the `?` operator can only be used in a function that returns `Result` or `Option`»: дайте функції, і `main`
-  також, тип результату `Result`.
-- Попередження «unused `Result` that must be used»: обробіть результат або напишіть `let _ = ...` і поясніть, чому
-  його можна проігнорувати.
-- Помилка не переходить в інший потік: `Box<dyn Error>` не є `Send`. Пишіть
-  `Box<dyn Error + Send + Sync>`; `anyhow::Error` уже вимагає обох.
+```rust
+impl From<ParseIntError> for ReadingError {
+    fn from(cause: ParseIntError) -> ReadingError {
+        ReadingError::Value(cause)
+    }
+}
 
-## Повідомлення, з якими можна щось зробити
+/// The value of a line such as `2026-01-04 1200`.
+fn read_value(line: &str) -> Result<u32, ReadingError> {
+    let (_day, value) = line.split_once(' ').ok_or(ReadingError::TwoWords)?;
+    let value = value.parse::<u32>()?;
+    Ok(value)
+}
+```
 
-Кажіть, що не вдалося і з чим: файл, ключ, рядок. Не вставляйте в повідомлення паролі, токени чи цілі вхідні файли,
-бо повідомлення потрапляють у журнали. Обробляйте помилку один раз: або поверніть її, або повідомте, а не те й інше.
+`?` ви знаєте: на `Err` він виходить із функції. Але він робить ще одне: викликає для помилки `From::from`. `parse` повертає
+`ParseIntError`, функція обіцяє `ReadingError`, а ваш `From` веде від одного до другого. Без нього довелося б писати
+`.map_err(ReadingError::Value)?`, як ви робили досі.
 
-## Вправи
+```bash
+cargo run -p errors-deep --example step1
+```
 
-Розв'яжіть сім задач у [`code/src/lib.rs`](code/src/lib.rs): замініть кожен `todo!()`. Потім запустіть:
+```text
+1200
+a day and a value are needed
+the value is not a number
+  because: invalid digit found in string
+```
+
+### Крок 3: нехай це пише крейт
+
+Тридцять рядків на два випадки, і вигляд у них завжди той самий. Для цього є `thiserror`:
+
+```bash
+cargo add thiserror@2.0.21
+```
+
+```rust
+/// Why one line is not a reading.
+#[derive(Debug, thiserror::Error)]
+enum ReadingError {
+    #[error("a day and a value are needed")]
+    TwoWords,
+    #[error("the value is not a number")]
+    Value(#[from] ParseIntError),
+}
+```
+
+Це той самий тип, що й раніше. З `#[error("...")]` виходить `Display`, а з `#[from]` — одразу і `From`, і `source`.
+
+Наступний рівень додає те, що знає лише він, — номер рядка:
+
+```rust
+/// Which line is not a reading.
+#[derive(Debug, thiserror::Error)]
+#[error("line {line} is wrong")]
+struct LineError {
+    line: usize,
+    source: ReadingError,
+}
+```
+
+Поле з назвою `source` стає причиною без жодного атрибута. `#[from]` тут не підійшов би: сам `ReadingError` номера рядка не знає, тож
+ніхто не зробить із нього `LineError` автоматично. Для цього є `map_err`:
+
+```rust
+/// All values of a text.
+fn read_values(text: &str) -> Result<Vec<u32>, LineError> {
+    text.lines()
+        .enumerate()
+        .map(|(index, line)| {
+            read_value(line).map_err(|source| LineError {
+                line: index + 1,
+                source,
+            })
+        })
+        .collect()
+}
+```
+
+`collect` робить із багатьох `Result` один. На першому `Err` він зупиняється.
+
+### Крок 4: `anyhow` для програми
+
+`check` може не впоратися двома способами: з `io::Error` і з `LineError`. Можна було б написати третій enum. Але тут ніхто не питає, який
+це випадок, помилку лише показують. Для цього є `anyhow`:
+
+```bash
+cargo add anyhow@1.0.105
+```
+
+```rust
+use anyhow::Context;
+
+fn check(path: &str) -> anyhow::Result<usize> {
+    let text = fs::read_to_string(path).with_context(|| format!("cannot read {path}"))?;
+    let values = read_values(&text).with_context(|| format!("{path} is damaged"))?;
+    Ok(values.len())
+}
+```
+
+- `anyhow::Error` приймає будь-яку помилку, яка реалізує `Error` і може перейти в інший потік. `anyhow::Result<usize>` — це коротко
+  `Result<usize, anyhow::Error>`.
+- `with_context` додає нову ланку на початок ланцюжка. Замикання працює, лише коли щось не вдалося.
+
+```rust
+/// 2: a file is damaged. 1: the system failed.
+fn code_for(error: &anyhow::Error) -> u8 {
+    if error.downcast_ref::<LineError>().is_some() {
+        2
+    } else {
+        1
+    }
+}
+
+fn main() -> ExitCode {
+    let mut worst = 0;
+    for path in env::args().skip(1) {
+        match check(&path) {
+            Ok(count) => println!("{path}: {count} readings"),
+            Err(error) => {
+                eprintln!("error: {error:#}");
+                if let Some(cause) = error.downcast_ref::<io::Error>()
+                    && cause.kind() == io::ErrorKind::NotFound
+                {
+                    eprintln!("  is the name right?");
+                }
+                worst = worst.max(code_for(&error));
+            }
+        }
+    }
+    ExitCode::from(worst)
+}
+```
+
+`{error}` друкує лише верхнє повідомлення, `{error:#}` — весь ланцюжок. `downcast_ref` шукає в ньому певний тип, і доданий зверху
+контекст йому не заважає. Тож програма й далі відрізняє пошкоджені дані (2) від збою системи (1).
+
+[Хто додає яку частину повідомлення](pictures.yaml#chain)
+
+**Що коли брати?** Якщо той, хто викликає, може захотіти зробити `match`, повертайте власний enum, за бажання з `thiserror`. Так є майже
+в кожній бібліотеці. Якщо помилку лише покажуть, як у `main` і поруч із ним, беріть `anyhow`.
+
+> Посилка не приїхала. Магазин каже: «доставка не вдалася». Диспетчерська каже: «машина не дісталася вулиці». Водій каже: «дорогу
+> перекрито». Кожен розповідає лише своє, а разом зрозуміло, що робити. Де порівняння не працює: люди переказують і дорогою щось
+> змінюють. А `source` передає саму початкову помилку, тож програма ще може подивитися на її тип.
+
+## 4. Зламайте
+
+**Скажіть причину двічі.** Змініть повідомлення на `#[error("the value is not a number: {0}")]`:
+
+```text
+error: flat-2.txt is damaged: line 2 is wrong: the value is not a number: invalid digit found in string: invalid digit found in string
+```
+
+Місце причини або в повідомленні, або в `source`, але ніколи не в обох.
+
+**Забудьте дорогу.** Приберіть `#[from]`:
+
+```text
+error[E0277]: `?` couldn't convert the error to `ReadingError`
+...
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+```
+
+Компілятор шукав `From` і не знайшов. Виходів два: `#[from]` або `map_err` саме в цьому місці.
+
+**Покажіть замало.** У `main` напишіть `{error}` замість `{error:#}`:
+
+```text
+error: flat-2.txt is damaged
+```
+
+Усе на місці, тільки ніхто цього не бачить. Якщо повідомлення колись скаже вам замало, спершу подивіться, як його друкують.
+
+## Короткі правила
+
+- Кожен рівень каже, що не вдалося *в нього* і з чим: файл, рядок, ключ.
+- Причина йде в `source`, а не ще й у повідомлення.
+- Власний enum там, де той, хто викликає, вирішує; `anyhow` там, де помилку лише показують.
+- Помилку або передають далі, або повідомляють. Хто робить і те, і те, той пише в журнал одне й те саме двічі.
+- Жодних паролів і цілих файлів у повідомленнях: вони потрапляють у журнали.
+- `Result` — для того, що може статися (немає файлу, хибні дані), паніка — для того, чого статися не мало (помилка в самій програмі).
+
+## 5. Ваша черга
+
+Сім задач у [`code/src/lib.rs`](code/src/lib.rs): прочитати порт, віддати його причину, додати числа з рядків, надрукувати ланцюжок,
+прочитати налаштування, додати до них контекст і вибрати код виходу.
 
 ```bash
 cargo test -p errors-deep -- --ignored
 ```
 
-Застрягли? Є [підказки](hints.uk.md), а наприкінці [самоперевірка](self-check.uk.md).
+Застрягли? Є [підказки](hints.uk.md); відкривайте по одній.
+
+## 6. Перевірте себе
+
+[Самоперевірка](self-check.uk.md).
+
+## 7. Глибше
+
+- `fn main() -> anyhow::Result<()>` теж працює. Тоді помилку буде надруковано з усіма причинами одна під одною, а код виходу буде 1.
+  Паніка дає 101.
+- `ok_or_else(|| ...)` — це `ok_or` для помилок, створення яких чогось коштує, наприклад із `format!`.
+- `bail!("...")` виходить із функції з помилкою `anyhow`, `ensure!(умова, "...")` робить це, якщо умова не справджується.
+- `Box<dyn Error>` теж уміщає будь-яку помилку, без крейта, але й без `context`. Для потоків пишіть `Box<dyn Error + Send + Sync>`.
+- `std::process::exit` завершує програму одразу, нічого не прибравши. Краще повертайте з `main` значення `ExitCode`.

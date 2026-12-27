@@ -1,7 +1,7 @@
 format: quiz/1
 questions:
   - id: parse-apply
-    section: 1
+    section: 3
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
@@ -37,7 +37,7 @@ questions:
         why: {en: "`add x` is not a request, and the program says so.", uk: "`add x` не є запитом, і програма про це каже."}
     why: {en: "`parse` turns text into a typed request; bad input becomes `None`, not a panic.", uk: "`parse` перетворює текст на типізований запит; хибні дані стають `None`, а не панікою."}
   - id: unwrap-input
-    section: 2
+    section: 6
     kind: apply
     type: line
     prompt: {en: "Which line breaks the requirement for data from outside?", uk: "Який рядок порушує вимогу щодо даних ззовні?"}
@@ -57,7 +57,7 @@ questions:
       - line: 5
         why: {en: "Printing a checked number is fine.", uk: "Друкувати перевірене число можна."}
   - id: apply-pure
-    section: 1
+    section: 3
     kind: recall
     prompt: {en: "In the shape of the example, which part does no input or output?", uk: "Яка частина в будові прикладу не робить вводу-виводу?"}
     choices:
@@ -72,7 +72,7 @@ questions:
         text: {en: "`main`, the entry", uk: "`main`, точка входу"}
         why: {en: "It connects the program to the real input and output.", uk: "Вона під'єднує програму до справжнього вводу-виводу."}
   - id: walking-skeleton
-    section: 1
+    section: 3
     kind: apply
     prompt: {en: "What do you build first in your project?", uk: "Що зробити в проєкті насамперед?"}
     choices:
@@ -101,3 +101,18 @@ questions:
       - id: lines
         text: {en: "Count the lines of the test", uk: "Порахувати рядки тесту"}
         why: {en: "Length is no sign of what is checked.", uk: "Довжина не свідчить про те, що перевірено."}
+  - id: swallowed-error
+    section: 4
+    kind: apply
+    prompt: {en: "The data file is damaged. What should a program do that was asked to add one entry?", uk: "Файл із даними пошкоджено. Що має зробити програма, яку попросили додати один запис?"}
+    choices:
+      - id: refuse
+        correct: true
+        text: {en: "Say so and leave the file alone", uk: "Сказати про це й не чіпати файл"}
+        why: {en: "Perhaps the rest can still be rescued by hand.", uk: "Можливо, решту ще вдасться врятувати вручну."}
+      - id: empty
+        text: {en: "Start with an empty list, so that the user can go on", uk: "Почати з порожнього списку, щоб людина могла працювати далі"}
+        why: {en: "With the next save the old data is gone for good.", uk: "З наступним збереженням старі дані зникнуть назавжди."}
+      - id: panic
+        text: {en: "`unwrap`: it is broken anyway", uk: "`unwrap`: однаково все зламано"}
+        why: {en: "The file would survive, but the user would not learn which file and why.", uk: "Файл уцілів би, але людина не дізналася б, який файл і чому."}

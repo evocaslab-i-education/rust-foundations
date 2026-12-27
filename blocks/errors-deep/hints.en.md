@@ -57,7 +57,8 @@ The result needs the line number, so count the lines as you walk them.
 ### Hint 3
 
 Either a `while let` loop, or `std::iter::successors`, which builds an iterator from a first item and a rule for the
-next one. What are these two here?
+next one. What are these two here? If the compiler complains about lifetimes, write the closure as `|&link| ...`: then it
+works with the error itself and not with a reference to the reference.
 
 ## Exercise 5: `parse_config`
 

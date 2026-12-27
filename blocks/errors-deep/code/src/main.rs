@@ -1,178 +1,128 @@
-//! Examples of the errors-deep block: run them with `cargo run -p errors-deep`.
+//! Checks the files of several meters and says which one is wrong, where, and why.
+//!
+//! Run it with `cargo run -p errors-deep -- <file>...`.
 
-use std::error::Error;
-use std::fmt;
+use std::env;
+use std::fs;
+use std::io;
 use std::num::ParseIntError;
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::Context;
 
-/// A custom error written by hand: `Debug`, `Display` and `Error`.
-#[derive(Debug)]
-enum AgeError {
-    NotANumber(ParseIntError),
-    TooBig(u32),
-}
-
-impl fmt::Display for AgeError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            AgeError::NotANumber(_) => write!(f, "the age is not a number"),
-            AgeError::TooBig(age) => write!(f, "{age} is too old"),
-        }
-    }
-}
-
-impl Error for AgeError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        match self {
-            AgeError::NotANumber(cause) => Some(cause),
-            AgeError::TooBig(_) => None,
-        }
-    }
-}
-
-/// `From` is what lets `?` turn a `ParseIntError` into an `AgeError`.
-impl From<ParseIntError> for AgeError {
-    fn from(cause: ParseIntError) -> Self {
-        AgeError::NotANumber(cause)
-    }
-}
-
-fn parse_age(text: &str) -> Result<u32, AgeError> {
-    let age: u32 = text.trim().parse()?;
-    if age > 130 {
-        return Err(AgeError::TooBig(age));
-    }
-    Ok(age)
-}
-
-/// The same kind of error, derived with `thiserror`.
+/// Why one line is not a reading.
 #[derive(Debug, thiserror::Error)]
-enum QuantityError {
-    #[error("the quantity is not a number")]
-    NotANumber(#[from] ParseIntError),
-    #[error("the quantity must be above zero")]
-    Zero,
+enum ReadingError {
+    #[error("a day and a value are needed")]
+    TwoWords,
+    #[error("the value is not a number")]
+    Value(#[from] ParseIntError),
 }
 
-fn parse_quantity(text: &str) -> Result<u32, QuantityError> {
-    match text.parse()? {
-        0 => Err(QuantityError::Zero),
-        quantity => Ok(quantity),
-    }
+/// Which line is not a reading.
+#[derive(Debug, thiserror::Error)]
+#[error("line {line} is wrong")]
+struct LineError {
+    line: usize,
+    source: ReadingError,
 }
 
-/// `ok_or_else` builds the message only when there is no `=`.
-fn key(line: &str) -> std::result::Result<&str, String> {
-    let (key, _) = line
-        .split_once('=')
-        .ok_or_else(|| format!("no `=` in {line}"))?;
-    Ok(key)
+/// The value of a line such as `2026-01-04 1200`.
+fn read_value(line: &str) -> Result<u32, ReadingError> {
+    let (_day, value) = line.split_once(' ').ok_or(ReadingError::TwoWords)?;
+    let value = value.parse::<u32>()?;
+    Ok(value)
 }
 
-/// `collect` stops at the first error.
-fn quantities(text: &str) -> std::result::Result<Vec<u32>, QuantityError> {
-    text.split_whitespace().map(parse_quantity).collect()
-}
-
-/// The messages of an error and of all its causes.
-fn chain(error: &dyn Error) -> Vec<String> {
-    std::iter::successors(Some(error), |current| (*current).source())
-        .map(ToString::to_string)
+/// All values of a text.
+fn read_values(text: &str) -> Result<Vec<u32>, LineError> {
+    text.lines()
+        .enumerate()
+        .map(|(index, line)| {
+            read_value(line).map_err(|source| LineError {
+                line: index + 1,
+                source,
+            })
+        })
         .collect()
 }
 
-/// In an application `anyhow` collects errors of any type and adds context.
-fn order(text: &str) -> Result<u32> {
-    let (count, item) = text.split_once(' ').context("expected `<count> <item>`")?;
-    let count = parse_quantity(count).with_context(|| format!("bad order for {item}"))?;
-    ensure!(count <= 10, "at most 10 {item} per order");
-    if item.is_empty() {
-        bail!("no item named");
-    }
-    Ok(count)
+fn check(path: &str) -> anyhow::Result<usize> {
+    let text = fs::read_to_string(path).with_context(|| format!("cannot read {path}"))?;
+    let values = read_values(&text).with_context(|| format!("{path} is damaged"))?;
+    Ok(values.len())
 }
 
-fn run(input: &str) -> Result<()> {
-    let count = order(input)?;
-    println!("ordered {count}");
-    Ok(())
+/// 2: a file is damaged. 1: the system failed.
+fn code_for(error: &anyhow::Error) -> u8 {
+    if error.downcast_ref::<LineError>().is_some() {
+        2
+    } else {
+        1
+    }
 }
 
 fn main() -> ExitCode {
-    println!("{:?} {:?}", key("port=80"), quantities("1 2"));
-    match parse_age("17") {
-        Ok(age) => println!("age {age}"),
-        Err(error) => println!("{error}"),
-    }
-    if let Err(error) = parse_age("x") {
-        println!("{:?}", chain(&error));
-    }
-    if let Err(error) = run("0 tea") {
-        // `{:#}` prints the context and all causes on one line.
-        println!("error: {error:#}");
-    }
-    match run("2 tea") {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            eprintln!("error: {error:#}");
-            ExitCode::FAILURE
+    let mut worst = 0;
+    for path in env::args().skip(1) {
+        match check(&path) {
+            Ok(count) => println!("{path}: {count} readings"),
+            Err(error) => {
+                eprintln!("error: {error:#}");
+                if let Some(cause) = error.downcast_ref::<io::Error>()
+                    && cause.kind() == io::ErrorKind::NotFound
+                {
+                    eprintln!("  is the name right?");
+                }
+                worst = worst.max(code_for(&error));
+            }
         }
     }
+    ExitCode::from(worst)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{AgeError, chain, key, order, parse_age, parse_quantity, quantities, run};
+    use std::error::Error;
+
+    use super::{check, code_for, read_values};
 
     #[test]
-    fn custom_error_variants() {
-        assert!(matches!(parse_age("200"), Err(AgeError::TooBig(200))));
-        assert!(matches!(parse_age("x"), Err(AgeError::NotANumber(_))));
-        assert!(parse_age(" 5 ").is_ok_and(|age| age == 5));
+    fn a_damaged_line_keeps_the_whole_chain() {
+        let error = read_values("a 1\nb x\n").expect_err("line 2 is damaged");
+        assert_eq!(error.to_string(), "line 2 is wrong");
+        let reading = error.source().expect("the reading");
+        assert_eq!(reading.to_string(), "the value is not a number");
+        let number = reading.source().expect("the number");
+        assert_eq!(number.to_string(), "invalid digit found in string");
+        assert!(number.source().is_none());
     }
 
     #[test]
-    fn chain_keeps_the_cause() {
-        let messages = parse_age("x").map_err(|error| chain(&error));
-        assert_eq!(
-            messages,
-            Err(vec![
-                String::from("the age is not a number"),
-                String::from("invalid digit found in string"),
-            ])
+    fn a_missing_word_has_no_cause() {
+        let error = read_values("a\n").expect_err("one word");
+        assert!(
+            error
+                .source()
+                .is_some_and(|reading| reading.source().is_none())
         );
     }
 
     #[test]
-    fn derived_error_messages() {
-        let message = parse_quantity("0").map_err(|error| error.to_string());
-        assert_eq!(
-            message,
-            Err(String::from("the quantity must be above zero"))
-        );
+    fn a_missing_file_is_the_fault_of_the_system() {
+        let error = check("no-such-file.txt").expect_err("no file");
+        assert_eq!(error.to_string(), "cannot read no-such-file.txt");
+        assert_eq!(code_for(&error), 1);
     }
 
     #[test]
-    fn helpers() {
-        assert_eq!(key("port=80"), Ok("port"));
-        assert_eq!(key("port"), Err(String::from("no `=` in port")));
-        assert!(quantities("1 2").is_ok_and(|all| all == [1, 2]));
-        assert!(quantities("1 0 x").is_err());
-    }
-
-    #[test]
-    fn anyhow_adds_context() {
-        let message = order("0 tea").map_err(|error| format!("{error:#}"));
+    fn context_does_not_hide_the_type() {
+        let error = read_values("a\n").expect_err("one word");
+        let error = anyhow::Error::new(error).context("flat.txt is damaged");
         assert_eq!(
-            message,
-            Err(String::from(
-                "bad order for tea: the quantity must be above zero"
-            ))
+            format!("{error:#}"),
+            "flat.txt is damaged: line 1 is wrong: a day and a value are needed"
         );
-        assert!(order("tea").is_err());
-        assert!(order("11 tea").is_err());
-        assert!(run("2 tea").is_ok());
+        assert_eq!(code_for(&error), 2);
     }
 }

@@ -1,7 +1,7 @@
 format: quiz/1
 questions:
   - id: missing-lifetime
-    section: 1
+    section: 4
     kind: apply
     type: line
     prompt: {en: "This program fails with E0106, missing lifetime specifier. Which line needs a lifetime?", uk: "Ця програма не компілюється з E0106, missing lifetime specifier. Якому рядку потрібен час життя?"}
@@ -22,7 +22,7 @@ questions:
       - line: 6
         why: {en: "String literals live for the whole program.", uk: "Рядкові літерали живуть увесь час роботи програми."}
   - id: rc-count
-    section: 2
+    section: 3
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
@@ -46,7 +46,7 @@ questions:
         why: {en: "Dropping an owner lowers the counter.", uk: "Коли власник зникає, лічильник зменшується."}
     why: {en: "`Rc::clone` only adds to the counter; the string is not copied.", uk: "`Rc::clone` лише збільшує лічильник; рядок не копіюється."}
   - id: refcell-twice
-    section: 3
+    section: 4
     kind: predict
     prompt: {en: "What happens to `cell: RefCell<i32>` after `let a = cell.borrow_mut(); let b = cell.borrow_mut();`?", uk: "Що станеться з `cell: RefCell<i32>` після `let a = cell.borrow_mut(); let b = cell.borrow_mut();`?"}
     choices:
@@ -61,7 +61,7 @@ questions:
         text: {en: "The second call waits", uk: "Другий виклик чекає"}
         why: {en: "Waiting is what a lock such as `Mutex` does.", uk: "Чекає замок, як-от `Mutex`."}
   - id: cow-when
-    section: 4
+    section: 3
     kind: apply
     prompt: {en: "A function usually returns its input unchanged and sometimes has to change it. Which return type avoids needless allocation?", uk: "Функція зазвичай повертає вхід без змін, а інколи мусить його змінити. Який тип результату не виділяє пам'ять даремно?"}
     choices:
@@ -76,7 +76,7 @@ questions:
         text: {en: "`&'a str`", uk: "`&'a str`"}
         why: {en: "A changed text is new and has no owner to borrow from.", uk: "Змінений текст новий, і позичати його нема в кого."}
   - id: as-cuts
-    section: 5
+    section: 8
     kind: predict
     type: output
     prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
@@ -96,7 +96,7 @@ questions:
         why: {en: "`as` does not stop at the largest value; it drops the higher bits.", uk: "`as` не зупиняється на найбільшому значенні, а відкидає старші біти."}
     why: {en: "`as` silently cuts 258 to 2; `try_from` reports that it does not fit.", uk: "`as` мовчки обрізає 258 до 2; `try_from` повідомляє, що число не вміщується."}
   - id: rc-threads
-    section: 2
+    section: 5
     kind: recall
     prompt: {en: "Which type gives shared ownership of a value across threads?", uk: "Який тип дає спільне володіння значенням між потоками?"}
     choices:
@@ -110,3 +110,18 @@ questions:
       - id: box
         text: {en: "`Box<T>`", uk: "`Box<T>`"}
         why: {en: "A box has a single owner.", uk: "У `Box` лише один власник."}
+  - id: lifetime-longer
+    section: 3
+    kind: apply
+    prompt: {en: "A function makes a `String` and wants to return a `&str` of it. The compiler refuses (E0515). What helps?", uk: "Функція створює `String` і хоче повернути `&str` на нього. Компілятор відмовляє (E0515). Що допоможе?"}
+    choices:
+      - id: owned
+        correct: true
+        text: {en: "Return the `String` itself", uk: "Повернути сам `String`"}
+        why: {en: "Then the caller becomes the owner, and the text stays.", uk: "Тоді власником стає той, хто викликав, і текст лишається."}
+      - id: lifetime
+        text: {en: "Give the function a lifetime `<'a>` and return `&'a str`", uk: "Дати функції час життя `<'a>` і повернути `&'a str`"}
+        why: {en: "A lifetime makes nothing live longer. The text is still gone when the function ends.", uk: "Час життя нічого не подовжує. Текст однаково зникне разом із функцією."}
+      - id: rc
+        text: {en: "Put the reference into an `Rc`", uk: "Покласти посилання в `Rc`"}
+        why: {en: "The `Rc` would own the reference, not the text it points to.", uk: "`Rc` володів би посиланням, а не текстом, на який воно показує."}

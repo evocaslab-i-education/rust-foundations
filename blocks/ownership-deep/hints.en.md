@@ -45,7 +45,11 @@ the original number in it.
 
 ### Hint 2
 
-The vector stores `String`, and you have a `&str`: make an owned text. Let the borrow end with the statement.
+The vector stores `String`, and you have a `&str`: make an owned text.
+
+### Hint 3
+
+Ask for the last line and write through the same `borrow_mut()`. A second borrow while the first is still held panics.
 
 ## Exercise 5: `Chain::sum`
 
@@ -56,3 +60,27 @@ The vector stores `String`, and you have a `&str`: make an owned text. Let the b
 ### Hint 2
 
 The rest of the chain is a `Chain` too, inside a box, and it has the same method.
+
+## Exercise 6: `next_word`
+
+### Hint 1
+
+`rest` always holds what has not been handed out yet. What has to be removed from its front before a word can begin?
+
+### Hint 2
+
+Find the next space. If there is none, the word goes to the end of the text. `split_at` gives both parts without copying.
+
+### Hint 3
+
+Copy the reference out first: `let text = self.rest;` has the lifetime of the text and not that of `self`.
+
+## Exercise 7: `house`
+
+### Hint 1
+
+`Rc::new` would make a new price. What gives one more owner to the price that is there?
+
+### Hint 2
+
+`map` over the numbers, and inside it make one more owner for each tenant. The closure gets `&u32`, the field wants `u32`.

@@ -38,21 +38,22 @@ Decide first whether there is room. When there is none, nothing may change, the 
 
 `last_number` remembers what was given out, even when the queue is empty again.
 
-## Exercise 4: `take_next`
+## Exercise 4: `health_status`
 
 ### Hint 1
 
-First in, first out: which end did `issue` add to?
+For one of the two checks the answer never depends on `health`. Which one, and why would anything else do harm?
 
 ### Hint 2
 
-`VecDeque` has a method for the other end, and it already returns an `Option`.
+Ask of each field: should somebody send a new request here while this is so? One reason against it is enough.
 
 ## Exercise 5: `record`
 
 ### Hint 1
 
-The method takes `&self`, yet it changes counters. That is what the atomic types are for.
+The method takes `&self`, yet it changes counters. That is what the atomic types are for. Reading a counter and then
+writing it back are two steps: what may another thread do between them?
 
 ### Hint 2
 
