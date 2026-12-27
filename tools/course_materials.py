@@ -287,10 +287,11 @@ def material_item(material: Material, lang: str, numbers: dict[str, Numbers]) ->
     minutes = None if material.kind == "lookup" else minutes_of(material, numbers)
     if minutes is not None:
         facts.append(shown_time(minutes, lang))
+    why = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(material.why.get(lang, "")))
     return (
         f'<li><a href="{html.escape(material.url)}" rel="noreferrer">'
         f"{html.escape(material.title)}</a> ({html.escape(', '.join(facts))}): "
-        f"{html.escape(material.why.get(lang, ''))}</li>"
+        f"{why}</li>"
     )
 
 

@@ -182,11 +182,30 @@ def inside(out: Path, path: Path) -> Path:
     return path
 
 
+def folded(body: str) -> str:
+    """Give a closed answer in a text its tags back: `<details>` and `<summary>`, no other HTML."""
+    start = r"<p>&lt;details&gt;\n&lt;summary&gt;(.*?)&lt;/summary&gt;</p>"
+    whole = re.compile(start + r"(.*?)<p>&lt;/details&gt;</p>", re.DOTALL)
+    return whole.sub(r"<details><summary>\1</summary>\2</details>", body)
+
+
+def study_links(body: str, lang: str) -> str:
+    """Lead the links to a block's self-check and hints to their parts of the same page."""
+    say = words("site", lang)
+    for name in STUDY_FILES:
+        # The box around the heading has the id. The last one: a lesson can have the same heading.
+        heading = re.escape(f"<h2>{say[name]}</h2>")
+        ids = re.findall(rf'<section [^>]*id="([^"]+)">(?:(?!<h2|<section).)*{heading}', body, re.DOTALL)
+        if ids:
+            body = body.replace(f'href="{name}.{lang}.html"', f'href="#{ids[-1]}"')
+    return body
+
+
 def render(markdown: str, pages: dict[str, str] | None = None) -> str:
     """Render a block text; links to block texts point to their pages (`pages`: address -> page)."""
     parser = MarkdownIt("commonmark", {"html": False}).enable("table")
     parser.validateLink = is_safe_link
-    body = cast("str", parser.render(markdown))
+    body = folded(cast("str", parser.render(markdown)))
     # Wide code and tables scroll in their own box: the keyboard must reach it (WCAG 2.1.1).
     body = re.sub(r"<(pre|table)>", r'<\1 tabindex="0">', body)
     body = re.sub(r'href="(?![a-z]+:)([^"#]*)\.md(#[^"]*)?"', r'href="\1.html\2"', body)
@@ -747,6 +766,7 @@ def write_block_page(
     )
     listed = contents(outline.entries, lang)
     body = f'<article class="lesson">\n{crumbs}{head}{top}{listed}{body}</article>\n'
+    body = study_links(body, lang)
     _ = inside(target, target / f"{lang}.html").write_text(
         page(site, sheet, body), encoding="utf-8"
     )

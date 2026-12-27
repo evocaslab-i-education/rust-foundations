@@ -87,10 +87,12 @@ COLOURED = {
 # How a language of a code block is called; any other shows its own name.
 LANGUAGE_NAMES = {
     "bash": "Bash",
+    "dockerignore": ".dockerignore",
     "dockerfile": "Dockerfile",
     "gitignore": ".gitignore",
     "html": "HTML",
     "json": "JSON",
+    "markdown": "Markdown",
     "powershell": "PowerShell",
     "python": "Python",
     "rust": "Rust",

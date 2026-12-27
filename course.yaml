@@ -11,6 +11,29 @@ title: {uk: "Основи Rust", en: "Rust Foundations"}
 description:
   uk: "Після курсу ви зможете написати на Rust вебсервіс, який зберігає дані, покритий тестами й готовий працювати для інших."
   en: "By the end you can build a web service in Rust that stores data, is covered by tests and is ready to run for others."
+skills:
+  rust-first-program: {uk: "Перша програма на Rust", en: "A first Rust program"}
+  rust-basics: {uk: "Структури, переліки, вектори й цикли", en: "Structs, enums, vectors and loops"}
+  rust-ownership: {uk: "Володіння й позичання", en: "Ownership and borrowing"}
+  rust-error-handling: {uk: "Помилки, які допомагають користувачеві", en: "Errors that help the user"}
+  rust-web-first: {uk: "Невеликий вебсервер", en: "A small web server"}
+  rust-error-chains: {uk: "Ланцюжки причин помилок", en: "Chains of error causes"}
+  rust-ownership-deep: {uk: "Часи життя й розумні вказівники", en: "Lifetimes and smart pointers"}
+  rust-traits: {uk: "Трейти й узагальнений код", en: "Traits and generic code"}
+  rust-traits-deep: {uk: "Межі трейтів і dyn", en: "The limits of traits and dyn"}
+  rust-iterators: {uk: "Ітератори й замикання", en: "Iterators and closures"}
+  rust-testing: {uk: "Тести для бібліотеки й програми", en: "Tests for a library and a program"}
+  rust-idioms: {uk: "Типи, які не дають помилитися", en: "Types that prevent mistakes"}
+  rust-idioms-deep: {uk: "Бібліотека, зручна для інших", en: "A library that others like to use"}
+  rust-tooling: {uk: "Інструменти для більшого проєкту", en: "Tools for a larger project"}
+  rust-ecosystem: {uk: "Вибір і використання крейтів", en: "Choosing and using crates"}
+  rust-concurrency: {uk: "Кілька справ одночасно", en: "Several things at once"}
+  rust-backend: {uk: "Вебсервіс із базою даних", en: "A web service with a database"}
+  rust-auth: {uk: "Ключі, паролі й сесії", en: "Keys, passwords and sessions"}
+  rust-production-service: {uk: "Сервіс, готовий до реальних користувачів", en: "A service ready for real users"}
+  rust-container: {uk: "Сервіс у контейнері", en: "A service in a container"}
+  rust-release: {uk: "Оновлення без втрати даних", en: "Updates without losing data"}
+  rust-project: {uk: "Власний проєкт на Rust", en: "Your own Rust project"}
 blocks:
   - {id: intro, kind: lesson, level: 1, version: 4, requires: [], provides: [rust-first-program], tags: [rust],
      status: draft, title: {uk: "Вступ", en: "Intro"},
