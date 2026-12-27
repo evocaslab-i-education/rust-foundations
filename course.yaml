@@ -35,7 +35,7 @@ skills:
   rust-release: {uk: "Оновлення без втрати даних", en: "Updates without losing data"}
   rust-project: {uk: "Власний проєкт на Rust", en: "Your own Rust project"}
 blocks:
-  - {id: intro, kind: lesson, level: 1, version: 4, requires: [], provides: [rust-first-program], tags: [rust],
+  - {id: intro, kind: lesson, level: 1, version: 5, requires: [], provides: [rust-first-program], tags: [rust],
      status: draft, title: {uk: "Вступ", en: "Intro"},
      time: {practise: 45},
      materials: [
@@ -59,7 +59,10 @@ blocks:
        en: "Explained how to make a text before the exercises."}},
      {version: 4, date: "2026-12-25", kind: added, text: {
        uk: "Додано нову вправу та приклад із життя.",
-       en: "Added a new exercise and an everyday example."}}]}
+       en: "Added a new exercise and an everyday example."}},
+     {version: 5, date: "2026-12-26", kind: fix, text: {
+       uk: "Сказано, що потрібен компонувальник, а першу вправу розписано по кроках і перевіряють окремо.",
+       en: "Says that a linker is needed; the first exercise goes step by step and is checked alone."}}]}
   - {id: basics, kind: lesson, level: 1, version: 3, requires: [intro], provides: [rust-basics], tags: [rust],
      status: draft, title: {uk: "Основи", en: "Basics"},
      time: {practise: 60},
