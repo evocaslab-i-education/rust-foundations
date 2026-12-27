@@ -2,14 +2,16 @@
 
 > **You need first:** nothing, you can start this block right away.
 
+No earlier lesson, but you need Rust, a linker and the course folder on your computer. If you do not have them yet, do
+"Start here" in the [README of the course](https://github.com/evocaslab-i-education/rust-foundations#readme) first.
+
 The whole course grows around one small program, Meterbook. It keeps the readings of household meters (electricity,
 water, gas). At the end of the course it is a service that several devices send readings to. At the end of this block
 it is a program that takes two readings and says how many units were used.
 
 **New here:** a function, `if`, `match` on the result of reading text as a number, one test, and `Option`.
 
-You need Rust, a linker and the course folder on your computer. If you do not have them yet, do "Start here" in the
-[README of the course](https://github.com/evocaslab-i-education/rust-foundations#readme). Check that Rust is there:
+Check that Rust is there:
 
 ```bash
 cargo --version

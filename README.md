@@ -1,7 +1,12 @@
 # Rust Foundations
 
-Course materials in Ukrainian and English, with a Russian translation in the folder that is not on the site yet. The
-course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in `course.yaml` (format `course/1`).
+Напишіть першу програму на Rust і розвиньте її до вебсервісу. Для тих, хто вперше береться за Rust, зокрема якщо ви вже
+програмуєте іншою мовою. Безкоштовно. Потрібен комп'ютер; перед першим уроком треба встановити Rust.
+
+Write your first Rust program, then grow it into a web service. For people who are new to Rust, also if you already
+program in another language. Free. You need a computer; Rust has to be installed before the first lesson.
+
+The course is in Ukrainian and English. A Russian translation is in the course folder, not on the site yet.
 
 Status: beta
 
