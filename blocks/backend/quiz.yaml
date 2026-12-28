@@ -4,7 +4,7 @@ questions:
     section: 4
     kind: apply
     type: line
-    prompt: {en: "This sketch builds a query. Which line lets a title change the SQL itself?", uk: "Цей начерк складає запит. Через який рядок назва книжки може змінити сам SQL?"}
+    prompt: {en: "This snippet builds a query. Which line lets a title change the SQL itself?", uk: "Цей фрагмент коду складає запит. Через який рядок назва книжки може змінити сам SQL?"}
     code: |
       fn main() {
           let title = String::from("x' OR '1'='1");

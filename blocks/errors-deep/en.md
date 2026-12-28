@@ -75,7 +75,7 @@ also put the cause text into `Display`, or it appears twice.
 #[derive(Debug, thiserror::Error)]
 enum QuantityError {
     #[error("the quantity is not a number")]
-    NotANumber(#[from] ParseIntError),   // From and source
+    NotANumber(#[from] ParseIntError),   // From and the cause (source)
     #[error("the quantity must be above zero")]
     Zero,
 }

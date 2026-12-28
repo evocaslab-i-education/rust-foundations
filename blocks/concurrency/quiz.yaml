@@ -44,7 +44,7 @@ questions:
     answer: "total 6"
     traps:
       - answer: "total 1"
-        why: {en: "The loop over the receiver goes on until every sender is dropped.", uk: "Цикл по приймачу триває, доки не зникнуть усі відправники."}
+        why: {en: "The loop over the receiver goes on until every sender is dropped.", uk: "Цикл отримувача триває, доки не зникнуть усі відправники."}
     why: {en: "The only sender moved into the thread and is dropped when it ends, so the sum stops after 3.", uk: "Єдиний відправник переміщений у потік і зникає з його кінцем, тож сума зупиняється після 3."}
   - id: future-lazy
     section: 4
@@ -56,7 +56,7 @@ questions:
         text: {en: "Its body does not run", uk: "Її тіло не виконується"}
         why: {en: "The call only makes a future, which does nothing until driven.", uk: "Виклик лише створює future, яка нічого не робить, доки її не виконують."}
       - id: thread
-        text: {en: "It runs on a new thread", uk: "Вона біжить у новому потоці"}
+        text: {en: "It runs on a new thread", uk: "Вона виконується в новому потоці"}
         why: {en: "No thread is made for a future.", uk: "Під future потік не створюється."}
       - id: now
         text: {en: "It runs at once to the end", uk: "Вона одразу виконується до кінця"}
@@ -86,7 +86,7 @@ questions:
         text: {en: "They are dropped, so cancelled", uk: "Їх знищено, тобто скасовано"}
         why: {en: "Ask what is lost when a future stops at its `.await`.", uk: "Запитуйте, що втрачається, коли future зупиняється на своєму `.await`."}
       - id: finish
-        text: {en: "They finish in the background", uk: "Вони доробляються у тлі"}
+        text: {en: "They finish in the background", uk: "Вони виконуються далі у фоні"}
         why: {en: "That is what a spawned task does.", uk: "Так поводиться породжена задача."}
       - id: pause
         text: {en: "They wait for the next call", uk: "Вони чекають наступного виклику"}

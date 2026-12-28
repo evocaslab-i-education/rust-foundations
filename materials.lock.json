@@ -1,0 +1,300 @@
+{
+  "lock": 1,
+  "materials": {
+    "https://12factor.net/config": {
+      "words": 456,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html": {
+      "words": 435,
+      "code": 105,
+      "seconds": 0
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status": {
+      "words": 2291,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html": {
+      "words": 1591,
+      "code": 30,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch03-02-data-types.html": {
+      "words": 2334,
+      "code": 87,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html": {
+      "words": 1415,
+      "code": 107,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html": {
+      "words": 3747,
+      "code": 109,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html": {
+      "words": 1356,
+      "code": 144,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch04-03-slices.html": {
+      "words": 1803,
+      "code": 172,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch06-02-match.html": {
+      "words": 1877,
+      "code": 168,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch08-01-vectors.html": {
+      "words": 1775,
+      "code": 70,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch08-03-hash-maps.html": {
+      "words": 1787,
+      "code": 53,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html": {
+      "words": 3780,
+      "code": 141,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html": {
+      "words": 2185,
+      "code": 53,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch10-02-traits.html": {
+      "words": 2500,
+      "code": 255,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html": {
+      "words": 4370,
+      "code": 235,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch11-01-writing-tests.html": {
+      "words": 3396,
+      "code": 485,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch11-03-test-organization.html": {
+      "words": 1834,
+      "code": 93,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch12-00-an-io-project.html": {
+      "words": 338,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html": {
+      "words": 2816,
+      "code": 286,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch16-03-shared-state.html": {
+      "words": 1926,
+      "code": 104,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/book/ch18-02-trait-objects.html": {
+      "words": 1927,
+      "code": 121,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/clippy/": {
+      "words": 285,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/nomicon/send-and-sync.html": {
+      "words": 975,
+      "code": 121,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/reference/attributes/type_system.html": {
+      "words": 394,
+      "code": 111,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/rust-by-example/std/result/question_mark.html": {
+      "words": 76,
+      "code": 54,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html": {
+      "words": 2287,
+      "code": 266,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/borrow/enum.Cow.html": {
+      "words": 10831,
+      "code": 104,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/error/trait.Error.html": {
+      "words": 1648,
+      "code": 189,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/marker/struct.PhantomData.html": {
+      "words": 1377,
+      "code": 35,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/mem/fn.take.html": {
+      "words": 121,
+      "code": 23,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/option/enum.Option.html": {
+      "words": 4833,
+      "code": 339,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/pin/": {
+      "words": 6017,
+      "code": 168,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/result/": {
+      "words": 1767,
+      "code": 121,
+      "seconds": 0
+    },
+    "https://doc.rust-lang.org/std/thread/fn.scope.html": {
+      "words": 301,
+      "code": 21,
+      "seconds": 0
+    },
+    "https://docs.docker.com/build/building/multi-stage/": {
+      "words": 676,
+      "code": 84,
+      "seconds": 0
+    },
+    "https://docs.rs/anyhow/1.0.105/anyhow/": {
+      "words": 458,
+      "code": 31,
+      "seconds": 0
+    },
+    "https://docs.rs/axum/0.8.9/axum/": {
+      "words": 1146,
+      "code": 186,
+      "seconds": 0
+    },
+    "https://docs.rs/axum/0.8.9/axum/error_handling/index.html": {
+      "words": 368,
+      "code": 91,
+      "seconds": 0
+    },
+    "https://docs.rs/clap/4.6.10/clap/_derive/_tutorial/index.html": {
+      "words": 811,
+      "code": 782,
+      "seconds": 0
+    },
+    "https://docs.rs/rand/0.10.5/rand/seq/trait.IndexedRandom.html": {
+      "words": 832,
+      "code": 111,
+      "seconds": 0
+    },
+    "https://docs.rs/serde_json/1.0.157/serde_json/": {
+      "words": 1259,
+      "code": 104,
+      "seconds": 0
+    },
+    "https://docs.rs/sqlx/0.9.1/sqlx/fn.query.html": {
+      "words": 623,
+      "code": 34,
+      "seconds": 0
+    },
+    "https://docs.rs/sqlx/0.9.1/sqlx/macro.migrate.html": {
+      "words": 617,
+      "code": 11,
+      "seconds": 0
+    },
+    "https://docs.rs/thiserror/2.0.21/thiserror/": {
+      "words": 506,
+      "code": 68,
+      "seconds": 0
+    },
+    "https://docs.rs/tokio-util/0.7.20/tokio_util/sync/struct.CancellationToken.html": {
+      "words": 1359,
+      "code": 47,
+      "seconds": 0
+    },
+    "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/": {
+      "words": 2876,
+      "code": 90,
+      "seconds": 0
+    },
+    "https://proptest-rs.github.io/proptest/proptest/getting-started.html": {
+      "words": 846,
+      "code": 201,
+      "seconds": 0
+    },
+    "https://rust-lang.github.io/api-guidelines/checklist.html": {
+      "words": 520,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://rust-lang.github.io/api-guidelines/future-proofing.html": {
+      "words": 755,
+      "code": 65,
+      "seconds": 0
+    },
+    "https://rust-lang.github.io/api-guidelines/type-safety.html": {
+      "words": 790,
+      "code": 135,
+      "seconds": 0
+    },
+    "https://rust-lang.org/tools/install/": {
+      "words": 481,
+      "code": 1,
+      "seconds": 0
+    },
+    "https://rust-unofficial.github.io/patterns/patterns/creational/builder.html": {
+      "words": 274,
+      "code": 51,
+      "seconds": 0
+    },
+    "https://serde.rs/": {
+      "words": 514,
+      "code": 17,
+      "seconds": 0
+    },
+    "https://serde.rs/derive.html": {
+      "words": 365,
+      "code": 25,
+      "seconds": 0
+    },
+    "https://tokio.rs/tokio/topics/shutdown": {
+      "words": 572,
+      "code": 71,
+      "seconds": 0
+    },
+    "https://tokio.rs/tokio/tutorial/hello-tokio": {
+      "words": 796,
+      "code": 52,
+      "seconds": 0
+    },
+    "https://tokio.rs/tokio/tutorial/select": {
+      "words": 2101,
+      "code": 328,
+      "seconds": 0
+    },
+    "https://tokio.rs/tokio/tutorial/shared-state": {
+      "words": 1399,
+      "code": 128,
+      "seconds": 0
+    }
+  }
+}
