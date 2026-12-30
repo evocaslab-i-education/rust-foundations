@@ -1,0 +1,23 @@
+[package]
+name = "real-users"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+secrecy = "0.10.3"
+tokio = { version = "1.54.2", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+tower-http = { version = "0.7.0", default-features = false, features = ["request-id"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.2", default-features = false, features = ["test-util"] }
+
+[[bin]]
+name = "real-users"
+path = "src/main.rs"
+
+[lints]
+workspace = true

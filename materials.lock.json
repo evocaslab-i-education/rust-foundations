@@ -6,9 +6,19 @@
       "code": 0,
       "seconds": 0
     },
+    "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter": {
+      "words": 2350,
+      "code": 0,
+      "seconds": 0
+    },
     "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html": {
       "words": 5396,
       "code": 14,
+      "seconds": 0
+    },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html": {
+      "words": 4291,
+      "code": 5,
       "seconds": 0
     },
     "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html": {
@@ -311,9 +321,19 @@
       "code": 47,
       "seconds": 0
     },
+    "https://docs.stripe.com/api/idempotent_requests": {
+      "words": 944,
+      "code": 1,
+      "seconds": 0
+    },
     "https://github.com/GoogleContainerTools/distroless": {
       "words": 1251,
       "code": 18,
+      "seconds": 0
+    },
+    "https://gruberb.github.io/bulletproof-rust-web/": {
+      "words": 1096,
+      "code": 0,
       "seconds": 0
     },
     "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/": {
