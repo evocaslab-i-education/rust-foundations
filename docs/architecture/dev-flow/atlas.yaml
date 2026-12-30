@@ -3,6 +3,7 @@
 # workflows that keeps the picture still touches this file, so an updated course keeps a current model.
 # autofix.yml of rust-foundations never commits a change under .github/, whatever the file name.
 # The course-structure hook also runs on changes to materials.lock.json, course.lock.json and every tools/course* file.
+# 2026-12-28: each hook's tier listed in scripts/quality/hook-flow.yaml; no tier or step changed.
 format: atlas/0
 workspace: dev-flow
 title: "rust-foundations dev flow: prek hooks and one local gate"
