@@ -1,0 +1,24 @@
+# Every hook of .pre-commit-config.yaml with its tier and its effect (HQ practices/gate-tiers.md). HQ's
+# `repos-conformance` `tier-list` check fails on a hook without a line; it only declares, no hook reads it here.
+# The tier is the earliest place the hook runs today (`just check` at landing and in CI runs all of them again).
+# One line per hook, keyed by its alias or id, in config order:  name: {tier: T0, effect: check}
+#   tier    T0 commit (the default stage); T1 push (`stages: [pre-push]`); T2 landing; T3 after merge;
+#           T4 nightly; manual (`stages: [manual]`).
+#   effect  check          reads and reports; temp files and the tool environment uv or prek builds do not count
+#           changes files  rewrites files of the work tree
+#           writes caches  its own work fetches or builds artifacts: compile, package install, bundle, result cache
+#           publishes      changes something outside the machine
+#   fixer   true: a fix that the gate's fix step applies; its effect is `changes files`.
+hooks:
+  check-merge-conflict: {tier: T0, effect: check}
+  check-yaml: {tier: T0, effect: check}
+  check-toml: {tier: T0, effect: check}
+  trailing-whitespace: {tier: T0, effect: changes files, fixer: true}
+  end-of-file-fixer: {tier: T0, effect: changes files, fixer: true}
+  check-added-large-files: {tier: T0, effect: check}
+  needs: {tier: T0, effect: check}
+  tierline: {tier: T0, effect: check}
+  markdownlint: {tier: T0, effect: check}
+  course-structure: {tier: T0, effect: check}
+  cargo-fmt: {tier: T0, effect: check}
+  cargo-clippy: {tier: T0, effect: writes caches}
