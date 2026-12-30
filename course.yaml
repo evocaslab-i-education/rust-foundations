@@ -31,6 +31,7 @@ skills:
   rust-backend: {uk: "Вебсервіс із базою даних", en: "A web service with a database"}
   rust-auth: {uk: "Ключі, паролі й сесії", en: "Keys, passwords and sessions"}
   rust-production-service: {uk: "Сервіс, готовий до реальних користувачів", en: "A service ready for real users"}
+  rust-service-safeguards: {uk: "Захист сервісу", en: "Service safeguards"}
   rust-container: {uk: "Сервіс у контейнері", en: "A service in a container"}
   rust-release: {uk: "Оновлення без втрати даних", en: "Updates without losing data"}
   rust-project: {uk: "Власний проєкт на Rust", en: "Your own Rust project"}
@@ -777,6 +778,60 @@ blocks:
     changes: [{version: 1, date: "2026-12-27", kind: added, text: {
       uk: "Новий блок: перевірена резервна копія, міграція, яка лише додає, і шлях назад до старого випуску.",
       en: "A new block: a checked backup, a migration that only adds, and the way back to the old release."}}]
+  - id: real-users
+    kind: lesson
+    importance: optional
+    needed_by:
+      - block: service
+        when:
+          uk: "Перед тим як віддати сервіс людям: секрети, ідентифікатор запиту, межі сторінок і безпечні повтори."
+          en: "Before you give the service to people: secrets, request ids, page limits and safe retries."
+    level: 4
+    version: 1
+    requires: [backend]
+    provides: [rust-service-safeguards]
+    tags: [rust, web]
+    status: draft
+    title: {uk: "Перш ніж прийдуть справжні користувачі", en: "Before the first real users"}
+    time: {practise: 75}
+    materials:
+      - url: "https://gruberb.github.io/bulletproof-rust-web/"
+        title: "Bulletproof Rust for the web"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-30
+        why:
+          uk: "Посібник про те, як не дати сервісу на Rust впасти: далі за чотири теми цього блоку."
+          en: "A guide to keeping a Rust service up: it goes further than the four subjects of this block."
+      - url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        title: "OWASP: Logging Cheat Sheet"
+        kind: lookup
+        need: optional
+        lang: en
+        checked: 2026-12-30
+        why:
+          uk: "Список того, що ніколи не пишуть у журнал, і чому текст ззовні там небезпечний."
+          en: "What never goes into a log, and why text from outside is a risk there."
+      - url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter"
+        title: "Timeouts, retries, and backoff with jitter"
+        kind: read
+        need: optional
+        lang: en
+        minutes: 15
+        checked: 2026-12-30
+        why:
+          uk: "Коли повтори погіршують аварію і як випадкова пауза це пом'якшує."
+          en: "When retries make an outage worse, and how a random wait softens it."
+      - url: "https://docs.stripe.com/api/idempotent_requests"
+        title: "Stripe: Idempotent requests"
+        kind: read
+        need: optional
+        lang: en
+        checked: 2026-12-30
+        why:
+          uk: "Як справжній платіжний API поводиться з ключем ідемпотентності."
+          en: "How a real payment API treats an idempotency key."
   - {id: capstone, kind: practice, level: 4, version: 3, requires: [ecosystem, idioms], provides: [rust-project], tags: [rust],
      status: draft, title: {uk: "Підсумковий проєкт", en: "Capstone project"},
      time: {practise: 660},
