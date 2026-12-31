@@ -4,6 +4,7 @@
 # autofix.yml of rust-foundations never commits a change under .github/, whatever the file name.
 # The course-structure hook also runs on changes to materials.lock.json, course.lock.json and every tools/course* file.
 # 2026-12-28: each hook's tier listed in scripts/quality/hook-flow.yaml; no tier or step changed.
+# 2026-12-31: markdownlint reads its pinned version from the npm cache first; its tier and the picture are the same.
 format: atlas/0
 workspace: dev-flow
 title: "rust-foundations dev flow: prek hooks and one local gate"
