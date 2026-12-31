@@ -43,7 +43,7 @@ repos:
         pass_filenames: false
     -   id: markdownlint
         name: markdownlint
-        entry: npx --yes markdownlint-cli2@0.24.2
+        entry: npx --yes --prefer-offline markdownlint-cli2@0.24.2
         language: system
         types: [markdown]
     -   id: course-structure
