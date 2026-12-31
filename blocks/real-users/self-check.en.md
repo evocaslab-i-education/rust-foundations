@@ -33,3 +33,12 @@ Only with an idempotency key, the same as the first time. The client cannot know
 ### Answer
 
 Clients that failed together would retry together. The random part spreads them out, so the server can recover.
+
+## When is a unique constraint in the database better than an idempotency key?
+
+### Answer
+
+When the data itself must not repeat, such as one booking per seat or one account per email. A unique constraint needs
+no extra key table or expiry window and stops duplicates even with a different key or after old keys are forgotten. Keep
+an idempotency key when identical data can validly mean two separate actions, so only the client knows whether a request
+is a retry.
