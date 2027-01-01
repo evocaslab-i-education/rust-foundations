@@ -228,6 +228,27 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_sound_database_without_readings_is_not_a_backup() {
+        let folder = Folder::new("no-readings");
+        let empty = folder.file("empty.db");
+        fs::write(&empty, "").expect("write");
+        let other = folder.file("other.db");
+        let options = SqliteConnectOptions::new()
+            .filename(&other)
+            .create_if_missing(true);
+        let pool = SqlitePool::connect_with(options).await.expect("open");
+        sqlx::query("CREATE TABLE notes (text TEXT)")
+            .execute(&pool)
+            .await
+            .expect("a table");
+        pool.close().await;
+        for file in [empty, other] {
+            let result = check(&file).await;
+            assert!(matches!(result, Err(sqlx::Error::Database(_))), "{file}");
+        }
+    }
+
+    #[tokio::test]
     async fn a_corrupt_sqlite_database_fails_integrity_check() {
         let folder = Folder::new("corrupt");
         let path = folder.file("a.db");
