@@ -260,6 +260,7 @@ async fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
+    use std::net::{Ipv6Addr, SocketAddr};
     use std::path::PathBuf;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
@@ -375,6 +376,39 @@ mod tests {
         assert_eq!(answer, (500, "the server failed, see its log".to_string()));
         let (_, numbers) = send(router, "GET", "/metrics", Body::empty()).await;
         assert!(numbers.contains("http_failures_total 1\n"), "{numbers}");
+    }
+
+    #[tokio::test]
+    async fn a_service_on_ipv6_everywhere_is_asked_on_ipv6() {
+        let fresh = fresh("ipv6").await;
+        // Only `::1`, as on a system where `[::]` does not answer IPv4 too.
+        let listener = TcpListener::bind("[::1]:0").await.expect("a port");
+        let port = listener.local_addr().expect("an address").port();
+        let router = app(fresh.app.clone(), LIMIT);
+        let server = tokio::spawn(async move { axum::serve(listener, router).await });
+        assert!(is_ready(SocketAddr::from((Ipv6Addr::UNSPECIFIED, port))).await);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn a_service_that_says_503_is_not_ready() {
+        let fresh = fresh("unready").await;
+        fresh.app.pool.close().await;
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
+        let address = listener.local_addr().expect("an address");
+        let router = app(fresh.app.clone(), LIMIT);
+        let server = tokio::spawn(async move { axum::serve(listener, router).await });
+        assert!(!is_ready(address).await);
+        server.abort();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_service_that_never_answers_is_not_ready() {
+        // The system takes the connection, but nobody reads it.
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
+        let address = listener.local_addr().expect("an address");
+        let answer = tokio::time::timeout(Duration::from_secs(10), is_ready(address)).await;
+        assert_eq!(answer.ok(), Some(false), "it gives up by itself");
     }
 
     /// A real server: a request that has begun is finished, although the stop signal comes first.

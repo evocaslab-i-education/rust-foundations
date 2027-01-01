@@ -489,6 +489,14 @@ mod tests {
         let body = format!(r#"{{"name":"ada","password":"{PASSWORD}"}}"#);
         let login = request("POST", "/login", None, &body);
         assert_eq!(send(&db.pool, login).await, failed);
+
+        // The key cannot be looked up: that is our fault, not a bad key.
+        sqlx::query("DROP TABLE keys")
+            .execute(&db.pool)
+            .await
+            .unwrap();
+        let get = request("GET", "/readings", Some(reader.reveal()), "");
+        assert_eq!(send(&db.pool, get).await, failed);
     }
 
     #[tokio::test]

@@ -130,6 +130,7 @@ mod tests {
     use std::path::PathBuf;
 
     use sqlx::SqlitePool;
+    use sqlx::migrate::MigrateError;
     use sqlx::sqlite::SqliteConnectOptions;
 
     use super::{add, backup, check, list, open, run};
@@ -274,6 +275,25 @@ mod tests {
         fs::write(&copy, bytes).expect("write");
         let result = check(&copy).await;
         assert!(matches!(result, Err(sqlx::Error::Protocol(_))));
+    }
+
+    #[tokio::test]
+    async fn a_changed_migration_is_refused() {
+        let folder = Folder::new("checksum");
+        let path = folder.file("a.db");
+        let pool = open(&path).await.expect("open");
+        // As if the file of the first migration was edited after it had run here.
+        sqlx::query("UPDATE _sqlx_migrations SET checksum = x'00' WHERE version = 1")
+            .execute(&pool)
+            .await
+            .expect("another checksum");
+        pool.close().await;
+        let answer = open(&path).await;
+        assert!(matches!(
+            answer,
+            Err(sqlx::Error::Migrate(error))
+                if matches!(*error, MigrateError::VersionMismatch(1))
+        ));
     }
 
     #[tokio::test]
