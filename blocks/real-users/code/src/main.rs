@@ -16,6 +16,16 @@ struct Mail {
     password: SecretString,
 }
 
+/// One line about the settings: a password is there, never what it is or how long.
+fn summary(mail: &Mail) -> String {
+    let state = if mail.password.expose_secret().is_empty() {
+        "not set"
+    } else {
+        "set"
+    };
+    format!("{}: password {state}", mail.host)
+}
+
 /// A service that gives each request an id and returns it in the answer.
 fn app() -> Router {
     Router::new()
@@ -42,11 +52,7 @@ async fn main() {
         password: SecretString::from("not-for-the-log"),
     };
     println!("settings: {mail:?}");
-    println!(
-        "{} gets {} bytes of password",
-        mail.host,
-        mail.password.expose_secret().len()
-    );
+    println!("{}", summary(&mail));
 
     let made = send(None).await;
     println!("made by the service: {:?}", made.headers()["x-request-id"]);
@@ -71,6 +77,7 @@ mod tests {
         let shown = format!("{mail:?}");
         assert!(shown.contains("mail.example.org"));
         assert!(!shown.contains("not-for-the-log"));
+        assert_eq!(summary(&mail), "mail.example.org: password set");
     }
 
     #[tokio::test]

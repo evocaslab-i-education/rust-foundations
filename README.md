@@ -193,6 +193,7 @@ The commands are the same on Linux, macOS and Windows. Install once what they us
   ```
 
   A model on your computer comments on open answers. Its comment is a draft and gives no grade.
+  No block has an open question yet, so for now you see no comment.
 
 ### Як читати курс
 
@@ -210,6 +211,7 @@ The commands are the same on Linux, macOS and Windows. Install once what they us
   ```
 
   Модель на вашому комп'ютері коментує відкриті відповіді. Її коментар є чернеткою й не дає оцінки.
+  Відкритих запитань поки немає в жодному блоці, тож коментарів ви ще не побачите.
 
 ## Layout
 

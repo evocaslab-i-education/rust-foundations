@@ -83,7 +83,7 @@ async fn run(args: &[&str]) -> Result<Vec<String>, String> {
             let count = check(file).await.map_err(failed)?;
             Ok(vec![format!("sound, {count} readings")])
         }
-        [path, "add", day, value, note @ ..] => {
+        [path, "add", day, value, note @ ..] if note.len() <= 1 => {
             let value = value
                 .parse()
                 .map_err(|_| format!("`{value}` is not a number"))?;
@@ -132,7 +132,7 @@ mod tests {
     use sqlx::SqlitePool;
     use sqlx::sqlite::SqliteConnectOptions;
 
-    use super::{add, backup, check, list, open};
+    use super::{add, backup, check, list, open, run};
 
     /// A folder that is removed at the end of the test.
     struct Folder(PathBuf);
@@ -178,6 +178,14 @@ mod tests {
             list(&pool).await.expect("list"),
             ["2026-01-04 1200", "2026-01-18 1262 (cold week)"]
         );
+    }
+
+    #[tokio::test]
+    async fn a_note_without_quotes_is_refused_not_cut() {
+        let folder = Folder::new("two-words");
+        let path = folder.file("a.db");
+        let answer = run(&[&path, "add", "2026-01-18", "1262", "cold", "week"]).await;
+        assert!(answer.is_err_and(|message| message.starts_with("usage:")));
     }
 
     #[tokio::test]
