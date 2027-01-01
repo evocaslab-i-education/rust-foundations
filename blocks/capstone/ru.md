@@ -141,6 +141,13 @@ mod tests {
 
 Здесь сделайте первый коммит. С этого момента программа работает *каждый день* и каждый день умеет чуть больше.
 
+`cargo new` уже сделал папку репозиторием Git, поэтому хватит двух команд:
+
+```bash
+git add .
+git commit -m "The walking skeleton"
+```
+
 [Устройство программы](pictures.yaml#shape)
 
 > Прежде чем строить мост через ручей, кладут одну доску с берега на берег и переходят по ней. Теперь вы знаете, что
@@ -436,7 +443,18 @@ tests::a_thing_is_lent_once --- FAILED
 Ok(serde_json::from_str(&text).unwrap_or_default())
 ```
 
+В своей папке `lent` одолжите две вещи:
+
+```bash
+cargo run -q -- lent.json lend drill Ira
+cargo run -q -- lent.json lend tent Oleh
+```
+
 Отрежьте в редакторе конец `lent.json` и одолжите ещё одну вещь:
+
+```bash
+cargo run -q -- lent.json lend saw Ira
+```
 
 ```text
 saw is with Ira now

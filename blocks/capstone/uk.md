@@ -136,6 +136,13 @@ mod tests {
 
 Тут зробіть перший коміт. Відтепер програма працює *щодня* і щодня вміє трохи більше.
 
+`cargo new` уже зробив теку репозиторієм Git, тому досить двох команд:
+
+```bash
+git add .
+git commit -m "The walking skeleton"
+```
+
 [Будова програми](pictures.yaml#shape)
 
 > Перш ніж будувати міст через струмок, кладуть одну дошку з берега на берег і переходять нею. Тепер ви знаєте, що тут можна перейти. Аж
@@ -424,7 +431,18 @@ tests::a_thing_is_lent_once --- FAILED
 Ok(serde_json::from_str(&text).unwrap_or_default())
 ```
 
+У своїй теці `lent` позичте дві речі:
+
+```bash
+cargo run -q -- lent.json lend drill Ira
+cargo run -q -- lent.json lend tent Oleh
+```
+
 Відріжте в редакторі кінець `lent.json` і позичте ще одну річ:
+
+```bash
+cargo run -q -- lent.json lend saw Ira
+```
 
 ```text
 saw is with Ira now

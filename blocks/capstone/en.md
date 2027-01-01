@@ -136,6 +136,13 @@ mod tests {
 
 Make your first commit here. From now on the program works *every day*, and each day it can do a little more.
 
+`cargo new` has already made the folder a Git repository, so two commands are enough:
+
+```bash
+git add .
+git commit -m "The walking skeleton"
+```
+
 [The shape of the program](pictures.yaml#shape)
 
 > Before you build a bridge over a stream, you lay one plank from bank to bank and walk across. Now you know that you can get over at this
@@ -427,7 +434,18 @@ Good. Now do the same with every rule of your own project. If all tests stay gre
 Ok(serde_json::from_str(&text).unwrap_or_default())
 ```
 
+In your `lent` folder, lend two things:
+
+```bash
+cargo run -q -- lent.json lend drill Ira
+cargo run -q -- lent.json lend tent Oleh
+```
+
 Cut off the end of `lent.json` in your editor and lend one more thing:
+
+```bash
+cargo run -q -- lent.json lend saw Ira
+```
 
 ```text
 saw is with Ira now
