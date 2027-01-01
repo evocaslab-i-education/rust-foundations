@@ -32,9 +32,9 @@ skills:
   rust-backend: {uk: "Вебсервіс із базою даних", en: "A web service with a database", ru: "Веб-сервис с базой данных"}
   rust-auth: {uk: "Ключі, паролі й сесії", en: "Keys, passwords and sessions", ru: "Ключи, пароли и сессии"}
   rust-production-service: {uk: "Сервіс, готовий до реальних користувачів", en: "A service ready for real users", ru: "Сервис, готовый к реальным пользователям"}
-  rust-service-safeguards: {uk: "Безпечне журналювання та обробка запитів", en: "Safe logging and request handling", ru: "Безопасное журналирование и обработка запросов"}
   rust-container: {uk: "Сервіс у контейнері", en: "A service in a container", ru: "Сервис в контейнере"}
   rust-release: {uk: "Оновлення без втрати даних", en: "Updates without losing data", ru: "Обновления без потери данных"}
+  rust-service-safeguards: {uk: "Захист сервісу", en: "Service safeguards", ru: "Защита сервиса"}
   rust-project: {uk: "Власний проєкт на Rust", en: "Your own Rust project", ru: "Собственный проект на Rust"}
 blocks:
   - {id: intro, kind: lesson, level: 1, version: 5, requires: [], provides: [rust-first-program], tags: [rust],
