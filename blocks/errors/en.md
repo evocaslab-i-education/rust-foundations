@@ -407,6 +407,43 @@ error[E0277]: `?` couldn't convert the error to `AppError`
 when somebody has written how. Here nobody has, so you say it yourself with `map_err`. (Writing the conversion once is
 a topic of "Errors, deeper".) Put `map_err` back.
 
+## A limit on what you read
+
+`read_to_string` reads all that there is. A file of 20 GB, or a program that never stops writing into yours, takes all
+the memory, and the system ends your program without a message. Input from outside needs a limit, also when it is a
+file.
+
+`take` stops a reader after a number of bytes. Ask for one byte more than you allow: if it arrives, the input is too
+large. Without that extra byte a cut file would pass for a whole one.
+
+```rust
+use std::io::{self, Read};
+
+/// Read at most `limit` bytes. One byte more is asked for, to tell "just fits" from "too large".
+fn read_limited(source: impl Read, limit: u64) -> Result<String, InputError> {
+    let mut bytes = Vec::new();
+    source
+        .take(limit.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(InputError::Read)?;
+    if u64::try_from(bytes.len()).is_ok_and(|length| length > limit) {
+        return Err(InputError::TooLarge(limit));
+    }
+    String::from_utf8(bytes).map_err(|_| InputError::NotText)
+}
+```
+
+`source` is anything that can be read: an open file, or `io::stdin().lock()` (then one writes `-` instead of a file
+name). Reading one typed line with `read_line` has the same problem and the same cure: put `take` in front of it. The
+whole program is in [`code/examples/limit.rs`](code/examples/limit.rs):
+
+```bash
+cargo run -q -p errors --example limit -- blocks/errors/code/data/readings.txt
+head -c 2000000 /dev/zero | cargo run -q -p errors --example limit -- -
+```
+
+The second command (Linux and macOS) sends two million bytes and gets `error: the input is larger than 1048576 bytes`.
+
 ## Short rules
 
 - **An expected failure** (a missing file, bad input) is a `Result`. **A panic**, which stops the program with a crash
@@ -414,6 +451,7 @@ a topic of "Errors, deeper".) Put `map_err` back.
   tests, not in the program's logic.
 - **A message people can act on** says what failed and on what: the line, the word. Never put a password or a whole
   input file into it, because messages end up in logs.
+- **All that comes from outside has a limit**: a file and the standard input, as much as a request.
 - **Handle an error once**: return it or report it, not both.
 
 > **Optional.** More helpers: `ok_or` turns an `Option` into a `Result`, `unwrap_or` gives a default, `and_then`

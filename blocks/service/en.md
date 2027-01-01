@@ -535,6 +535,25 @@ requests. With the right order the log says:
 {"timestamp":"...","level":"INFO","fields":{"message":"request","method":"POST","path":"/readings","status":503,"millis":1003},...}
 ```
 
+## A page for the bad night
+
+One day the service breaks while you are away, or half asleep. Write one page before that (it is called a *runbook*) and
+keep it next to the code:
+
+```text
+# Meterbook: when it does not work
+
+Start:     METERBOOK__DATABASE=<file> server serve
+Alive?     curl http://127.0.0.1:3000/healthz    no: restart it
+Ready?     curl http://127.0.0.1:3000/readyz     no database: check the disk and the file
+Errors?    search the log for "level":"ERROR"
+Stop:      Ctrl+C or SIGTERM, wait for `stopped`
+Back:      start the previous program; the database stays
+Tell:      <who, and how to reach them>
+```
+
+Try every command on this page yourself at least once. After each breakdown, correct what did not help.
+
 ## Short rules
 
 - Read settings once, at the start. Missing: a safe default. Wrong: stop, and name the variable.
