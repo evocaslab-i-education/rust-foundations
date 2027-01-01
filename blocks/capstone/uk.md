@@ -148,6 +148,7 @@ mod tests {
 
 ```rust
 use std::io;
+use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs};
 
@@ -320,7 +321,7 @@ fn load(path: &str) -> Result<Vec<Loan>, AppError> {
 fn save(path: &str, loans: &[Loan]) -> Result<(), AppError> {
     let failed = |error: io::Error| AppError::File(path.to_string(), error);
     let text = serde_json::to_string_pretty(loans).map_err(|error| failed(error.into()))?;
-    let new = format!("{path}.new");
+    let new = Path::new(path).with_added_extension("new");
     fs::write(&new, text).map_err(failed)?;
     fs::rename(&new, path).map_err(failed)
 }
