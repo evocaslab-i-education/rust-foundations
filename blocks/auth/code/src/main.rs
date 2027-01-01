@@ -477,4 +477,16 @@ mod tests {
         let login = request("POST", "/login", None, &body);
         assert_eq!(send(&db.pool, login).await, failed);
     }
+
+    #[tokio::test]
+    async fn a_rule_breaking_reading_returns_409() {
+        let db = database("refused").await;
+        let writer = give(&db.pool, &caller("phone", true), None).await.unwrap();
+        let post = |body: &str| request("POST", "/readings", Some(writer.reveal()), body);
+        assert_eq!(send(&db.pool, post(READING)).await.0, 201);
+        let smaller = r#"{"day":"2026-06-01","value":50}"#;
+        let answer = send(&db.pool, post(smaller)).await;
+        assert_eq!(answer.0, 409);
+        assert_eq!(answer.1, "not added: the last value is already 60");
+    }
 }

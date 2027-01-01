@@ -209,10 +209,9 @@ mod tests {
     fn a_smaller_value_is_an_error() {
         let mut readings = Vec::new();
         for line in ["a 100", "b 90"] {
-            if let Ok(reading) = parse_line(line) {
-                let added = add(&mut readings, reading).map_err(|error| describe(&error));
-                assert_eq!(added.is_ok(), line == "a 100", "{line}");
-            }
+            let reading = parse_line(line).expect("a reading");
+            let added = add(&mut readings, reading).map_err(|error| describe(&error));
+            assert_eq!(added.is_ok(), line == "a 100", "{line}");
         }
         assert_eq!(readings.len(), 1);
     }

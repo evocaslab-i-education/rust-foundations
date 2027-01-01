@@ -283,4 +283,14 @@ mod tests {
         pool.close().await;
         assert!(open(&path).await.is_ok());
     }
+
+    #[tokio::test]
+    async fn a_backup_of_a_missing_database_fails_and_creates_nothing() {
+        let folder = Folder::new("missing");
+        let missing = folder.file("missing.db");
+        let copy = folder.file("copy.db");
+        assert!(backup(&missing, &copy).await.is_err());
+        assert!(!std::path::Path::new(&missing).exists());
+        assert!(!std::path::Path::new(&copy).exists());
+    }
 }
