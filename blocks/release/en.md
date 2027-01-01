@@ -376,9 +376,62 @@ when no old release runs any more.
 error: error returned from database: (code: 26) file is not a database
 ```
 
+## Who changes the tables
+
+Every program here calls `migrate` when it opens the database. With one copy on one machine that is fine. With several
+copies that start together it is not: each sees that step 2 is missing, and each tries to do it. One of them fails and
+does not start. `sqlx` takes a lock against this for PostgreSQL and MySQL, but not for SQLite. A long migration also
+holds up every start, and a failed one looks like a broken program.
+
+So in a service a change of the tables is a **step of the release**: one command, run once, after the backup and before
+the new copies. A starting program only looks, and stops with a clear message when the tables are too old:
+
+```rust
+/// The migrations that this program needs and the database has not seen. It changes nothing.
+async fn missing(path: &str) -> Result<Vec<i64>, sqlx::Error> {
+    let options = SqliteConnectOptions::new().filename(path).read_only(true);
+    let pool = SqlitePool::connect_with(options).await?;
+    let has_history: bool = sqlx::query_scalar(
+        "SELECT count(*) > 0 FROM sqlite_master WHERE name = '_sqlx_migrations'",
+    )
+    .fetch_one(&pool)
+    .await?;
+    let applied: Vec<i64> = if has_history {
+        sqlx::query_scalar("SELECT version FROM _sqlx_migrations WHERE success")
+            .fetch_all(&pool)
+            .await?
+    } else {
+        Vec::new()
+    };
+    Ok(sqlx::migrate!("./migrations")
+        .iter()
+        .map(|migration| migration.version)
+        .filter(|version| !applied.contains(version))
+        .collect())
+}
+```
+
+The commands `migrate` and `start` are in [`code/examples/migrate.rs`](code/examples/migrate.rs):
+
+```bash
+cargo run -q -p release --example old -- tables.db 2026-01-04 1200
+cargo run -q -p release --example migrate -- tables.db start
+cargo run -q -p release --example migrate -- tables.db migrate
+cargo run -q -p release --example migrate -- tables.db start
+```
+
+```text
+release 1: 1 readings
+error: the database lacks migrations [2]: run `migrate` first
+the tables are up to date
+starting
+```
+
+Delete `tables.db` afterwards.
+
 ## Short rules
 
-- The order of a release: tests, backup, check of the backup, start, watch, and go back at the first bad sign.
+- The order of a release: tests, backup, check of the backup, migration, start, watch, and go back at the first bad sign.
 - **Decide before the release what a bad sign is.** Afterwards everybody hopes.
 - A migration adds. Taking away comes in a later release.
 - The way back is the old program. The backup is for broken data, and it costs all that came after it.

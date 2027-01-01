@@ -375,9 +375,62 @@ Error: Database(SqliteError { code: 1, message: "table readings has no column na
 error: error returned from database: (code: 26) file is not a database
 ```
 
+## Хто змінює таблиці
+
+Кожна програма тут викликає `migrate`, коли відкриває базу даних. Для однієї копії на одній машині це нормально. Для
+кількох копій, що стартують разом, — ні: кожна бачить, що кроку 2 бракує, і кожна намагається його зробити. Одна з них
+зазнає невдачі й не стартує. Для PostgreSQL і MySQL `sqlx` бере від цього блокування, для SQLite — ні. До того ж довга
+міграція затримує кожен старт, а невдала виглядає як зламана програма.
+
+Тому в сервісі зміна таблиць — це **крок випуску**: одна команда, яку запускають один раз, після копії й перед новими
+копіями програми. Програма під час старту лише дивиться й зупиняється зі зрозумілим повідомленням, коли таблиці застарі:
+
+```rust
+/// Міграції, які потрібні цій програмі, а база даних їх не бачила. Нічого не змінює.
+async fn missing(path: &str) -> Result<Vec<i64>, sqlx::Error> {
+    let options = SqliteConnectOptions::new().filename(path).read_only(true);
+    let pool = SqlitePool::connect_with(options).await?;
+    let has_history: bool = sqlx::query_scalar(
+        "SELECT count(*) > 0 FROM sqlite_master WHERE name = '_sqlx_migrations'",
+    )
+    .fetch_one(&pool)
+    .await?;
+    let applied: Vec<i64> = if has_history {
+        sqlx::query_scalar("SELECT version FROM _sqlx_migrations WHERE success")
+            .fetch_all(&pool)
+            .await?
+    } else {
+        Vec::new()
+    };
+    Ok(sqlx::migrate!("./migrations")
+        .iter()
+        .map(|migration| migration.version)
+        .filter(|version| !applied.contains(version))
+        .collect())
+}
+```
+
+Команди `migrate` і `start` — у [`code/examples/migrate.rs`](code/examples/migrate.rs):
+
+```bash
+cargo run -q -p release --example old -- tables.db 2026-01-04 1200
+cargo run -q -p release --example migrate -- tables.db start
+cargo run -q -p release --example migrate -- tables.db migrate
+cargo run -q -p release --example migrate -- tables.db start
+```
+
+```text
+release 1: 1 readings
+error: the database lacks migrations [2]: run `migrate` first
+the tables are up to date
+starting
+```
+
+Потім видаліть `tables.db`.
+
 ## Короткі правила
 
-- Порядок випуску: тести, копія, перевірка копії, запуск, спостереження, а за першої поганої ознаки — назад.
+- Порядок випуску: тести, копія, перевірка копії, міграція, запуск, спостереження, а за першої поганої ознаки — назад.
 - **Що таке погана ознака, вирішіть до випуску.** Після нього всі лише сподіваються.
 - Міграція додає. Забирають в одному з наступних випусків.
 - Шлях назад — це стара програма. Копія — для зіпсованих даних, і коштує вона всього, що записали після неї.

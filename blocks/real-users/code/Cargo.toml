@@ -6,8 +6,9 @@ license.workspace = true
 publish = false
 
 [dependencies]
-axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
 secrecy = "0.10.3"
+serde = { version = "1.0.230", features = ["derive"] }
 tokio = { version = "1.54.2", default-features = false, features = ["macros", "rt-multi-thread", "time"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 tower-http = { version = "0.7.0", default-features = false, features = ["request-id"] }
@@ -18,6 +19,11 @@ tokio = { version = "1.54.2", default-features = false, features = ["test-util"]
 [[bin]]
 name = "real-users"
 path = "src/main.rs"
+
+# `test = true` makes the gate run its tests.
+[[example]]
+name = "errors"
+test = true
 
 [lints]
 workspace = true

@@ -3,7 +3,7 @@
 > **You need first:** [Backend](../backend/en.md).
 
 A service that works for you can still hurt its first users: a password ends up in the log, nobody can find the request
-that failed, one request asks for a million rows, or a second try books the same thing twice. Four small habits prevent
+that failed, one request asks for a million rows, or a second try books the same thing twice. And a program that calls you may not tell one error from another. Five small habits prevent
 this. The idea of each one is the same in every language; the code here is Rust.
 
 ```bash
@@ -100,6 +100,42 @@ stronger. It needs no key table or expiry window, and it stops duplicates even i
 retries after old keys have been forgotten. Use an idempotency key when the same data can validly mean two separate
 actions (such as two payments of the same amount, or two readings with the same numbers), where only the client knows
 whether the second request is a retry.
+
+## One shape for every error
+
+The server of this course answers a failure with a line of text. A person can read it, but a program that calls you has
+to guess: it cannot rely on a sentence, which somebody will one day reword. Give every error the same body:
+
+```rust
+#[derive(Serialize)]
+struct ErrorBody {
+    code: &'static str,
+    detail: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fields: Option<BTreeMap<&'static str, String>>,
+    request_id: String,
+}
+```
+
+- `code` is a fixed word that a program compares. A published one never changes.
+- `detail` is a sentence for a person. It may be reworded at any time.
+- `fields` says what is wrong with which part of the input, when that is known.
+- `request_id` is the same id as in the log.
+
+The status code still says what kind of failure it is. Build the answer in one place, so that no handler invents its
+own. When the server itself is at fault (500), the cause goes into the log with the id, and the client gets only "it
+failed" and the id. The whole program is in [`code/examples/errors.rs`](code/examples/errors.rs):
+
+```bash
+cargo run -q -p real-users --example errors
+```
+
+```text
+422 {"code":"invalid","detail":"the request is not valid","fields":{"id":"`x` is not a number"},"request_id":"abc"}
+404 {"code":"not_found","detail":"there is no such reading","request_id":"abc"}
+request abc: the disk is gone
+500 {"code":"internal","detail":"the server failed","request_id":"abc"}
+```
 
 ## Exercises
 

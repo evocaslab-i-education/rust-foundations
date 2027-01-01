@@ -23,5 +23,9 @@ test = true
 name = "step3"
 test = true
 
+[[example]]
+name = "limit"
+test = true
+
 [lints]
 workspace = true
