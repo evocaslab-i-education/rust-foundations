@@ -192,6 +192,6 @@ mod tests {
         let readings = [reading("2026-01-31", 5), reading("2026-02-28", 3)];
         let answer = import(&pool, &readings).await;
         assert!(matches!(answer, Err(StoreError::Refused(_))));
-        assert!(all(&pool).await.expect("read").is_empty());
+        assert_eq!(all(&pool).await.expect("read"), [] as [Reading; 0]);
     }
 }
