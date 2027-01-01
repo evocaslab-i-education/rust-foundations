@@ -386,6 +386,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_valid_key_under_another_scheme_is_refused() {
+        let db = database("scheme").await;
+        let key = give(&db.pool, &caller("phone", true), None).await.unwrap();
+        let basic = format!("Basic {}", key.reveal());
+        assert!(Token::from_header("Bearer").is_none());
+        assert!(Token::from_header(&basic).is_none());
+        let mut get = request("GET", "/readings", None, "");
+        let value = basic.parse().expect("a header value");
+        get.headers_mut().insert(header::AUTHORIZATION, value);
+        assert_eq!(send(&db.pool, get).await.0, 401);
+    }
+
+    #[tokio::test]
     async fn a_reading_key_cannot_write() {
         let db = database("read-only").await;
         let reader = give(&db.pool, &caller("display", false), None)
