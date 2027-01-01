@@ -4,7 +4,7 @@ questions:
     section: 4
     kind: apply
     type: line
-    prompt: {en: "This program fails with E0277: `?` cannot convert the error. Which line?", uk: "Ця програма не компілюється з E0277: `?` не може перетворити помилку. Який це рядок?"}
+    prompt: {en: "This program fails with E0277: `?` cannot convert the error. Which line?", uk: "Ця програма не компілюється з E0277: `?` не може перетворити помилку. Який це рядок?", ru: "Эта программа не компилируется с ошибкой E0277: `?` не может преобразовать ошибку. Какая это строка?"}
     code: |
       #[derive(Debug)]
       enum AppError {
@@ -21,17 +21,17 @@ questions:
       }
     choices:
       - line: 6
-        why: {en: "Returning a `Result` is what `?` needs.", uk: "Саме `Result` у типі результату й потрібен для `?`."}
+        why: {en: "Returning a `Result` is what `?` needs.", uk: "Саме `Result` у типі результату й потрібен для `?`.", ru: "Возвращать `Result` — именно то, что нужно для `?`."}
       - line: 7
         correct: true
-        why: {en: "The call fails with `io::Error`, the function returns `AppError`: add `.map_err(AppError::Read)`.", uk: "Виклик дає `io::Error`, а функція повертає `AppError`: додайте `.map_err(AppError::Read)`."}
+        why: {en: "The call fails with `io::Error`, the function returns `AppError`: add `.map_err(AppError::Read)`.", uk: "Виклик дає `io::Error`, а функція повертає `AppError`: додайте `.map_err(AppError::Read)`.", ru: "Вызов даёт `io::Error`, а функция возвращает `AppError`: добавьте `.map_err(AppError::Read)`."}
       - line: 8
-        why: {en: "`Ok(text)` has the right type.", uk: "`Ok(text)` має правильний тип."}
+        why: {en: "`Ok(text)` has the right type.", uk: "`Ok(text)` має правильний тип.", ru: "У `Ok(text)` правильный тип."}
   - id: early-return
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       fn double(word: &str) -> Result<u32, std::num::ParseIntError> {
           println!("reading {word}");
@@ -51,65 +51,65 @@ questions:
           reading x
           read 0
           true
-        why: {en: "On `Err`, `?` leaves the function at once; the next line never runs.", uk: "На `Err` оператор `?` одразу виходить з функції; наступний рядок не виконується."}
-    why: {en: "`x` is not a number, so `?` returns the error from `double`.", uk: "`x` не є числом, тож `?` повертає помилку з `double`."}
+        why: {en: "On `Err`, `?` leaves the function at once; the next line never runs.", uk: "На `Err` оператор `?` одразу виходить з функції; наступний рядок не виконується.", ru: "На `Err` оператор `?` сразу выходит из функции; следующая строка не выполняется."}
+    why: {en: "`x` is not a number, so `?` returns the error from `double`.", uk: "`x` не є числом, тож `?` повертає помилку з `double`.", ru: "`x` — не число, поэтому `?` возвращает ошибку из `double`."}
   - id: option-or-result
     section: 3
     kind: recall
-    prompt: {en: "What does `Result` give that `Option` does not?", uk: "Що дає `Result` понад `Option`?"}
+    prompt: {en: "What does `Result` give that `Option` does not?", uk: "Що дає `Result` понад `Option`?", ru: "Что даёт `Result`, чего не даёт `Option`?"}
     choices:
       - id: reason
         correct: true
-        text: {en: "A reason for the failure", uk: "Причину невдачі"}
-        why: {en: "`Err(error)` carries a value; `None` carries nothing.", uk: "`Err(error)` несе значення, а `None` не несе нічого."}
+        text: {en: "A reason for the failure", uk: "Причину невдачі", ru: "Причину неудачи"}
+        why: {en: "`Err(error)` carries a value; `None` carries nothing.", uk: "`Err(error)` несе значення, а `None` не несе нічого.", ru: "`Err(error)` несёт значение, а `None` не несёт ничего."}
       - id: stops
-        text: {en: "It stops the program", uk: "Зупинку програми"}
-        why: {en: "A `Result` is an ordinary returned value.", uk: "`Result` є звичайним поверненим значенням."}
+        text: {en: "It stops the program", uk: "Зупинку програми", ru: "Остановку программы"}
+        why: {en: "A `Result` is an ordinary returned value.", uk: "`Result` є звичайним поверненим значенням.", ru: "`Result` — обычное возвращаемое значение."}
       - id: empty
-        text: {en: "A case with no value", uk: "Випадок без значення"}
-        why: {en: "`Option` has that: `None`.", uk: "Він є і в `Option`: це `None`."}
+        text: {en: "A case with no value", uk: "Випадок без значення", ru: "Случай без значения"}
+        why: {en: "`Option` has that: `None`.", uk: "Він є і в `Option`: це `None`.", ru: "Он есть и в `Option`: это `None`."}
   - id: panic-when
     section: 5
     kind: apply
-    prompt: {en: "Where is a panic the right answer?", uk: "Коли паніка є доречною відповіддю?"}
+    prompt: {en: "Where is a panic the right answer?", uk: "Коли паніка є доречною відповіддю?", ru: "Когда паника — правильный ответ?"}
     choices:
       - id: bug
         correct: true
-        text: {en: "A bug: it could not happen", uk: "Помилка в коді: такого не могло бути"}
-        why: {en: "Expected failures are a `Result`; a panic is for a broken assumption of the code.", uk: "Очікувані невдачі є `Result`; паніка означає, що припущення коду не справдилося."}
+        text: {en: "A bug: it could not happen", uk: "Помилка в коді: такого не могло бути", ru: "Ошибка в коде: такого не могло быть"}
+        why: {en: "Expected failures are a `Result`; a panic is for a broken assumption of the code.", uk: "Очікувані невдачі є `Result`; паніка означає, що припущення коду не справдилося.", ru: "Ожидаемые неудачи — это `Result`; паника означает, что предположение кода не оправдалось."}
       - id: file
-        text: {en: "The file is not there", uk: "Файлу немає на місці"}
-        why: {en: "It happens in normal use, so return an error.", uk: "Таке буває у звичайній роботі, тож поверніть помилку."}
+        text: {en: "The file is not there", uk: "Файлу немає на місці", ru: "Файла нет на месте"}
+        why: {en: "It happens in normal use, so return an error.", uk: "Таке буває у звичайній роботі, тож поверніть помилку.", ru: "Такое бывает при обычной работе, поэтому верните ошибку."}
       - id: input
-        text: {en: "A person typed a wrong value", uk: "Людина ввела хибне значення"}
-        why: {en: "Bad input needs a message the person can act on.", uk: "На хибні дані потрібне повідомлення, з яким людина щось зробить."}
+        text: {en: "A person typed a wrong value", uk: "Людина ввела хибне значення", ru: "Человек ввёл неверное значение"}
+        why: {en: "Bad input needs a message the person can act on.", uk: "На хибні дані потрібне повідомлення, з яким людина щось зробить.", ru: "На неверные данные нужно сообщение, с которым человек сможет что-то сделать."}
   - id: exit-codes
     section: 3
     kind: apply
-    prompt: {en: "By the rule of this block, which exit code fits a damaged line in the input file?", uk: "Який код виходу за правилом цього блоку відповідає зіпсованому рядку у вхідному файлі?"}
+    prompt: {en: "By the rule of this block, which exit code fits a damaged line in the input file?", uk: "Який код виходу за правилом цього блоку відповідає зіпсованому рядку у вхідному файлі?", ru: "Какой код выхода по правилу этого блока подходит для испорченной строки во входном файле?"}
     choices:
       - id: two
         correct: true
-        text: {en: "2", uk: "2"}
-        why: {en: "What the program was given is wrong, and a person has to fix it.", uk: "Хибне те, що дали програмі, і виправити це має людина."}
+        text: {en: "2", uk: "2", ru: "2"}
+        why: {en: "What the program was given is wrong, and a person has to fix it.", uk: "Хибне те, що дали програмі, і виправити це має людина.", ru: "Неверно то, что дали программе, и исправить это должен человек."}
       - id: one
-        text: {en: "1", uk: "1"}
-        why: {en: "1 means the system failed: a disk, a permission.", uk: "1 означає, що підвела система: диск, права доступу."}
+        text: {en: "1", uk: "1", ru: "1"}
+        why: {en: "1 means the system failed: a disk, a permission.", uk: "1 означає, що підвела система: диск, права доступу.", ru: "1 означает, что подвела система: диск, права доступа."}
       - id: zero
-        text: {en: "0", uk: "0"}
-        why: {en: "0 means success.", uk: "0 означає успіх."}
+        text: {en: "0", uk: "0", ru: "0"}
+        why: {en: "0 means success.", uk: "0 означає успіх.", ru: "0 означает успех."}
   - id: map-err
     section: 3
     kind: recall
-    prompt: {en: "What does `map_err` do with an `Ok` value?", uk: "Що `map_err` робить зі значенням `Ok`?"}
+    prompt: {en: "What does `map_err` do with an `Ok` value?", uk: "Що `map_err` робить зі значенням `Ok`?", ru: "Что `map_err` делает со значением `Ok`?"}
     choices:
       - id: keeps
         correct: true
-        text: {en: "Leaves it as it is", uk: "Лишає як є"}
-        why: {en: "It changes only the error.", uk: "Він змінює лише помилку."}
+        text: {en: "Leaves it as it is", uk: "Лишає як є", ru: "Оставляет как есть"}
+        why: {en: "It changes only the error.", uk: "Він змінює лише помилку.", ru: "Он меняет только ошибку."}
       - id: error
-        text: {en: "Turns it into `Err`", uk: "Перетворює на `Err`"}
-        why: {en: "Success stays success.", uk: "Успіх лишається успіхом."}
+        text: {en: "Turns it into `Err`", uk: "Перетворює на `Err`", ru: "Превращает в `Err`"}
+        why: {en: "Success stays success.", uk: "Успіх лишається успіхом.", ru: "Успех остаётся успехом."}
       - id: closure
-        text: {en: "Passes it to the closure", uk: "Передає в замикання"}
-        why: {en: "The closure receives the error, never the `Ok` value.", uk: "Замикання отримує помилку, а не значення з `Ok`."}
+        text: {en: "Passes it to the closure", uk: "Передає в замикання", ru: "Передаёт в замыкание"}
+        why: {en: "The closure receives the error, never the `Ok` value.", uk: "Замикання отримує помилку, а не значення з `Ok`.", ru: "Замыкание получает ошибку, а не значение из `Ok`."}

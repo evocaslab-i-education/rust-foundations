@@ -358,7 +358,7 @@ mod tests {
     use axum::http::Request;
     use tower::ServiceExt;
 
-    use super::{Book, app, load};
+    use super::{Book, app, load, parse_text};
 
     /// Send one reading to a fresh server over its own copy of a file; the status code.
     async fn post(name: &str, body: &'static str) -> Option<u16> {
@@ -383,5 +383,39 @@ mod tests {
         assert_eq!(post("down", r#"{"day":"b","value":1}"#).await, Some(409));
         assert_eq!(post("day", r#"{"day":"b c","value":140}"#).await, Some(422));
         assert_eq!(post("typo", r#"{"day":"b","valeu":140}"#).await, Some(422));
+    }
+
+    #[tokio::test]
+    async fn a_save_failure_rolls_back_the_in_memory_reading() {
+        let path = std::env::temp_dir()
+            .join(format!("meterbook-missing-{}", std::process::id()))
+            .join("readings.txt")
+            .to_string_lossy()
+            .into_owned();
+        let readings = parse_text("a 100\n").expect("readings");
+        let router = app(Book { path, readings });
+
+        let request = Request::post("/readings")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"day":"b","value":140}"#))
+            .expect("a request");
+        let response = router.clone().oneshot(request).await.expect("an answer");
+        assert_eq!(response.status().as_u16(), 500);
+        let body = to_bytes(response.into_body(), 10_000)
+            .await
+            .expect("a short body");
+        let text = String::from_utf8_lossy(&body);
+        assert_eq!(text, "the server failed, see its log");
+
+        let request = Request::get("/report")
+            .body(Body::empty())
+            .expect("a request");
+        let response = router.oneshot(request).await.expect("an answer");
+        assert_eq!(response.status().as_u16(), 200);
+        let body = to_bytes(response.into_body(), 10_000)
+            .await
+            .expect("a short body");
+        let text = String::from_utf8_lossy(&body);
+        assert_eq!(text, r#"{"periods":[],"highest":null}"#);
     }
 }

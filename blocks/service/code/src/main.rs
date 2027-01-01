@@ -363,6 +363,20 @@ mod tests {
         assert_eq!(answer, (503, "no database\n".to_string()));
     }
 
+    #[tokio::test]
+    async fn a_database_failure_on_readings_returns_500_without_details() {
+        let fresh = fresh("broken").await;
+        sqlx::query("DROP TABLE readings")
+            .execute(&fresh.app.pool)
+            .await
+            .expect("drop");
+        let router = app(fresh.app.clone(), LIMIT);
+        let answer = send(router.clone(), "GET", "/readings", Body::empty()).await;
+        assert_eq!(answer, (500, "the server failed, see its log".to_string()));
+        let (_, numbers) = send(router, "GET", "/metrics", Body::empty()).await;
+        assert!(numbers.contains("http_failures_total 1\n"), "{numbers}");
+    }
+
     /// A real server: a request that has begun is finished, although the stop signal comes first.
     #[tokio::test]
     async fn an_open_request_is_finished_before_the_end() {

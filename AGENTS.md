@@ -34,6 +34,9 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
 
 - Teaching text exists in Ukrainian (`uk.md`, the default) and English (`en.md`), kept in sync in the same commit.
   Code, identifiers, comments and file names are English.
+- Russian (`ru.md`) stands beside them, with the words of [docs/russian-words.md](docs/russian-words.md); change it
+  with the others. The site has no Russian until `languages` in `course.yaml` names `ru`. That needs a text in every
+  block (`container` and `real-users` have none yet) and `tools/course_words/ru.yaml`, which comes with an update of the course template.
 - A block starts with `# <title>`, a blank line and the "you need first" box that links its `requires`.
 - Blocks stand alone in their files: a block never refers to another block's code or example files. A core text may
   name the previous program ("last time the report came from a file").
@@ -63,3 +66,11 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
   that.
 - `slot` (default: the id) is the stable identity that progress in an LMS attaches to: never rename it. Raise
   `version` when a learner who finished the block should look again.
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `a1aad1706381c880a350758cb623009f8d73fe36`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show a1aad1706381c880a350758cb623009f8d73fe36:docs/backlog/<id>.md`. Practice: `tasks-in-hq` in HQ's
+`practices/` (no link: HQ is private and this file may be public).

@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This program fails with E0308. Which line is the mistake?", uk: "Ця програма не компілюється з E0308. У якому рядку помилка?"}
+    prompt: {en: "This program fails with E0308. Which line is the mistake?", uk: "Ця програма не компілюється з E0308. У якому рядку помилка?", ru: "Эта программа не компилируется с ошибкой E0308. В какой строке ошибка?"}
     code: |
       struct UserId(u64);
       struct OrderId(u64);
@@ -20,17 +20,17 @@ questions:
       }
     choices:
       - line: 5
-        why: {en: "Reading field `0` of each newtype is fine.", uk: "Читати поле `0` кожного нового типу можна."}
+        why: {en: "Reading field `0` of each newtype is fine.", uk: "Читати поле `0` кожного нового типу можна.", ru: "Читать поле `0` каждого нового типа можно."}
       - line: 9
-        why: {en: "This builds a `UserId` correctly.", uk: "Тут `UserId` створено правильно."}
+        why: {en: "This builds a `UserId` correctly.", uk: "Тут `UserId` створено правильно.", ru: "Здесь `UserId` создан правильно."}
       - line: 11
         correct: true
-        why: {en: "The arguments are swapped; with bare `u64` the compiler would not notice.", uk: "Аргументи переставлені; зі звичайними `u64` компілятор цього не помітив би."}
+        why: {en: "The arguments are swapped; with bare `u64` the compiler would not notice.", uk: "Аргументи переставлені; зі звичайними `u64` компілятор цього не помітив би.", ru: "Аргументы переставлены; с обычными `u64` компилятор этого не заметил бы."}
   - id: alias-is-no-newtype
     section: 3
     kind: predict
     type: output
-    prompt: {en: "The arguments are swapped. What does this program print?", uk: "Аргументи переставлено. Що надрукує ця програма?"}
+    prompt: {en: "The arguments are swapped. What does this program print?", uk: "Аргументи переставлено. Що надрукує ця програма?", ru: "Аргументы переставлены. Что напечатает эта программа?"}
     code: |
       type Cents = u32;
       type Units = u32;
@@ -47,13 +47,13 @@ questions:
     answer: "200"
     traps:
       - answer: "E0308"
-        why: {en: "`type` is only a second name for `u32`; it compiles. A `struct` would have stopped it.", uk: "`type` — лише друга назва для `u32`; усе компілюється. Зупинила б `struct`."}
-    why: {en: "`type` makes no new type, so nobody notices the swap. Here the sum is even right by chance.", uk: "`type` не створює нового типу, тож підміни ніхто не помічає. Сума тут навіть правильна, та лише випадково."}
+        why: {en: "`type` is only a second name for `u32`; it compiles. A `struct` would have stopped it.", uk: "`type` — лише друга назва для `u32`; усе компілюється. Зупинила б `struct`.", ru: "`type` — только второе имя для `u32`; всё компилируется. Остановил бы `struct`."}
+    why: {en: "`type` makes no new type, so nobody notices the swap. Here the sum is even right by chance.", uk: "`type` не створює нового типу, тож підміни ніхто не помічає. Сума тут навіть правильна, та лише випадково.", ru: "`type` не создаёт нового типа, поэтому подмены никто не замечает. Сумма здесь даже правильная, но лишь случайно."}
   - id: private-field-door
     section: 4
     kind: apply
     type: line
-    prompt: {en: "This program does not compile. Which line is the mistake?", uk: "Ця програма не компілюється. У якому рядку помилка?"}
+    prompt: {en: "This program does not compile. Which line is the mistake?", uk: "Ця програма не компілюється. У якому рядку помилка?", ru: "Эта программа не компилируется. В какой строке ошибка?"}
     code: |
       mod percent {
           pub struct Percent(u32);
@@ -78,17 +78,17 @@ questions:
       }
     choices:
       - line: 6
-        why: {en: "Inside the module the private field may be used.", uk: "Усередині модуля приватним полем можна користуватися."}
+        why: {en: "Inside the module the private field may be used.", uk: "Усередині модуля приватним полем можна користуватися.", ru: "Внутри модуля приватным полем пользоваться можно."}
       - line: 18
-        why: {en: "`new` is public and checks the value: this is the door.", uk: "`new` публічна й перевіряє значення: це і є двері."}
+        why: {en: "`new` is public and checks the value: this is the door.", uk: "`new` публічна й перевіряє значення: це і є двері.", ru: "`new` публичная и проверяет значение: это и есть дверь."}
       - line: 19
         correct: true
-        why: {en: "The field is private, so nobody outside gets past the check (E0423).", uk: "Поле приватне, тож ззовні повз перевірку не пройти (E0423)."}
+        why: {en: "The field is private, so nobody outside gets past the check (E0423).", uk: "Поле приватне, тож ззовні повз перевірку не пройти (E0423).", ru: "Поле приватное, поэтому снаружи мимо проверки не пройти (E0423)."}
   - id: slice-pattern-arm
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       fn main() {
           let words = ["move", "box", "shelf"];
@@ -103,22 +103,22 @@ questions:
     answer: "box -> shelf"
     traps:
       - answer: "what?"
-        why: {en: "A pattern without `..` fits only a list of exactly that length.", uk: "Шаблон без `..` підходить лише до списку саме такої довжини."}
+        why: {en: "A pattern without `..` fits only a list of exactly that length.", uk: "Шаблон без `..` підходить лише до списку саме такої довжини.", ru: "Шаблон без `..` подходит только к списку именно такой длины."}
       - answer: "box to where?"
-        why: {en: "That arm wants two words, and there are three.", uk: "Та гілка хоче два слова, а їх три."}
-    why: {en: "Only the third arm has three elements, and the first word fits.", uk: "Три елементи має лише третя гілка, і перше слово збігається."}
+        why: {en: "That arm wants two words, and there are three.", uk: "Та гілка хоче два слова, а їх три.", ru: "Та ветка хочет два слова, а их три."}
+    why: {en: "Only the third arm has three elements, and the first word fits.", uk: "Три елементи має лише третя гілка, і перше слово збігається.", ru: "Три элемента есть только в третьей ветке, и первое слово совпадает."}
   - id: check-where
     section: 3
     kind: recall
-    prompt: {en: "Six functions use an e-mail address. Where do you check that it is valid?", uk: "Адресу пошти використовують шість функцій. Де перевіряти, що вона правильна?"}
+    prompt: {en: "Six functions use an e-mail address. Where do you check that it is valid?", uk: "Адресу пошти використовують шість функцій. Де перевіряти, що вона правильна?", ru: "Адрес почты используют шесть функций. Где проверять, что он правильный?"}
     choices:
       - id: edge
         correct: true
-        text: {en: "Once, where the text comes in and becomes an `Email`", uk: "Один раз, де текст заходить і стає `Email`"}
-        why: {en: "After that the type is the proof, and all six can rely on it.", uk: "Далі доказом є сам тип, і всі шість можуть на нього покластися."}
+        text: {en: "Once, where the text comes in and becomes an `Email`", uk: "Один раз, де текст заходить і стає `Email`", ru: "Один раз, где текст входит и становится `Email`"}
+        why: {en: "After that the type is the proof, and all six can rely on it.", uk: "Далі доказом є сам тип, і всі шість можуть на нього покластися.", ru: "Дальше доказательством служит сам тип, и все шесть могут на него положиться."}
       - id: each
-        text: {en: "At the start of each of the six, to be on the safe side", uk: "На початку кожної із шести, щоб було надійніше"}
-        why: {en: "The seventh function will forget it, and the six checks drift apart.", uk: "Сьома функція про це забуде, а шість перевірок із часом розійдуться."}
+        text: {en: "At the start of each of the six, to be on the safe side", uk: "На початку кожної із шести, щоб було надійніше", ru: "В начале каждой из шести, чтобы было надёжнее"}
+        why: {en: "The seventh function will forget it, and the six checks drift apart.", uk: "Сьома функція про це забуде, а шість перевірок із часом розійдуться.", ru: "Седьмая функция об этом забудет, а шесть проверок со временем разойдутся."}
       - id: comment
-        text: {en: "Nowhere; a comment says that the text must be valid", uk: "Ніде; коментар каже, що текст має бути правильним"}
-        why: {en: "The compiler does not read comments.", uk: "Компілятор не читає коментарів."}
+        text: {en: "Nowhere; a comment says that the text must be valid", uk: "Ніде; коментар каже, що текст має бути правильним", ru: "Нигде; комментарий говорит, что текст должен быть правильным"}
+        why: {en: "The compiler does not read comments.", uk: "Компілятор не читає коментарів.", ru: "Компилятор не читает комментариев."}
