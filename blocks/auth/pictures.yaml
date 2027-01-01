@@ -10,13 +10,18 @@ pictures:
         Запит спершу зустрічає екстрактор Caller. Той робить відбиток ключа й шукає його в таблиці ключів: 401, якщо ключа
         немає або відбиток невідомий чи застарілий. Для маршруту, який пише, екстрактор Writer далі питає, чи можна цим
         ключем писати: 403, якщо ні. Лише тоді запускається обробник, і він знає ім'я клієнта.
+      ru: >-
+        Запрос сначала встречает экстрактор Caller. Тот делает отпечаток ключа и ищет его в таблице ключей: 401, если
+        ключа нет или отпечаток неизвестен либо устарел. Для маршрута, который пишет, экстрактор Writer затем
+        спрашивает, можно ли этим ключом писать: 403, если нет. Только тогда запускается обработчик, и он знает имя
+        клиента.
     elements:
-      - {id: start, shape: terminal, name: {en: "request\nwith a key", uk: "запит\nіз ключем"}}
-      - {id: caller, shape: state, name: {en: "Caller:\nwho is it?", uk: "Caller:\nхто?"}}
-      - {id: writer, shape: state, name: {en: "Writer:\nmay write?", uk: "Writer:\nможна?"}}
-      - {id: unknown, shape: terminal, name: {en: "401\nunknown", uk: "401\nневідомо"}}
-      - {id: refused, shape: terminal, name: {en: "403\nnot allowed", uk: "403\nне можна"}}
-      - {id: handler, shape: terminal, icon: check, name: {en: "handler\nruns", uk: "обробник\nпрацює"}}
+      - {id: start, shape: terminal, name: {en: "request\nwith a key", uk: "запит\nіз ключем", ru: "запрос\nс ключом"}}
+      - {id: caller, shape: state, name: {en: "Caller:\nwho is it?", uk: "Caller:\nхто?", ru: "Caller:\nкто?"}}
+      - {id: writer, shape: state, name: {en: "Writer:\nmay write?", uk: "Writer:\nможна?", ru: "Writer:\nможно?"}}
+      - {id: unknown, shape: terminal, name: {en: "401\nunknown", uk: "401\nневідомо", ru: "401\nнеизвестно"}}
+      - {id: refused, shape: terminal, name: {en: "403\nnot allowed", uk: "403\nне можна", ru: "403\nнельзя"}}
+      - {id: handler, shape: terminal, icon: check, name: {en: "handler\nruns", uk: "обробник\nпрацює", ru: "обработчик\nработает"}}
     relations:
       - {from: start, to: caller}
       - {from: caller, to: writer}

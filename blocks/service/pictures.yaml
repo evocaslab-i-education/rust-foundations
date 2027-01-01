@@ -14,16 +14,22 @@ pictures:
         нові запити й чекає завершення відкритих (обмежених тайм-аутом) та власних породжених задач. Якщо все встигло
         за відведений час, процес виходить чисто. Коли час минає, платформа надсилає SIGKILL, і незавершена робота
         обривається.
+      ru: >-
+        При развёртывании новой версии платформа отправляет SIGTERM (или вы нажимаете Ctrl+C). За балансировщиком
+        сервис сначала отвечает «не готов» на /readyz, чтобы новые запросы шли в другое место. Затем он перестаёт
+        принимать новые запросы и ждёт завершения открытых (ограниченных тайм-аутом) и собственных запущенных задач.
+        Если всё успело за отведённое время, процесс выходит чисто. Когда время вышло, платформа отправляет SIGKILL, и
+        незавершённая работа обрывается.
     elements:
-      - {id: signal, shape: terminal, name: {en: "SIGTERM\nor Ctrl+C", uk: "SIGTERM\nабо Ctrl+C"}}
-      - {id: ready, shape: step, name: {en: "/readyz\nnot ready", uk: "/readyz\nне готовий"}}
-      - {id: close, shape: step, name: {en: "stop taking\nnew requests", uk: "не приймати\nнових запитів"}}
-      - {id: drain, shape: decision, name: {en: "open work done\nin time?", uk: "відкриті задачі\nвстигли?"}}
-      - {id: clean, shape: terminal, icon: check, name: {en: "clean exit", uk: "чистий вихід"}}
-      - {id: kill, shape: terminal, name: {en: "SIGKILL\nwork cut off", uk: "SIGKILL\nроботу обірвано"}}
+      - {id: signal, shape: terminal, name: {en: "SIGTERM\nor Ctrl+C", uk: "SIGTERM\nабо Ctrl+C", ru: "SIGTERM\nили Ctrl+C"}}
+      - {id: ready, shape: step, name: {en: "/readyz\nnot ready", uk: "/readyz\nне готовий", ru: "/readyz\nне готов"}}
+      - {id: close, shape: step, name: {en: "stop taking\nnew requests", uk: "не приймати\nнових запитів", ru: "не принимать\nновых запросов"}}
+      - {id: drain, shape: decision, name: {en: "open work done\nin time?", uk: "відкриті задачі\nвстигли?", ru: "открытые задачи\nуспели?"}}
+      - {id: clean, shape: terminal, icon: check, name: {en: "clean exit", uk: "чистий вихід", ru: "чистый выход"}}
+      - {id: kill, shape: terminal, name: {en: "SIGKILL\nwork cut off", uk: "SIGKILL\nроботу обірвано", ru: "SIGKILL\nвсё оборвано"}}
     relations:
       - {from: signal, to: ready}
       - {from: ready, to: close}
       - {from: close, to: drain}
-      - {from: drain, to: clean, label: {en: "yes", uk: "так"}}
-      - {from: drain, to: kill, kind: bad, label: {en: "no", uk: "ні"}}
+      - {from: drain, to: clean, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: drain, to: kill, kind: bad, label: {en: "no", uk: "ні", ru: "нет"}}

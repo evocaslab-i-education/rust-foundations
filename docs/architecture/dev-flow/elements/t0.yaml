@@ -3,4 +3,4 @@ kind: component
 name: "T0 commit"
 tags: [tier]
 lane: Commit
-description: "The prek hooks (`just hooks`) run on the changed files at every commit: the language's linters, markdownlint, yaml, whitespace, needs, the dev-flow check, course structure."
+description: "The prek hooks (`just hooks`) run on the changed files at every commit: the language's linters, markdownlint, yaml, whitespace, needs, the dev-flow check, course structure. The no-backlog-files hook refuses a new task file in this repo, as tasks live in the HQ backlog."

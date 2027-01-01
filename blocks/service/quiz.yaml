@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       fn seats(lookup: impl Fn(&str) -> Option<String>) -> Result<u32, String> {
           let name = "DESK__SEATS";
@@ -25,13 +25,13 @@ questions:
       - answer: |
           Ok(10)
           Ok(10)
-        why: {en: "A wrong value must not be replaced by the default without a word.", uk: "Хибне значення не можна мовчки замінити на типове."}
-    why: {en: "Missing gives the safe default; wrong stops with the name of the variable.", uk: "Відсутнє дає безпечне типове значення; хибне зупиняє з назвою змінної."}
+        why: {en: "A wrong value must not be replaced by the default without a word.", uk: "Хибне значення не можна мовчки замінити на типове.", ru: "Неверное значение нельзя молча заменить значением по умолчанию."}
+    why: {en: "Missing gives the safe default; wrong stops with the name of the variable.", uk: "Відсутнє дає безпечне типове значення; хибне зупиняє з назвою змінної.", ru: "Отсутствующее даёт безопасное значение по умолчанию; неверное останавливает с именем переменной."}
   - id: env-in-test
     section: 3
     kind: apply
     type: line
-    prompt: {en: "By the rules of this block, which line makes `seats` hard to test without changing the environment?", uk: "За правилами цього блоку, який рядок заважає тестувати `seats`, не змінюючи середовище?"}
+    prompt: {en: "By the rules of this block, which line makes `seats` hard to test without changing the environment?", uk: "За правилами цього блоку, який рядок заважає тестувати `seats`, не змінюючи середовище?", ru: "По правилам этого блока, какая строка мешает тестировать `seats`, не меняя окружение?"}
     code: |
       fn seats() -> u32 {
           let text = std::env::var("DESK__SEATS").ok();
@@ -45,46 +45,46 @@ questions:
     choices:
       - line: 2
         correct: true
-        why: {en: "It reads the real environment, shared by all tests. Take a lookup function as a parameter.", uk: "Він читає справжнє середовище, спільне для всіх тестів. Приймайте функцію пошуку параметром."}
+        why: {en: "It reads the real environment, shared by all tests. Take a lookup function as a parameter.", uk: "Він читає справжнє середовище, спільне для всіх тестів. Приймайте функцію пошуку параметром.", ru: "Она читает настоящее окружение, общее для всех тестов. Принимайте функцию поиска параметром."}
       - line: 3
-        why: {en: "Parsing text is easy to test.", uk: "Розбір тексту тестувати легко."}
+        why: {en: "Parsing text is easy to test.", uk: "Розбір тексту тестувати легко.", ru: "Разбор текста тестировать легко."}
       - line: 8
-        why: {en: "`main` is not what the test calls.", uk: "Тест викликає не `main`."}
+        why: {en: "`main` is not what the test calls.", uk: "Тест викликає не `main`.", ru: "Тест вызывает не `main`."}
   - id: liveness-database
     section: 3
     kind: apply
-    prompt: {en: "Why should the liveness check not ask the database?", uk: "Чому перевірка «чи живий процес» (liveness) не має питати базу даних?"}
+    prompt: {en: "Why should the liveness check not ask the database?", uk: "Чому перевірка «чи живий процес» (liveness) не має питати базу даних?", ru: "Почему проверка «жив ли процесс» (liveness) не должна спрашивать базу данных?"}
     choices:
       - id: restart
         correct: true
-        text: {en: "One database fault restarts all", uk: "Один збій бази перезапустить усе"}
-        why: {en: "A failed liveness check restarts the process; readiness is the place for dependencies.", uk: "Невдала перевірка «чи живий» перезапускає процес; для залежностей є перевірка готовності."}
+        text: {en: "One database fault restarts all", uk: "Один збій бази перезапустить усе", ru: "Один сбой базы перезапустит всё"}
+        why: {en: "A failed liveness check restarts the process; readiness is the place for dependencies.", uk: "Невдала перевірка «чи живий» перезапускає процес; для залежностей є перевірка готовності.", ru: "Неудачная проверка «жив ли» перезапускает процесс; для зависимостей есть проверка готовности."}
       - id: slow
-        text: {en: "A database is not able to answer such a question", uk: "База даних узагалі не вміє на таке відповідати"}
-        why: {en: "It could; the trouble is what the platform does next.", uk: "Уміє; біда в тому, що платформа зробить далі."}
+        text: {en: "A database is not able to answer such a question", uk: "База даних узагалі не вміє на таке відповідати", ru: "База данных вообще не умеет на такое отвечать"}
+        why: {en: "It could; the trouble is what the platform does next.", uk: "Уміє; біда в тому, що платформа зробить далі.", ru: "Умеет; беда в том, что платформа сделает дальше."}
       - id: log
-        text: {en: "The answer would not be logged", uk: "Відповідь не потрапить у журнал"}
-        why: {en: "Logging has nothing to do with it.", uk: "Журнал тут ні до чого."}
+        text: {en: "The answer would not be logged", uk: "Відповідь не потрапить у журнал", ru: "Ответ не попадёт в журнал"}
+        why: {en: "Logging has nothing to do with it.", uk: "Журнал тут ні до чого.", ru: "Журнал здесь ни при чём."}
   - id: shutdown-signal
     section: 3
     kind: recall
-    prompt: {en: "What does a good service do on `SIGTERM`?", uk: "Що робить добрий сервіс на `SIGTERM`?"}
+    prompt: {en: "What does a good service do on `SIGTERM`?", uk: "Що робить добрий сервіс на `SIGTERM`?", ru: "Что делает хороший сервис на `SIGTERM`?"}
     choices:
       - id: drain
         correct: true
-        text: {en: "Finishes open requests, exits", uk: "Доробляє відкриті запити й виходить"}
-        why: {en: "It stops accepting new ones; `SIGKILL` comes after a grace period.", uk: "Нових не приймає; `SIGKILL` прийде після відведеного часу."}
+        text: {en: "Finishes open requests, exits", uk: "Доробляє відкриті запити й виходить", ru: "Доделывает открытые запросы и выходит"}
+        why: {en: "It stops accepting new ones; `SIGKILL` comes after a grace period.", uk: "Нових не приймає; `SIGKILL` прийде після відведеного часу.", ru: "Новых не принимает; `SIGKILL` придёт после отведённого времени."}
       - id: exit
-        text: {en: "Exits at once and drops the open requests", uk: "Виходить одразу й кидає всі відкриті запити"}
-        why: {en: "Clients would lose their work.", uk: "Клієнти втратили б свою роботу."}
+        text: {en: "Exits at once and drops the open requests", uk: "Виходить одразу й кидає всі відкриті запити", ru: "Выходит сразу и бросает все открытые запросы"}
+        why: {en: "Clients would lose their work.", uk: "Клієнти втратили б свою роботу.", ru: "Клиенты потеряли бы свою работу."}
       - id: ignore
-        text: {en: "Ignores it and keeps serving", uk: "Ігнорує й далі обслуговує"}
-        why: {en: "Then `SIGKILL` cuts everything off.", uk: "Тоді `SIGKILL` усе обірве."}
+        text: {en: "Ignores it and keeps serving", uk: "Ігнорує й далі обслуговує", ru: "Игнорирует и обслуживает дальше"}
+        why: {en: "Then `SIGKILL` cuts everything off.", uk: "Тоді `SIGKILL` усе обірве.", ru: "Тогда `SIGKILL` всё оборвёт."}
   - id: layer-order
     section: 4
     kind: predict
     type: line
-    prompt: {en: "Which line adds the middleware that sees a request first?", uk: "Який рядок додає middleware, що бачить запит першим?"}
+    prompt: {en: "Which line adds the middleware that sees a request first?", uk: "Який рядок додає middleware, що бачить запит першим?", ru: "Какая строка добавляет middleware, который видит запрос первым?"}
     code: |
       let app = Router::new()
           .route("/", get(hello))
@@ -94,23 +94,23 @@ questions:
     choices:
       - line: 5
         correct: true
-        why: {en: "Each layer goes around all that is already there, so the last one is the outermost.", uk: "Кожен шар обгортає все, що вже є, тож останній — зовнішній."}
+        why: {en: "Each layer goes around all that is already there, so the last one is the outermost.", uk: "Кожен шар обгортає все, що вже є, тож останній — зовнішній.", ru: "Каждый слой оборачивает всё, что уже есть, поэтому последний — внешний."}
       - line: 3
-        why: {en: "This one is added first and lies innermost, next to the handler.", uk: "Його додано першим, тож він лежить найглибше, поруч з обробником."}
+        why: {en: "This one is added first and lies innermost, next to the handler.", uk: "Його додано першим, тож він лежить найглибше, поруч з обробником.", ru: "Этот добавлен первым, поэтому лежит глубже всех, рядом с обработчиком."}
       - line: 4
-        why: {en: "One more layer was put around it.", uk: "Його обгорнуто ще одним шаром."}
+        why: {en: "One more layer was put around it.", uk: "Його обгорнуто ще одним шаром.", ru: "Он обёрнут ещё одним слоем."}
   - id: labels
     section: 5
     kind: apply
-    prompt: {en: "Which label must not go into a metric?", uk: "Яку мітку не можна класти в метрику?"}
+    prompt: {en: "Which label must not go into a metric?", uk: "Яку мітку не можна класти в метрику?", ru: "Какую метку нельзя класть в метрику?"}
     choices:
       - id: name
         correct: true
-        text: {en: "The name a user typed", uk: "Ім'я, яке ввів користувач"}
-        why: {en: "Every new value makes a new series, without a bound.", uk: "Кожне нове значення створює новий часовий ряд, і меж цьому немає."}
+        text: {en: "The name a user typed", uk: "Ім'я, яке ввів користувач", ru: "Имя, которое ввёл пользователь"}
+        why: {en: "Every new value makes a new series, without a bound.", uk: "Кожне нове значення створює новий часовий ряд, і меж цьому немає.", ru: "Каждое новое значение создаёт новый временной ряд, и границ этому нет."}
       - id: method
-        text: {en: "The HTTP method of the request", uk: "Метод HTTP, яким прийшов запит"}
-        why: {en: "There are only a few of them.", uk: "Їх лише кілька."}
+        text: {en: "The HTTP method of the request", uk: "Метод HTTP, яким прийшов запит", ru: "Метод HTTP, которым пришёл запрос"}
+        why: {en: "There are only a few of them.", uk: "Їх лише кілька.", ru: "Их всего несколько."}
       - id: status
-        text: {en: "The status class", uk: "Клас коду стану"}
-        why: {en: "The set is small and fixed.", uk: "Набір малий і сталий."}
+        text: {en: "The status class", uk: "Клас коду стану", ru: "Класс кода состояния"}
+        why: {en: "The set is small and fixed.", uk: "Набір малий і сталий.", ru: "Набор маленький и постоянный."}

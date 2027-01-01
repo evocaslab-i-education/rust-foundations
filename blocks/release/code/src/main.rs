@@ -228,6 +228,26 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_corrupt_sqlite_database_fails_integrity_check() {
+        let folder = Folder::new("corrupt");
+        let path = folder.file("a.db");
+        let pool = open(&path).await.expect("open");
+        add(&pool, "2099-01-04", 1200, None).await.expect("add");
+        let copy = folder.file("copy.db");
+        backup(&path, &copy).await.expect("backup");
+        let mut bytes = fs::read(&copy).expect("read");
+        let day: &[u8] = b"2099-01-04";
+        let pos = bytes
+            .windows(day.len())
+            .position(|part| part == day)
+            .expect("the reading in the file");
+        bytes[pos + day.len() - 1] = b'5';
+        fs::write(&copy, bytes).expect("write");
+        let result = check(&copy).await;
+        assert!(matches!(result, Err(sqlx::Error::Protocol(_))));
+    }
+
+    #[tokio::test]
     async fn a_newer_release_was_here() {
         let folder = Folder::new("newer");
         let path = folder.file("a.db");

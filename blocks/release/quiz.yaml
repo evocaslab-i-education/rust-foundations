@@ -3,38 +3,38 @@ questions:
   - id: restored-backup
     section: 2
     kind: predict
-    prompt: {en: "A backup from 08:00, a new release at 09:00, 40 new readings by noon. Then you put the backup in place. How many of the 40 are left?", uk: "Копія о 08:00, новий випуск о 09:00, до полудня 40 нових показників. Тоді ви повертаєте копію. Скільки із 40 лишиться?"}
+    prompt: {en: "A backup from 08:00, a new release at 09:00, 40 new readings by noon. Then you put the backup in place. How many of the 40 are left?", uk: "Копія о 08:00, новий випуск о 09:00, до полудня 40 нових показників. Тоді ви повертаєте копію. Скільки із 40 лишиться?", ru: "Копия в 08:00, новый выпуск в 09:00, до полудня 40 новых показаний. Затем вы возвращаете копию. Сколько из 40 останется?"}
     choices:
       - id: none
         correct: true
-        text: {en: "None", uk: "Жодного"}
-        why: {en: "The backup knows only what was there at 08:00.", uk: "Копія знає лише те, що було о 08:00."}
+        text: {en: "None", uk: "Жодного", ru: "Ни одного"}
+        why: {en: "The backup knows only what was there at 08:00.", uk: "Копія знає лише те, що було о 08:00.", ru: "Копия знает только то, что было в 08:00."}
       - id: all
-        text: {en: "All: a backup only adds what is missing", uk: "Усі: копія лише додає те, чого бракує"}
-        why: {en: "It takes the place of the whole file and merges nothing.", uk: "Вона стає на місце цілого файлу й нічого не зливає."}
+        text: {en: "All: a backup only adds what is missing", uk: "Усі: копія лише додає те, чого бракує", ru: "Все: копия только добавляет то, чего не хватает"}
+        why: {en: "It takes the place of the whole file and merges nothing.", uk: "Вона стає на місце цілого файлу й нічого не зливає.", ru: "Она встаёт на место целого файла и ничего не сливает."}
       - id: old
-        text: {en: "Those that the old release can read", uk: "Ті, які вміє прочитати старий випуск"}
-        why: {en: "This is not about who reads. The rows are not in the file.", uk: "Річ не в тому, хто читає. Цих рядків у файлі немає."}
+        text: {en: "Those that the old release can read", uk: "Ті, які вміє прочитати старий випуск", ru: "Те, которые умеет прочитать старый выпуск"}
+        why: {en: "This is not about who reads. The rows are not in the file.", uk: "Річ не в тому, хто читає. Цих рядків у файлі немає.", ru: "Дело не в том, кто читает. Этих строк в файле нет."}
   - id: who-ignores
     section: 3
     kind: apply
-    prompt: {en: "You want to be able to go back from release 2 to release 1. Which one needs `set_ignore_missing(true)`?", uk: "Ви хочете мати змогу повернутися з випуску 2 на випуск 1. Кому з них потрібен `set_ignore_missing(true)`?"}
+    prompt: {en: "You want to be able to go back from release 2 to release 1. Which one needs `set_ignore_missing(true)`?", uk: "Ви хочете мати змогу повернутися з випуску 2 на випуск 1. Кому з них потрібен `set_ignore_missing(true)`?", ru: "Вы хотите иметь возможность вернуться с выпуска 2 на выпуск 1. Какому из них нужен `set_ignore_missing(true)`?"}
     choices:
       - id: first
         correct: true
-        text: {en: "Release 1", uk: "Випуску 1"}
-        why: {en: "It is the one that meets a migration it does not know.", uk: "Саме він натрапить на міграцію, якої не знає."}
+        text: {en: "Release 1", uk: "Випуску 1", ru: "Выпуску 1"}
+        why: {en: "It is the one that meets a migration it does not know.", uk: "Саме він натрапить на міграцію, якої не знає.", ru: "Именно он наткнётся на миграцию, которой не знает."}
       - id: second
-        text: {en: "Release 2, as it brings the migration", uk: "Випуску 2, бо міграцію приносить він"}
-        why: {en: "It knows its own migration. The line there helps only when release 3 comes.", uk: "Свою міграцію він знає. Там цей рядок допоможе, лише коли з'явиться випуск 3."}
+        text: {en: "Release 2, as it brings the migration", uk: "Випуску 2, бо міграцію приносить він", ru: "Выпуску 2, потому что миграцию приносит он"}
+        why: {en: "It knows its own migration. The line there helps only when release 3 comes.", uk: "Свою міграцію він знає. Там цей рядок допоможе, лише коли з'явиться випуск 3.", ru: "Свою миграцию он знает. Там эта строка поможет, только когда появится выпуск 3."}
       - id: nobody
-        text: {en: "Neither, if the migration only adds", uk: "Нікому, якщо міграція лише додає"}
-        why: {en: "The table would fit, but release 1 stops before it even looks at it.", uk: "Таблиця підійшла б, але випуск 1 зупиняється ще до того, як на неї гляне."}
+        text: {en: "Neither, if the migration only adds", uk: "Нікому, якщо міграція лише додає", ru: "Никакому, если миграция только добавляет"}
+        why: {en: "The table would fit, but release 1 stops before it even looks at it.", uk: "Таблиця підійшла б, але випуск 1 зупиняється ще до того, як на неї гляне.", ru: "Таблица подошла бы, но выпуск 1 останавливается ещё до того, как на неё взглянет."}
   - id: closes-way-back
     section: 4
     kind: apply
     type: line
-    prompt: {en: "The release that runs now writes a day, a value and a note. Which line closes the way back to it?", uk: "Теперішній випуск записує день, значення і нотатку. Який рядок закриває шлях назад до нього?"}
+    prompt: {en: "The release that runs now writes a day, a value and a note. Which line closes the way back to it?", uk: "Теперішній випуск записує день, значення і нотатку. Який рядок закриває шлях назад до нього?", ru: "Нынешний выпуск записывает день, значение и заметку. Какая строка закрывает путь назад к нему?"}
     code: |
       CREATE TABLE meters (id INTEGER PRIMARY KEY NOT NULL, name TEXT);
       ALTER TABLE readings ADD COLUMN meter INTEGER;
@@ -43,24 +43,24 @@ questions:
       CREATE INDEX by_meter ON readings (meter);
     choices:
       - line: 1
-        why: {en: "The old release never asks about this table.", uk: "Старий випуск про цю таблицю ніколи не спитає."}
+        why: {en: "The old release never asks about this table.", uk: "Старий випуск про цю таблицю ніколи не спитає.", ru: "Старый выпуск об этой таблице никогда не спросит."}
       - line: 3
-        why: {en: "`NOT NULL` alone would be a problem, but the default fills the gap.", uk: "Саме `NOT NULL` було б проблемою, але прогалину заповнює типове значення."}
+        why: {en: "`NOT NULL` alone would be a problem, but the default fills the gap.", uk: "Саме `NOT NULL` було б проблемою, але прогалину заповнює типове значення.", ru: "Само `NOT NULL` было бы проблемой, но пробел заполняет значение по умолчанию."}
       - line: 4
         correct: true
-        why: {en: "The old release writes into `note`, and that column is gone.", uk: "Старий випуск пише в `note`, а цього стовпця вже немає."}
+        why: {en: "The old release writes into `note`, and that column is gone.", uk: "Старий випуск пише в `note`, а цього стовпця вже немає.", ru: "Старый выпуск пишет в `note`, а этого столбца уже нет."}
   - id: file-copy
     section: 3
     kind: recall
-    prompt: {en: "Why `VACUUM INTO` and not an ordinary copy of the file?", uk: "Навіщо `VACUUM INTO`, а не звичайна копія файлу?"}
+    prompt: {en: "Why `VACUUM INTO` and not an ordinary copy of the file?", uk: "Навіщо `VACUUM INTO`, а не звичайна копія файлу?", ru: "Зачем `VACUUM INTO`, а не обычная копия файла?"}
     choices:
       - id: consistent
         correct: true
-        text: {en: "Others may be writing at that moment", uk: "Саме тоді хтось може писати"}
-        why: {en: "The database gives a copy of one consistent state.", uk: "База віддає копію одного узгодженого стану."}
+        text: {en: "Others may be writing at that moment", uk: "Саме тоді хтось може писати", ru: "Именно в этот момент кто-то может писать"}
+        why: {en: "The database gives a copy of one consistent state.", uk: "База віддає копію одного узгодженого стану.", ru: "База отдаёт копию одного согласованного состояния."}
       - id: encrypted
-        text: {en: "The copy is protected from being read by others", uk: "Таку копію не прочитають сторонні"}
-        why: {en: "It is an ordinary database that everybody can open. Keep it safe.", uk: "Це звичайна база, яку відкриє будь-хто. Бережіть її."}
+        text: {en: "The copy is protected from being read by others", uk: "Таку копію не прочитають сторонні", ru: "Такую копию не прочитают посторонние люди"}
+        why: {en: "It is an ordinary database that everybody can open. Keep it safe.", uk: "Це звичайна база, яку відкриє будь-хто. Бережіть її.", ru: "Это обычная база, которую откроет кто угодно. Берегите её."}
       - id: tested
-        text: {en: "The copy is then checked already", uk: "Таку копію вже не треба перевіряти"}
-        why: {en: "Whether the right data is in it, you only see when you open it.", uk: "Чи там потрібні дані, видно, лише коли її відкрити."}
+        text: {en: "The copy is then checked already", uk: "Таку копію вже не треба перевіряти", ru: "Такую копию уже не нужно ничем проверять"}
+        why: {en: "Whether the right data is in it, you only see when you open it.", uk: "Чи там потрібні дані, видно, лише коли її відкрити.", ru: "Те ли в ней данные, видно, только когда её открыть."}
