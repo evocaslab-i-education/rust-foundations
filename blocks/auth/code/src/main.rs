@@ -510,4 +510,18 @@ mod tests {
         assert_eq!(answer.0, 409);
         assert_eq!(answer.1, "not added: the last value is already 60");
     }
+
+    #[tokio::test]
+    async fn a_day_that_does_not_exist_returns_422() {
+        let db = database("not-a-day").await;
+        let writer = give(&db.pool, &caller("phone", true), None).await.unwrap();
+        let body = r#"{"day":"2026-02-30","value":60}"#;
+        let post = request("POST", "/readings", Some(writer.reveal()), body);
+        let answer = send(&db.pool, post).await;
+        assert_eq!(answer.0, 422);
+        assert_eq!(
+            answer.1,
+            "`2026-02-30` is not a day, write it as 2026-03-31"
+        );
+    }
 }

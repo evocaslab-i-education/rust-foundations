@@ -443,4 +443,19 @@ mod tests {
         server.await.expect("no panic").expect("a clean end");
         assert!(stopped.elapsed() < Duration::from_secs(4));
     }
+
+    #[tokio::test]
+    async fn a_rule_breaking_reading_returns_409_and_is_not_a_failure() {
+        let fresh = fresh("refused").await;
+        let router = app(fresh.app.clone(), LIMIT);
+        let post = |body: &'static str| send(router.clone(), "POST", "/readings", body.into());
+        assert_eq!(post(READING).await.0, 201);
+        let answer = post(r#"{"day":"2026-06-01","value":50}"#).await;
+        assert_eq!(
+            answer,
+            (409, "not added: the last value is already 60".to_string())
+        );
+        let (_, numbers) = send(router, "GET", "/metrics", Body::empty()).await;
+        assert!(numbers.contains("http_failures_total 0\n"), "{numbers}");
+    }
 }
