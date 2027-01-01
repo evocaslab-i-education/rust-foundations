@@ -187,7 +187,7 @@ mod tests {
         let reading = |day: &str, value| Reading {
             day: Day::parse(day).expect("a real day"),
             value,
-            kind: Kind::Normal,
+            kind: Kind::Ordinary,
         };
         let readings = [reading("2026-01-31", 5), reading("2026-02-28", 3)];
         let answer = import(&pool, &readings).await;
