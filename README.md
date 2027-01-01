@@ -7,6 +7,7 @@ Write your first Rust program, then grow it into a web service. For people who a
 program in another language. Free. You need a computer; Rust has to be installed before the first lesson.
 
 The course is in Ukrainian and English. A Russian translation is in the course folder, not on the site yet.
+The course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in `course.yaml` (format `course/1`).
 
 Status: beta
 
