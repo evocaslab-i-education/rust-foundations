@@ -97,21 +97,21 @@ cargo add --dev proptest@1.12.0
 A new file, `tests/properties.rs`:
 
 ```rust
-use meterbook::price::{Flat, Price, Steps};
+use meterbook::price::{Flat, Money, Price, Steps, Units};
 use proptest::prelude::*;
 
 proptest! {
     #[test]
-    fn steps_with_one_price_are_flat(cents in 0..1000u32, limit in 0..1000u32, units in 0..5000u32) {
-        let steps = Steps { low: cents, limit, high: cents };
-        prop_assert_eq!(steps.cost(units), Flat { cents }.cost(units));
+    fn steps_with_one_price_are_flat(cents in 0..1000u64, limit in 0..1000u32, units in 0..5000u32) {
+        let steps = Steps { low: Money(cents), limit: Units(limit), high: Money(cents) };
+        prop_assert_eq!(steps.cost(Units(units)), Flat { each: Money(cents) }.cost(Units(units)));
     }
 
     #[test]
     fn two_short_periods_cost_as_much_as_one_long(first in 0..1000u32, second in 0..1000u32) {
-        let steps = Steps { low: 20, limit: 100, high: 60 };
-        let apart = steps.cost(first).0 + steps.cost(second).0;
-        prop_assert_eq!(apart, steps.cost(first + second).0);
+        let steps = Steps { low: Money(20), limit: Units(100), high: Money(60) };
+        let apart = steps.cost(Units(first)).0 + steps.cost(Units(second)).0;
+        prop_assert_eq!(apart, steps.cost(Units(first + second)).0);
     }
 }
 ```
@@ -131,13 +131,13 @@ So the program is right, and the claim was wrong: with such a price, reading mor
 weaker rule:
 
 ```rust
-prop_assert!(apart <= steps.cost(first + second).0);
+prop_assert!(apart <= steps.cost(Units(first + second)).0);
 ```
 
 Give the test the name `two_short_periods_never_cost_more`, and it passes. `proptest` has also written a file
 `properties.proptest-regressions`. Commit it: the case found today is then tried first on every machine.
 
-> We ran this step on 2026-12-26 with `proptest` 1.12.0. It is not a part of the course's own tests.
+> This step uses `proptest` 1.12.0. It is not a part of the course's own tests.
 
 ### Step 3: look before you commit
 
