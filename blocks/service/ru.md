@@ -178,7 +178,7 @@ fn value<T: FromStr>(
   поэтому изменение в одном мешало бы другим.
 - Имена начинаются с имени программы. Простое `TIMEOUT` может уже что-то означать для другой.
 
-В `main.rs` функция `run` сначала читает настройки, поэтому база больше не аргумент:
+В `main.rs` (с `mod settings;` и `use settings::Settings;`) функция `run` сначала читает настройки, поэтому база больше не аргумент:
 
 ```rust
 async fn run(args: &[String]) -> Result<(), Stop> {
@@ -249,7 +249,7 @@ struct App {
 `impl FromRequestParts<App>`.)
 
 Каждый обработчик мог бы сам писать свою строку в журнал, и когда-нибудь кто-то об этом забыл бы. *Middleware* работает
-вокруг всех обработчиков. С него начинается файл `watch.rs`:
+вокруг всех обработчиков. С него начинается файл `watch.rs` (добавьте `mod watch;` в `main.rs`):
 
 ```rust
 //! What the service tells about itself: a log line for each request, its health and its numbers.
@@ -474,6 +474,38 @@ async fn serve(settings: &Settings) -> Result<(), Stop> {
 - `with_graceful_shutdown` не принимает новых соединений и ждёт открытые запросы. Они закончатся, потому что в шаге 4
   получили предел.
 - `#[cfg(unix)]` компилирует часть кода только для Linux и macOS; в Windows нет `SIGTERM`.
+
+Начало `main.rs` теперь такое (если ваш сервер проверяет ключи, оставьте и их строки `mod` и `use`):
+
+```rust
+mod settings;
+mod store;
+mod watch;
+
+use std::env;
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
+
+use axum::extract::{DefaultBodyLimit, State};
+use axum::http::StatusCode;
+use axum::middleware;
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+use axum::{Json, Router};
+use meterbook::day::Day;
+use meterbook::{Kind, Reading, describe, exit_code, load, report};
+use serde::{Deserialize, Serialize};
+use sqlx::SqlitePool;
+use tokio::net::TcpListener;
+use tokio_util::sync::CancellationToken;
+use tower_http::timeout::TimeoutLayer;
+use tracing_subscriber::EnvFilter;
+
+use settings::Settings;
+use store::{StoreError, Stored};
+use watch::Counts;
+```
 
 [Как сервис останавливается после `SIGTERM`](pictures.yaml#shutdown)
 
