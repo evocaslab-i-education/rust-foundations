@@ -43,7 +43,7 @@ repos:
         pass_filenames: false
     -   id: markdownlint
         name: markdownlint
-        entry: npx --yes markdownlint-cli2@0.24.2
+        entry: npx --yes --prefer-offline markdownlint-cli2@0.24.2
         language: system
         types: [markdown]
     -   id: course-structure
@@ -65,3 +65,12 @@ repos:
         language: system
         files: (\.rs|Cargo\.toml)$
         pass_filenames: false
+- repo: local
+  hooks:
+    - id: no-backlog-files
+      # Items live in the backlog hub: no docs/backlog item file in a commit.
+      name: no backlog item files
+      entry: tierline backlog-files
+      language: python
+      additional_dependencies: ["evocaslab-tierline==0.6.0"]
+      files: ^docs/backlog/B-[^/]*\.md$

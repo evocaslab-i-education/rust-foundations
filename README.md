@@ -1,7 +1,13 @@
 # Rust Foundations
 
-Course materials in Ukrainian and English, with a Russian translation in the folder that is not on the site yet. The
-course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in `course.yaml` (format `course/1`).
+Напишіть першу програму на Rust і розвиньте її до вебсервісу. Для тих, хто вперше береться за Rust, зокрема якщо ви вже
+програмуєте іншою мовою. Безкоштовно. Потрібен комп'ютер; перед першим уроком треба встановити Rust.
+
+Write your first Rust program, then grow it into a web service. For people who are new to Rust, also if you already
+program in another language. Free. You need a computer; Rust has to be installed before the first lesson.
+
+The course is in Ukrainian and English. A Russian translation is in the course folder, not on the site yet.
+The course is a catalogue of atomic blocks (`blocks/<id>/`) with paths in `course.yaml` (format `course/1`).
 
 Status: beta
 
@@ -96,8 +102,9 @@ Then open the block [Intro](blocks/intro/en.md).
 
 ## Начните здесь
 
-На русский переведены все уроки, кроме блока «Ваш сервис в контейнере»: он пока есть на украинском и английском. На
-сайте русского текста ещё нет, читайте его в папке курса: в каждой папке `blocks/<id>/` это файл `ru.md`.
+На русский переведены все уроки, кроме блоков «Ваш сервис в контейнере» (`container`) и «Прежде чем придут настоящие
+пользователи» (`real-users`): они пока есть на украинском и английском. На сайте русского текста ещё нет, читайте его в
+папке курса: в каждой папке `blocks/<id>/` это файл `ru.md`.
 
 Для первого упражнения нужен только Rust: ни Git, ни uv, ни `just`. На Linux загрузка около 315 МБ. Путь для Linux мы
 прошли на чистой Ubuntu; шаги для Windows и macOS сверены с документацией Rust, но не запускались.

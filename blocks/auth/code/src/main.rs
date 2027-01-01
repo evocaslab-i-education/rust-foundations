@@ -453,4 +453,28 @@ mod tests {
             .unwrap();
         assert_eq!(send(&db.pool, get()).await.0, 401);
     }
+
+    #[tokio::test]
+    async fn a_database_or_hash_failure_is_not_explained_to_the_client() {
+        let db = database("store-failure").await;
+        let reader = give(&db.pool, &caller("display", false), None)
+            .await
+            .unwrap();
+        let failed = (500, "the server failed, see its log".to_string());
+
+        sqlx::query("DROP TABLE readings")
+            .execute(&db.pool)
+            .await
+            .unwrap();
+        let get = request("GET", "/readings", Some(reader.reveal()), "");
+        assert_eq!(send(&db.pool, get).await, failed);
+
+        sqlx::query("INSERT INTO people (name, password_hash) VALUES ('ada', 'not-a-hash')")
+            .execute(&db.pool)
+            .await
+            .unwrap();
+        let body = format!(r#"{{"name":"ada","password":"{PASSWORD}"}}"#);
+        let login = request("POST", "/login", None, &body);
+        assert_eq!(send(&db.pool, login).await, failed);
+    }
 }

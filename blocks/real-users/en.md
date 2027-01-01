@@ -73,6 +73,34 @@ service also forgets old keys after some time, such as a day.
 > does not exist, sending the courier again changes nothing. Where the picture breaks: a button has one meaning, while
 > your server must compare what came with the key.
 
+## The same rule in a real library
+
+Exercise 8 models idempotency in memory with three outcomes in `Recorded`. A real HTTP service maps those same three
+cases to HTTP responses, and adds a few more because requests arrive over a network and take time to finish. For
+example, the crate `evocaslab-keel` (0.12.0, `idempotency` feature) handles the key in middleware:
+
+- **`Recorded::Created`** — the service runs the handler, stores the answer under the key and returns the normal
+  success response (such as 200 or 201).
+- **`Recorded::Replayed`** — the service skips the handler and sends back the saved status code and body from the first
+  try.
+- **`Recorded::KeyReused`** — the service refuses the request with **422** (`idempotency_key_reused`) and changes
+  nothing.
+- **Extra HTTP cases** — if a route requires a key and none is sent, the service answers **400**
+  (`idempotency_key_missing`). If a second try arrives while the first is still running, it does not hold a lock across
+  the whole handler: it answers **409** (`idempotency_in_progress`) so the client can wait and retry. If the key was
+  already used but its response was not saved, it answers **409** (`idempotency_not_stored`) instead of running the work
+  a second time.
+
+Tests check this rule end to end by sending the same request twice with one key; in `evocaslab-keel`, the test helper
+`assert_twice_is_once` verifies that the second call replays the first without repeating the side effect.
+
+An idempotency key is not always the best tool. When the data itself has a natural unique identity — one booking per
+seat, one account per email, or one record per external id — a **unique constraint** in the database is simpler and
+stronger. It needs no key table or expiry window, and it stops duplicates even if a client sends a different key or
+retries after old keys have been forgotten. Use an idempotency key when the same data can validly mean two separate
+actions (such as two payments of the same amount, or two readings with the same numbers), where only the client knows
+whether the second request is a retry.
+
 ## Exercises
 
 Solve the eight exercises in [`code/src/lib.rs`](code/src/lib.rs): a secret, the choice of an id and the middleware
