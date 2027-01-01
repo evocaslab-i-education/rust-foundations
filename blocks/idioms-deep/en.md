@@ -242,7 +242,7 @@ One at a time, and undo each:
 | --- | --- |
 | delete the `match` with `import.check()` | E0599, ``no method named `uses` found for struct `Import<Raw>` `` |
 | call `import.row("x", 1);` after the `match` with `import.check()` | E0599, ``no method named `row` found for struct `Import<Checked>` `` |
-| in `add`, write `return Some(self.lines);` instead of `take` | E0507, ``cannot move out of `self.lines` `` |
+| in `add`, write `self.lines` instead of `mem::take(&mut self.lines)` | E0507, ``cannot move out of `self.lines` `` |
 | a line `StyleBuilder::default().width(3);` on its own | warning: ``unused `StyleBuilder` that must be used`` |
 
 In the second one, `let import = ...` shadows the old variable with `Import<Checked>`; if you give the checked one
