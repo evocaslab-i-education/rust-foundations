@@ -1,6 +1,6 @@
 # Tooling
 
-> **You need first:** [Testing](../testing/en.md).
+> **You need first:** [Idioms and type safety](../idioms/en.md).
 
 This block is optional. Open it when your program gets its first bigger dependencies, or when others start to use it.
 Three questions come up then: how to leave parts out, how to test more than you can think of, and how to notice that a
