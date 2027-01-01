@@ -110,7 +110,7 @@ def findings(root: Path) -> list[Finding]:
         files = file_problems(root, courses)
         skills = skill_problems(courses[""])
         groups = {
-            "course": set(catalogue_problems(courses)),
+            "course": set(catalogue_problems(courses)) - set(order_problems(courses)[0]),
             "skill": {*skills[0], *skills[1]},
             "order": {
                 message

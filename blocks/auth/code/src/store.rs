@@ -149,7 +149,10 @@ async fn put_one(db: &mut SqliteConnection, reading: &Reading) -> Result<Stored,
 mod tests {
     use std::path::PathBuf;
 
-    use super::{StoreError, all, open};
+    use auth::meterbook::day::Day;
+    use auth::meterbook::{Kind, Reading};
+
+    use super::{StoreError, all, import, open};
 
     struct TempFile(PathBuf);
 
@@ -173,5 +176,22 @@ mod tests {
             panic!("expected a damaged day");
         };
         assert_eq!(text, "not-a-day");
+    }
+
+    #[tokio::test]
+    async fn a_failed_import_leaves_nothing_behind() {
+        let name = format!("auth-store-import-{}.db", std::process::id());
+        let file = TempFile(std::env::temp_dir().join(name));
+        let _ = std::fs::remove_file(&file.0);
+        let pool = open(&file.0.to_string_lossy()).await.expect("open");
+        let reading = |day: &str, value| Reading {
+            day: Day::parse(day).expect("a real day"),
+            value,
+            kind: Kind::Normal,
+        };
+        let readings = [reading("2026-01-31", 5), reading("2026-02-28", 3)];
+        let answer = import(&pool, &readings).await;
+        assert!(matches!(answer, Err(StoreError::Refused(_))));
+        assert!(all(&pool).await.expect("read").is_empty());
     }
 }

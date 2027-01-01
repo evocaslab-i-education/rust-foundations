@@ -234,6 +234,15 @@ mod tests {
     }
 
     #[test]
+    fn a_failed_write_is_an_error() {
+        // No such folder: `load` sees an empty list, then `save` cannot write.
+        let folder = env::temp_dir().join(format!("capstone-{}-missing", process::id()));
+        let file = folder.join("loans.json");
+        let answer = run(&[file.to_str().unwrap(), "lend", "drill", "Ira"]);
+        assert!(matches!(answer, Err(AppError::File(..))));
+    }
+
+    #[test]
     fn a_damaged_file_stays_as_it_is() {
         let file = TestFile::new("damaged");
         fs::write(&file.0, "[{\"thing\": \"dri").unwrap();
