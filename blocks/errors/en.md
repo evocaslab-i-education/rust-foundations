@@ -442,4 +442,4 @@ Stuck? There are [hints](hints.en.md); open one at a time.
 
 - The next block is "A first web service": the same program answers over the network.
 - Optional: "Errors, deeper" (cause chains, `thiserror`, `anyhow`). Open it when an error must keep its cause for the
-  log and hide it from the client. It needs "Traits and types", so in the standard course it comes after that block.
+  log and hide it from the client. It needs "Iterators and closures", so in the standard course it comes after that block.

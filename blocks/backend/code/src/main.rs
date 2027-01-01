@@ -319,4 +319,16 @@ mod tests {
         let answer = get(pool, "/readings").await;
         assert_eq!(answer, (500, "the server failed, see its log".to_string()));
     }
+
+    #[tokio::test]
+    async fn a_damaged_row_is_not_shown_to_the_client() {
+        let db = database("damaged").await;
+        let pool = &db.pool;
+        sqlx::query("INSERT INTO readings VALUES ('not-a-day', 1, 0)")
+            .execute(pool)
+            .await
+            .expect("a row");
+        let answer = get(pool, "/readings").await;
+        assert_eq!(answer, (500, "the server failed, see its log".to_string()));
+    }
 }

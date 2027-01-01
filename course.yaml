@@ -522,7 +522,7 @@ blocks:
     kind: lesson
     level: 3
     version: 1
-    requires: [testing]
+    requires: [idioms]
     provides: [rust-tooling]
     tags: [rust]
     status: draft
