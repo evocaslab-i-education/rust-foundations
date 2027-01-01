@@ -2,13 +2,15 @@
 //!
 //! Check your work with `cargo test -p ownership-deep -- --ignored`.
 #![allow(
+    dead_code,
     unused_variables,
     clippy::needless_pass_by_value,
-    reason = "a `todo!()` body does not read or consume its arguments"
+    reason = "a `todo!()` body reads no fields and does not read or consume its arguments"
 )]
 
 use std::borrow::Cow;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 /// Exercise 1. The text with more characters (not bytes); `left` when both have the same number.
 #[must_use]
@@ -55,7 +57,8 @@ pub struct Log {
 }
 
 impl Log {
-    /// Exercise 4. Add one line. Note that `self` is not `mut`.
+    /// Exercise 4. Add one line, unless it is the same as the last one in the log. Note that `self`
+    /// is not `mut`.
     pub fn record(&self, line: &str) {
         todo!()
     }
@@ -82,4 +85,40 @@ impl Chain {
     pub fn sum(&self) -> i64 {
         todo!()
     }
+}
+
+/// Hands out the words of a text one after the other, without copying them.
+#[derive(Debug)]
+pub struct Words<'t> {
+    rest: &'t str,
+}
+
+impl<'t> Words<'t> {
+    /// Begin at the start of `text`.
+    #[must_use]
+    pub fn new(text: &'t str) -> Self {
+        Words { rest: text }
+    }
+
+    /// Exercise 6. The next word, or `None` when there is none left. One or more spaces stand
+    /// between words. The word borrows from the text, so it stays valid when `Words` is gone.
+    pub fn next_word(&mut self) -> Option<&'t str> {
+        todo!()
+    }
+}
+
+/// A flat of a house in which all flats pay the same price.
+#[derive(Debug)]
+pub struct Tenant {
+    /// What was used.
+    pub units: u32,
+    /// The price per unit, shared by the whole house.
+    pub cents: Rc<Cell<u32>>,
+}
+
+/// Exercise 7. One tenant for each number in `units`. When somebody changes `cents` later, every
+/// tenant pays the new price.
+#[must_use]
+pub fn house(units: &[u32], cents: &Rc<Cell<u32>>) -> Vec<Tenant> {
+    todo!()
 }

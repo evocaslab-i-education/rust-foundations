@@ -1,0 +1,82 @@
+format: quiz/1
+questions:
+  - id: container-deleted
+    section: 2
+    kind: predict
+    prompt: {en: "A container without a volume saved ten readings. You delete it and start a new one from the same image. How many readings are there?", uk: "Контейнер без тому зберіг десять показників. Ви видаляєте його й запускаєте новий із того самого образу. Скільки в ньому показників?"}
+    choices:
+      - id: none
+        correct: true
+        text: {en: "None", uk: "Жодного"}
+        why: {en: "The file was in the deleted container. The image never changes.", uk: "Файл був у видаленому контейнері. Образ не змінюється ніколи."}
+      - id: ten
+        text: {en: "Ten: the image remembers them", uk: "Десять: їх пам'ятає образ"}
+        why: {en: "A container writes into its own layer, not into the image.", uk: "Контейнер пише у власний шар, а не в образ."}
+      - id: error
+        text: {en: "The new container does not start", uk: "Новий контейнер не запуститься"}
+        why: {en: "It starts with an empty database.", uk: "Запуститься, з порожньою базою."}
+  - id: entrypoint-list
+    section: 4
+    kind: recall
+    prompt: {en: "Why is `ENTRYPOINT` written as a list?", uk: "Навіщо `ENTRYPOINT` записують списком?"}
+    choices:
+      - id: signal
+        correct: true
+        text: {en: "The program gets `SIGTERM` itself", uk: "Щоб `SIGTERM` отримала програма"}
+        why: {en: "No shell stands in between.", uk: "Між ними немає оболонки."}
+      - id: cache
+        text: {en: "The next build of the image gets faster", uk: "Щоб наступне збирання образу було швидшим"}
+        why: {en: "That is what the cache mounts do.", uk: "Це роблять кеш-монтування."}
+      - id: root
+        text: {en: "The program then does not run as root", uk: "Щоб програма не працювала від root"}
+        why: {en: "That is what `USER` does.", uk: "Це робить `USER`."}
+  - id: inside-localhost
+    section: 4
+    kind: apply
+    prompt: {en: "The service in a container listens on `127.0.0.1:3000`, and you started it with `-p 3000:3000`. Who can reach it?", uk: "Сервіс у контейнері слухає `127.0.0.1:3000`, а запустили ви його з `-p 3000:3000`. Хто до нього дістанеться?"}
+    choices:
+      - id: inside
+        correct: true
+        text: {en: "Only programs in the container", uk: "Лише програми в контейнері"}
+        why: {en: "Its `127.0.0.1` is its own, not that of your machine.", uk: "Його `127.0.0.1` — власний, а не вашої машини."}
+      - id: machine
+        text: {en: "Your machine, but not the network around it", uk: "Ваша машина, але не мережа навколо"}
+        why: {en: "That would be `-p 127.0.0.1:3000:3000` and `0.0.0.0` inside.", uk: "Це було б `-p 127.0.0.1:3000:3000` і `0.0.0.0` всередині."}
+      - id: all
+        text: {en: "Everybody, because `-p` opens the port", uk: "Усі, бо `-p` відкриває порт"}
+        why: {en: "It opens the way to the container, and there nobody listens.", uk: "Він відкриває шлях до контейнера, а там ніхто не слухає."}
+  - id: moving-tag
+    section: 3
+    kind: apply
+    prompt: {en: "Two builds of `FROM rust:1.100-slim`, a month apart. Do they start from the same image?", uk: "Два збирання з `FROM rust:1.100-slim` з різницею в місяць. Чи починають вони з того самого образу?"}
+    choices:
+      - id: maybe
+        correct: true
+        text: {en: "Not for certain", uk: "Не обов'язково"}
+        why: {en: "A tag can be moved to a new image. Only a digest is fixed.", uk: "Тег можна перенести на новий образ. Сталий лише відбиток."}
+      - id: same
+        text: {en: "Yes, the version number says so", uk: "Так, про це каже номер версії"}
+        why: {en: "It says which Rust, not which state of the system around it.", uk: "Він каже, який Rust, а не який стан системи навколо."}
+      - id: lock
+        text: {en: "Yes, `Cargo.lock` takes care of that", uk: "Так, про це дбає `Cargo.lock`"}
+        why: {en: "It fixes the crates, not the image.", uk: "Він фіксує крейти, а не образ."}
+  - id: lost-readings
+    section: 4
+    kind: apply
+    type: line
+    prompt: {en: "The service stops at once: `unable to open database file`. Which line has to change?", uk: "Сервіс одразу зупиняється: `unable to open database file`. Який рядок треба змінити?"}
+    code: |
+      FROM gcr.io/distroless/cc-debian13:nonroot
+      COPY --from=build /out/server /usr/local/bin/server
+      COPY --from=build /out/data /data
+      ENV METERBOOK__DATABASE=/data/readings.db
+      USER nonroot
+      ENTRYPOINT ["server"]
+    choices:
+      - line: 2
+        why: {en: "Everybody may read and run the program, so it can belong to root.", uk: "Читати й запускати програму можуть усі, тож вона може належати root."}
+      - line: 3
+        correct: true
+        why: {en: "Without `--chown` the folder belongs to root, and the ordinary user may not write there.", uk: "Без `--chown` тека належить root, і звичайний користувач писати туди не може."}
+      - line: 5
+        why: {en: "As root it would work, but then a hole in your program opens much more.", uk: "Від root усе запрацювало б, але тоді діра у вашій програмі відкриє значно більше."}

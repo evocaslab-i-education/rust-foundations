@@ -11,6 +11,8 @@ use std::collections::BTreeMap;
 use rand::Rng;
 use serde::Deserialize;
 
+pub mod meterbook;
+
 /// Exercise 1. How often each word occurs. A word is a run of letters or digits; everything else
 /// separates words. Count "Rust" and "rust" as the same word, stored in lower case.
 #[must_use]
@@ -96,9 +98,14 @@ pub fn load_config(file: &str, port_override: Option<&str>) -> Result<Config, Co
     todo!()
 }
 
-/// Exercise 6. The SHA-256 of `data` as 64 lower-case hexadecimal characters.
-#[must_use]
-pub fn sha256_hex(data: &[u8]) -> String {
+/// Exercise 6. The days on which a subscription is paid: `start` itself and the same day of each of
+/// the next months, `count` days in all, written as `2026-01-31`. If a month is too short, its last
+/// day counts, and the month after it goes back to the day of `start`.
+///
+/// # Errors
+///
+/// Returns the date library's error for a date that does not exist or a result out of range.
+pub fn payment_days(start: &str, count: i32) -> Result<Vec<String>, jiff::Error> {
     todo!()
 }
 

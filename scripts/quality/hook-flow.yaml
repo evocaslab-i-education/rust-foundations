@@ -10,6 +10,7 @@
 #           publishes      changes something outside the machine
 #   fixer   true: a fix that the gate's fix step applies; its effect is `changes files`.
 hooks:
+  no-backlog-files: {tier: T0, effect: check}
   check-merge-conflict: {tier: T0, effect: check}
   check-yaml: {tier: T0, effect: check}
   check-toml: {tier: T0, effect: check}

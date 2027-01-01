@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       fn main() {
           let highest: Option<(&str, u32)> = Some(("2026-03-31", 150));
@@ -19,13 +19,13 @@ questions:
       - answer: |
           150
           None
-        why: {en: "`map` changes the value inside `Some` and keeps the `Some`.", uk: "`map` змінює значення всередині `Some`, а сам `Some` лишається."}
-    why: {en: "`map` works on the value only when there is one.", uk: "`map` працює зі значенням, лише коли воно є."}
+        why: {en: "`map` changes the value inside `Some` and keeps the `Some`.", uk: "`map` змінює значення всередині `Some`, а сам `Some` лишається.", ru: "`map` меняет значение внутри `Some`, а сам `Some` остаётся."}
+    why: {en: "`map` works on the value only when there is one.", uk: "`map` працює зі значенням, лише коли воно є.", ru: "`map` работает со значением, только когда оно есть."}
   - id: borrow-each-period
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This program fails with E0382. Which line takes the list away?", uk: "Ця програма не компілюється з E0382. Який рядок забирає список?"}
+    prompt: {en: "This program fails with E0382. Which line takes the list away?", uk: "Ця програма не компілюється з E0382. Який рядок забирає список?", ru: "Эта программа не компилируется с ошибкой E0382. Какая строка забирает список?"}
     code: |
       struct Report {
           periods: Vec<String>,
@@ -40,69 +40,69 @@ questions:
       }
     choices:
       - line: 6
-        why: {en: "It only builds the report.", uk: "Він лише створює звіт."}
+        why: {en: "It only builds the report.", uk: "Він лише створює звіт.", ru: "Она только создаёт отчёт."}
       - line: 7
         correct: true
-        why: {en: "Without `&` the loop takes each element for itself; write `&report.periods`.", uk: "Без `&` цикл забирає елементи собі; напишіть `&report.periods`."}
+        why: {en: "Without `&` the loop takes each element for itself; write `&report.periods`.", uk: "Без `&` цикл забирає елементи собі; напишіть `&report.periods`.", ru: "Без `&` цикл забирает элементы себе; напишите `&report.periods`."}
       - line: 10
-        why: {en: "The error shows up here, but the list was moved earlier.", uk: "Помилка видна тут, але список переміщено раніше."}
+        why: {en: "The error shows up here, but the list was moved earlier.", uk: "Помилка видна тут, але список переміщено раніше.", ru: "Ошибка видна здесь, но список перемещён раньше."}
   - id: get-or-post
     section: 2
     kind: recall
-    prompt: {en: "Which request sends a new reading to the server of this block?", uk: "Який запит надсилає серверу цього блоку новий показник?"}
+    prompt: {en: "Which request sends a new reading to the server of this block?", uk: "Який запит надсилає серверу цього блоку новий показник?", ru: "Какой запрос отправляет серверу этого блока новое показание?"}
     choices:
       - id: post
         correct: true
-        text: {en: "`POST /readings`", uk: "`POST /readings`"}
-        why: {en: "`POST` sends data, and `/readings` is the route for it.", uk: "`POST` надсилає дані, і маршрут для них `/readings`."}
+        text: {en: "`POST /readings`", uk: "`POST /readings`", ru: "`POST /readings`"}
+        why: {en: "`POST` sends data, and `/readings` is the route for it.", uk: "`POST` надсилає дані, і маршрут для них `/readings`.", ru: "`POST` отправляет данные, и маршрут для них — `/readings`."}
       - id: get-report
-        text: {en: "`GET /report`", uk: "`GET /report`"}
-        why: {en: "It asks for the report and sends no reading.", uk: "Він просить звіт і показника не надсилає."}
+        text: {en: "`GET /report`", uk: "`GET /report`", ru: "`GET /report`"}
+        why: {en: "It asks for the report and sends no reading.", uk: "Він просить звіт і показника не надсилає.", ru: "Он просит отчёт и показания не отправляет."}
       - id: get-readings
-        text: {en: "`GET /readings`", uk: "`GET /readings`"}
-        why: {en: "`GET` asks, and no route was made for it.", uk: "`GET` лише питає, і такого маршруту ми не робили."}
+        text: {en: "`GET /readings`", uk: "`GET /readings`", ru: "`GET /readings`"}
+        why: {en: "`GET` asks, and no route was made for it.", uk: "`GET` лише питає, і такого маршруту ми не робили.", ru: "`GET` только спрашивает, и такого маршрута мы не делали."}
   - id: conflict-code
     section: 3
     kind: apply
-    prompt: {en: "The new value is lower than the saved one. Which status does the finished server send?", uk: "Нове значення менше за збережене. Який код стану надішле готовий сервер?"}
+    prompt: {en: "The new value is lower than the saved one. Which status does the finished server send?", uk: "Нове значення менше за збережене. Який код стану надішле готовий сервер?", ru: "Новое значение меньше сохранённого. Какой код состояния отправит готовый сервер?"}
     choices:
       - id: n409
         correct: true
-        text: {en: "409", uk: "409"}
-        why: {en: "The request disagrees with the data that is there.", uk: "Запит суперечить даним, які вже є."}
+        text: {en: "409", uk: "409", ru: "409"}
+        why: {en: "The request disagrees with the data that is there.", uk: "Запит суперечить даним, які вже є.", ru: "Запрос противоречит данным, которые уже есть."}
       - id: n422
-        text: {en: "422", uk: "422"}
-        why: {en: "That is for a body that was read but makes no sense by itself.", uk: "Це для тіла, яке прочитано, але яке саме по собі не має сенсу."}
+        text: {en: "422", uk: "422", ru: "422"}
+        why: {en: "That is for a body that was read but makes no sense by itself.", uk: "Це для тіла, яке прочитано, але яке саме по собі не має сенсу.", ru: "Это для тела, которое прочитано, но само по себе не имеет смысла."}
       - id: n500
-        text: {en: "500", uk: "500"}
-        why: {en: "5xx means the server failed; here the client has to change the request.", uk: "5xx означає збій сервера, а тут запит має змінити клієнт."}
+        text: {en: "500", uk: "500", ru: "500"}
+        why: {en: "5xx means the server failed; here the client has to change the request.", uk: "5xx означає збій сервера, а тут запит має змінити клієнт.", ru: "5xx означает сбой сервера, а здесь запрос должен изменить клиент."}
   - id: body-last
     section: 4
     kind: recall
-    prompt: {en: "Why must `Json(input)` be the last parameter of a handler?", uk: "Чому `Json(input)` має бути останнім параметром обробника?"}
+    prompt: {en: "Why must `Json(input)` be the last parameter of a handler?", uk: "Чому `Json(input)` має бути останнім параметром обробника?", ru: "Почему `Json(input)` должен быть последним параметром обработчика?"}
     choices:
       - id: body
         correct: true
-        text: {en: "Reading the body uses it up", uk: "Читання тіла забирає його"}
-        why: {en: "Only one parameter may consume the body, and it comes last.", uk: "Тіло може спожити лише один параметр, і він стоїть останнім."}
+        text: {en: "Reading the body uses it up", uk: "Читання тіла забирає його", ru: "Чтение тела забирает его"}
+        why: {en: "Only one parameter may consume the body, and it comes last.", uk: "Тіло може спожити лише один параметр, і він стоїть останнім.", ru: "Тело может забрать только один параметр, и он стоит последним."}
       - id: order
-        text: {en: "Parameters are filled by name", uk: "Параметри заповнюються за назвою"}
-        why: {en: "Names do not matter to axum; types do.", uk: "Для axum назви не важать, важать типи."}
+        text: {en: "Parameters are filled by name", uk: "Параметри заповнюються за назвою", ru: "Параметры заполняются по имени"}
+        why: {en: "Names do not matter to axum; types do.", uk: "Для axum назви не важать, важать типи.", ru: "Для axum важны не имена, а типы."}
       - id: json
-        text: {en: "JSON is slower than the state", uk: "JSON повільніший за стан"}
-        why: {en: "Speed plays no part in it.", uk: "Швидкість тут ні до чого."}
+        text: {en: "JSON is slower than the state", uk: "JSON повільніший за стан", ru: "JSON медленнее состояния"}
+        why: {en: "Speed plays no part in it.", uk: "Швидкість тут ні до чого.", ru: "Скорость здесь ни при чём."}
   - id: input-check
     section: 3
     kind: apply
-    prompt: {en: "Why does `to_reading` build a line and run `parse_line` on input from the network?", uk: "Навіщо `to_reading` складає з даних із мережі рядок і пропускає його через `parse_line`?"}
+    prompt: {en: "Why does `to_reading` build a line and run `parse_line` on input from the network?", uk: "Навіщо `to_reading` складає з даних із мережі рядок і пропускає його через `parse_line`?", ru: "Зачем `to_reading` составляет из данных из сети строку и пропускает её через `parse_line`?"}
     choices:
       - id: trust
         correct: true
-        text: {en: "So bad input cannot damage the file", uk: "Щоб хибні дані не зіпсували файл"}
-        why: {en: "A space or a new line inside `day` would break the format; the same rules as for the file apply.", uk: "Пробіл чи новий рядок у `day` зламав би формат; діють ті самі правила, що й для файлу."}
+        text: {en: "So bad input cannot damage the file", uk: "Щоб хибні дані не зіпсували файл", ru: "Чтобы неверные данные не испортили файл"}
+        why: {en: "A space or a new line inside `day` would break the format; the same rules as for the file apply.", uk: "Пробіл чи новий рядок у `day` зламав би формат; діють ті самі правила, що й для файлу.", ru: "Пробел или перевод строки в `day` сломал бы формат; действуют те же правила, что и для файла."}
       - id: serde
-        text: {en: "Because serde cannot read numbers from JSON", uk: "Бо serde не вміє читати числа з JSON"}
-        why: {en: "It reads `value` as a `u32` just fine.", uk: "Він чудово читає `value` як `u32`."}
+        text: {en: "Because serde cannot read numbers from JSON", uk: "Бо serde не вміє читати числа з JSON", ru: "Потому что serde не умеет читать числа из JSON"}
+        why: {en: "It reads `value` as a `u32` just fine.", uk: "Він чудово читає `value` як `u32`.", ru: "Он прекрасно читает `value` как `u32`."}
       - id: speed
-        text: {en: "Because text is faster than structs", uk: "Бо текст швидший за структури"}
-        why: {en: "The reason is correctness, not speed.", uk: "Причина в правильності, а не у швидкості."}
+        text: {en: "Because text is faster than structs", uk: "Бо текст швидший за структури", ru: "Потому что текст быстрее структур"}
+        why: {en: "The reason is correctness, not speed.", uk: "Причина в правильності, а не у швидкості.", ru: "Причина в правильности, а не в скорости."}

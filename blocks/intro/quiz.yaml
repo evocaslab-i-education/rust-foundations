@@ -3,23 +3,23 @@ questions:
   - id: args-after-dashes
     section: 1
     kind: recall
-    prompt: {en: "In `cargo run -p intro -- 1200 1340`, who receives `1200 1340`?", uk: "Кому в команді `cargo run -p intro -- 1200 1340` дістаються `1200 1340`?"}
+    prompt: {en: "In `cargo run -p intro -- 1200 1340`, who receives `1200 1340`?", uk: "Кому в команді `cargo run -p intro -- 1200 1340` дістаються `1200 1340`?", ru: "Кому в команде `cargo run -p intro -- 1200 1340` достаются `1200 1340`?"}
     choices:
       - id: program
         correct: true
-        text: {en: "Your program", uk: "Вашій програмі"}
-        why: {en: "Everything after `--` goes to the program.", uk: "Усе після `--` передається програмі."}
+        text: {en: "Your program", uk: "Вашій програмі", ru: "Вашей программе"}
+        why: {en: "Everything after `--` goes to the program.", uk: "Усе після `--` передається програмі.", ru: "Всё после `--` передаётся программе."}
       - id: cargo
-        text: {en: "`cargo` itself, as settings", uk: "Самому `cargo`, як налаштування"}
-        why: {en: "`cargo` reads only what stands before `--`.", uk: "`cargo` читає лише те, що стоїть перед `--`."}
+        text: {en: "`cargo` itself, as settings", uk: "Самому `cargo`, як налаштування", ru: "Самому `cargo`, как настройки"}
+        why: {en: "`cargo` reads only what stands before `--`.", uk: "`cargo` читає лише те, що стоїть перед `--`.", ru: "`cargo` читает только то, что стоит перед `--`."}
       - id: package
-        text: {en: "`-p`, as package names", uk: "`-p`, як назви пакетів"}
-        why: {en: "`-p` takes one name, here `intro`.", uk: "`-p` бере одну назву, тут `intro`."}
+        text: {en: "`-p`, as package names", uk: "`-p`, як назви пакетів", ru: "`-p`, как названия пакетов"}
+        why: {en: "`-p` takes one name, here `intro`.", uk: "`-p` бере одну назву, тут `intro`.", ru: "`-p` принимает одно название, здесь `intro`."}
   - id: last-line-value
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       fn used(before: u32, after: u32) -> u32 {
           after - before
@@ -35,13 +35,13 @@ questions:
       used 0
     traps:
       - answer: "used 30"
-        why: {en: "There are two `println!` lines, so two lines are printed.", uk: "`println!` тут два, тож і рядків два."}
-    why: {en: "The last line without a semicolon is the result: 130 − 100 is 30, and 130 − 130 is 0, which `u32` can hold.", uk: "Останній рядок без крапки з комою є результатом: 130 − 100 = 30, а 130 − 130 = 0, і `u32` це вміщує."}
+        why: {en: "There are two `println!` lines, so two lines are printed.", uk: "`println!` тут два, тож і рядків два.", ru: "`println!` здесь два, поэтому и строк две."}
+    why: {en: "The last line without a semicolon is the result: 130 − 100 is 30, and 130 − 130 is 0, which `u32` can hold.", uk: "Останній рядок без крапки з комою є результатом: 130 − 100 = 30, а 130 − 130 = 0, і `u32` це вміщує.", ru: "Последняя строка без точки с запятой — это результат: 130 − 100 = 30, а 130 − 130 = 0, и `u32` это вмещает."}
   - id: missing-arm
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This program does not compile (error E0004). Which line has the cause?", uk: "Ця програма не компілюється (помилка E0004). У якому рядку причина?"}
+    prompt: {en: "This program does not compile (error E0004). Which line has the cause?", uk: "Ця програма не компілюється (помилка E0004). У якому рядку причина?", ru: "Эта программа не компилируется (ошибка E0004). В какой строке причина?"}
     code: |
       fn main() {
           let word = "12";
@@ -51,39 +51,39 @@ questions:
       }
     choices:
       - line: 2
-        why: {en: "A text in quotes is fine: `parse` reads it.", uk: "Текст у лапках тут доречний: `parse` його читає."}
+        why: {en: "A text in quotes is fine: `parse` reads it.", uk: "Текст у лапках тут доречний: `parse` його читає.", ru: "Текст в кавычках здесь уместен: `parse` его читает."}
       - line: 3
         correct: true
-        why: {en: "This `match` has no arm for `Err`, and a `match` must cover every case.", uk: "У цьому `match` немає гілки для `Err`, а `match` мусить охопити всі випадки."}
+        why: {en: "This `match` has no arm for `Err`, and a `match` must cover every case.", uk: "У цьому `match` немає гілки для `Err`, а `match` мусить охопити всі випадки.", ru: "В этом `match` нет ветки для `Err`, а `match` должен охватить все случаи."}
       - line: 4
-        why: {en: "The arm for `Ok` is right; another arm is missing beside it.", uk: "Гілка для `Ok` правильна; поруч бракує ще однієї."}
+        why: {en: "The arm for `Ok` is right; another arm is missing beside it.", uk: "Гілка для `Ok` правильна; поруч бракує ще однієї.", ru: "Ветка для `Ok` правильная; рядом не хватает ещё одной."}
   - id: panic-or-wrap
     section: 4
     kind: recall
-    prompt: {en: "`after - before` gets a smaller `after` in a release build with default settings. What happens?", uk: "`after - before` отримує менше `after` у збірці для випуску (release) з типовими налаштуваннями. Що станеться?"}
+    prompt: {en: "`after - before` gets a smaller `after` in a release build with default settings. What happens?", uk: "`after - before` отримує менше `after` у збірці для випуску (release) з типовими налаштуваннями. Що станеться?", ru: "`after - before` получает меньшее `after` в релизной сборке с настройками по умолчанию. Что произойдёт?"}
     choices:
       - id: wraps
         correct: true
-        text: {en: "A huge wrong number, and no error", uk: "Величезне хибне число без жодної помилки"}
-        why: {en: "A release build does not check overflow by default, so the value wraps around.", uk: "Збірка для випуску типово не перевіряє переповнення, тож значення «загортається» з іншого кінця діапазону."}
+        text: {en: "A huge wrong number, and no error", uk: "Величезне хибне число без жодної помилки", ru: "Огромное неверное число без всякой ошибки"}
+        why: {en: "A release build does not check overflow by default, so the value wraps around.", uk: "Збірка для випуску типово не перевіряє переповнення, тож значення «загортається» з іншого кінця діапазону.", ru: "Релизная сборка по умолчанию не проверяет переполнение, поэтому значение «заворачивается» с другого конца диапазона."}
       - id: panics
-        text: {en: "The program stops in the middle with a panic", uk: "Програма зупиняється на півдорозі з панікою"}
-        why: {en: "That is the debug build.", uk: "Так поводиться налагоджувальна збірка."}
+        text: {en: "The program stops in the middle with a panic", uk: "Програма зупиняється на півдорозі з панікою", ru: "Программа остановится посреди работы с паникой"}
+        why: {en: "That is the debug build.", uk: "Так поводиться налагоджувальна збірка.", ru: "Так ведёт себя отладочная сборка."}
       - id: negative
-        text: {en: "It prints a negative number", uk: "Надрукується від'ємне число"}
-        why: {en: "A `u32` is never negative.", uk: "`u32` не буває від'ємним."}
+        text: {en: "It prints a negative number", uk: "Надрукується від'ємне число", ru: "Напечатается отрицательное число"}
+        why: {en: "A `u32` is never negative.", uk: "`u32` не буває від'ємним.", ru: "`u32` не бывает отрицательным."}
   - id: checked-sub
     section: 4
     kind: apply
-    prompt: {en: "What does `100_u32.checked_sub(130)` give?", uk: "Що дає `100_u32.checked_sub(130)`?"}
+    prompt: {en: "What does `100_u32.checked_sub(130)` give?", uk: "Що дає `100_u32.checked_sub(130)`?", ru: "Что даёт `100_u32.checked_sub(130)`?"}
     choices:
       - id: none
         correct: true
-        text: {en: "`None`", uk: "`None`"}
-        why: {en: "The result does not fit a `u32`, so there is no value to give.", uk: "Результат не вміщується в `u32`, тож віддати нема чого."}
+        text: {en: "`None`", uk: "`None`", ru: "`None`"}
+        why: {en: "The result does not fit a `u32`, so there is no value to give.", uk: "Результат не вміщується в `u32`, тож віддати нема чого.", ru: "Результат не помещается в `u32`, поэтому вернуть нечего."}
       - id: zero
-        text: {en: "`Some(0)`", uk: "`Some(0)`"}
-        why: {en: "Nothing is rounded up to zero.", uk: "Ніякого округлення до нуля тут немає."}
+        text: {en: "`Some(0)`", uk: "`Some(0)`", ru: "`Some(0)`"}
+        why: {en: "Nothing is rounded up to zero.", uk: "Ніякого округлення до нуля тут немає.", ru: "Никакого округления до нуля здесь нет."}
       - id: minus
-        text: {en: "`Some(-30)`", uk: "`Some(-30)`"}
-        why: {en: "`u32` has no negative numbers.", uk: "У `u32` немає від'ємних чисел."}
+        text: {en: "`Some(-30)`", uk: "`Some(-30)`", ru: "`Some(-30)`"}
+        why: {en: "`u32` has no negative numbers.", uk: "У `u32` немає від'ємних чисел.", ru: "В `u32` нет отрицательных чисел."}

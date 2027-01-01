@@ -4,7 +4,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use service::{Config, ConfigError, Metrics, Queue, TopicError, clean_topic, drain};
+use service::{
+    Check, Config, ConfigError, Health, Metrics, Queue, TopicError, clean_topic, drain,
+    health_status,
+};
 use tokio::task::JoinSet;
 use tokio::time::{Instant, sleep};
 
@@ -59,17 +62,42 @@ fn exercise_3_issue() {
     assert_eq!(queue.waiting.len(), 2);
     queue.waiting.clear();
     assert_eq!(queue.issue("d"), Some(3), "numbers are never reused");
+    assert_eq!(queue.issue("e"), Some(4));
+    let waiting = [(3, "d".to_string()), (4, "e".to_string())];
+    assert_eq!(queue.waiting, waiting, "the oldest ticket comes first");
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_4_take_next() {
-    let mut queue = Queue::new(5);
-    queue.waiting.push_back((1, "a".into()));
-    queue.waiting.push_back((2, "b".into()));
-    assert_eq!(queue.take_next(), Some((1, "a".into())));
-    assert_eq!(queue.take_next(), Some((2, "b".into())));
-    assert_eq!(queue.take_next(), None);
+fn exercise_4_health_status() {
+    let good = Health {
+        stopping: false,
+        database_answers: true,
+        queue_is_full: false,
+    };
+    assert_eq!(health_status(Check::Live, good), 200);
+    assert_eq!(health_status(Check::Ready, good), 200);
+    for bad in [
+        Health {
+            stopping: true,
+            ..good
+        },
+        Health {
+            database_answers: false,
+            ..good
+        },
+        Health {
+            queue_is_full: true,
+            ..good
+        },
+    ] {
+        assert_eq!(health_status(Check::Ready, bad), 503, "{bad:?}");
+        assert_eq!(
+            health_status(Check::Live, bad),
+            200,
+            "a restart does not help: {bad:?}"
+        );
+    }
 }
 
 #[test]
@@ -81,6 +109,20 @@ fn exercise_5_record() {
     }
     assert_eq!(metrics.requests.load(Ordering::Relaxed), 6);
     assert_eq!(metrics.server_errors.load(Ordering::Relaxed), 3);
+
+    let metrics = Metrics::default();
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| {
+                for _ in 0..50_000 {
+                    metrics.record(500);
+                }
+            });
+        }
+    });
+    let counted = metrics.requests.load(Ordering::Relaxed);
+    assert_eq!(counted, 200_000, "requests got lost between threads");
+    assert_eq!(metrics.server_errors.load(Ordering::Relaxed), 200_000);
 }
 
 #[test]

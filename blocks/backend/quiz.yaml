@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This snippet builds a query. Which line lets a title change the SQL itself?", uk: "Цей фрагмент коду складає запит. Через який рядок назва книжки може змінити сам SQL?"}
+    prompt: {en: "This snippet builds a query. Which line lets a title change the SQL itself?", uk: "Цей фрагмент коду складає запит. Через який рядок назва книжки може змінити сам SQL?", ru: "Этот фрагмент кода собирает запрос. Через какую строку название книги может изменить сам SQL?"}
     code: |
       fn main() {
           let title = String::from("x' OR '1'='1");
@@ -13,17 +13,17 @@ questions:
       }
     choices:
       - line: 2
-        why: {en: "Input can be any text; the trouble is what is done with it.", uk: "Дані можуть бути будь-яким текстом; біда в тому, що з ними роблять."}
+        why: {en: "Input can be any text; the trouble is what is done with it.", uk: "Дані можуть бути будь-яким текстом; біда в тому, що з ними роблять.", ru: "Данные могут быть любым текстом; беда в том, что с ними делают."}
       - line: 3
         correct: true
-        why: {en: "The value is glued into the SQL text. Write `?` and pass it with `.bind(title)`.", uk: "Значення вклеєно в текст SQL. Пишіть `?` і передавайте через `.bind(title)`."}
+        why: {en: "The value is glued into the SQL text. Write `?` and pass it with `.bind(title)`.", uk: "Значення вклеєно в текст SQL. Пишіть `?` і передавайте через `.bind(title)`.", ru: "Значение вклеено в текст SQL. Пишите `?` и передавайте через `.bind(title)`."}
       - line: 4
-        why: {en: "Printing runs no query.", uk: "Друк жодного запиту не виконує."}
+        why: {en: "Printing runs no query.", uk: "Друк жодного запиту не виконує.", ru: "Печать никакого запроса не выполняет."}
   - id: status-enum
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       enum ApiError {
           NotFound,
@@ -45,80 +45,80 @@ questions:
     answer: "500 the server failed"
     traps:
       - answer: "500 no such table: books"
-        why: {en: "The details stay on the server; the client gets a short message.", uk: "Подробиці лишаються на сервері; клієнт отримує коротке повідомлення."}
-    why: {en: "A database error text can reveal table names, so it is not sent.", uk: "Текст помилки бази може видати назви таблиць, тому його не надсилають."}
+        why: {en: "The details stay on the server; the client gets a short message.", uk: "Подробиці лишаються на сервері; клієнт отримує коротке повідомлення.", ru: "Подробности остаются на сервере; клиент получает короткое сообщение."}
+    why: {en: "A database error text can reveal table names, so it is not sent.", uk: "Текст помилки бази може видати назви таблиць, тому його не надсилають.", ru: "Текст ошибки базы может выдать имена таблиц, поэтому его не отправляют."}
   - id: separate-types
     section: 5
     kind: recall
-    prompt: {en: "A service for books has an input type `NewBook`. Why does it have no `id` field?", uk: "Сервіс для книжок має вхідний тип `NewBook`. Чому в ньому немає поля `id`?"}
+    prompt: {en: "A service for books has an input type `NewBook`. Why does it have no `id` field?", uk: "Сервіс для книжок має вхідний тип `NewBook`. Чому в ньому немає поля `id`?", ru: "У сервиса для книг есть входной тип `NewBook`. Почему в нём нет поля `id`?"}
     choices:
       - id: client
         correct: true
-        text: {en: "So a client cannot choose it", uk: "Щоб клієнт не міг його обрати"}
-        why: {en: "Input and output are separate types.", uk: "Вхід і вихід є різними типами."}
+        text: {en: "So a client cannot choose it", uk: "Щоб клієнт не міг його обрати", ru: "Чтобы клиент не мог его выбрать"}
+        why: {en: "Input and output are separate types.", uk: "Вхід і вихід є різними типами.", ru: "Вход и выход — разные типы."}
       - id: json
-        text: {en: "JSON cannot carry numbers", uk: "JSON не передає чисел"}
-        why: {en: "It can.", uk: "Передає."}
+        text: {en: "JSON cannot carry numbers", uk: "JSON не передає чисел", ru: "JSON не передаёт чисел"}
+        why: {en: "It can.", uk: "Передає.", ru: "Передаёт."}
       - id: database
-        text: {en: "The table in the database has no keys", uk: "У таблиці бази даних немає ключів"}
-        why: {en: "The row has an `id`; the server gives it.", uk: "Рядок має `id`; його дає сервер."}
+        text: {en: "The table in the database has no keys", uk: "У таблиці бази даних немає ключів", ru: "У таблицы в базе данных нет ключей"}
+        why: {en: "The row has an `id`; the server gives it.", uk: "Рядок має `id`; його дає сервер.", ru: "У строки есть `id`; его даёт сервер."}
   - id: transaction
     section: 3
     kind: predict
-    prompt: {en: "A transaction `tx` is dropped without `commit`. What happens to its changes?", uk: "Транзакцію `tx` знищено без `commit`. Що з її змінами?"}
+    prompt: {en: "A transaction `tx` is dropped without `commit`. What happens to its changes?", uk: "Транзакцію `tx` знищено без `commit`. Що з її змінами?", ru: "Транзакция `tx` уничтожена без `commit`. Что с её изменениями?"}
     choices:
       - id: rollback
         correct: true
-        text: {en: "They are rolled back", uk: "Їх відкочено"}
-        why: {en: "Only `commit` makes them stay.", uk: "Лишає їх тільки `commit`."}
+        text: {en: "They are rolled back", uk: "Їх відкочено", ru: "Они отменены"}
+        why: {en: "Only `commit` makes them stay.", uk: "Лишає їх тільки `commit`.", ru: "Оставляет их только `commit`."}
       - id: saved
-        text: {en: "They are saved anyway", uk: "Їх усе одно збережено"}
-        why: {en: "Then a failed step would leave half the work.", uk: "Тоді невдалий крок лишав би половину роботи."}
+        text: {en: "They are saved anyway", uk: "Їх усе одно збережено", ru: "Они всё равно сохранены"}
+        why: {en: "Then a failed step would leave half the work.", uk: "Тоді невдалий крок лишав би половину роботи.", ru: "Тогда неудачный шаг оставлял бы половину работы."}
       - id: later
-        text: {en: "They wait for the next one", uk: "Вони чекають на наступну"}
-        why: {en: "Nothing is carried over.", uk: "Нічого не переноситься далі."}
+        text: {en: "They wait for the next one", uk: "Вони чекають на наступну", ru: "Они ждут следующую"}
+        why: {en: "Nothing is carried over.", uk: "Нічого не переноситься далі.", ru: "Дальше ничего не переносится."}
   - id: old-migration
     section: 4
     kind: apply
-    prompt: {en: "A table needs a new column, and `0001_readings.sql` already ran on a server. What do you do?", uk: "Таблиці потрібен новий стовпець, а `0001_readings.sql` уже виконано на сервері. Що робити?"}
+    prompt: {en: "A table needs a new column, and `0001_readings.sql` already ran on a server. What do you do?", uk: "Таблиці потрібен новий стовпець, а `0001_readings.sql` уже виконано на сервері. Що робити?", ru: "Таблице нужен новый столбец, а `0001_readings.sql` уже выполнен на сервере. Что делать?"}
     choices:
       - id: new
         correct: true
-        text: {en: "Add a new migration file", uk: "Додати новий файл міграції"}
-        why: {en: "sqlx compares checksums and refuses a changed file.", uk: "sqlx звіряє контрольні суми й відхиляє змінений файл."}
+        text: {en: "Add a new migration file", uk: "Додати новий файл міграції", ru: "Добавить новый файл миграции"}
+        why: {en: "sqlx compares checksums and refuses a changed file.", uk: "sqlx звіряє контрольні суми й відхиляє змінений файл.", ru: "sqlx сверяет контрольные суммы и отклоняет изменённый файл."}
       - id: edit
-        text: {en: "Edit `0001_readings.sql`", uk: "Відредагувати `0001_readings.sql`"}
-        why: {en: "It will not be applied again, and the check fails.", uk: "Удруге він не виконається, а перевірка впаде."}
+        text: {en: "Edit `0001_readings.sql`", uk: "Відредагувати `0001_readings.sql`", ru: "Отредактировать `0001_readings.sql`"}
+        why: {en: "It will not be applied again, and the check fails.", uk: "Удруге він не виконається, а перевірка впаде.", ru: "Второй раз он не выполнится, а проверка упадёт."}
       - id: hand
-        text: {en: "Change the table by hand", uk: "Змінити таблицю вручну"}
-        why: {en: "The code and other databases would not learn of it.", uk: "Код та інші бази про це не дізнаються."}
+        text: {en: "Change the table by hand", uk: "Змінити таблицю вручну", ru: "Изменить таблицу вручную"}
+        why: {en: "The code and other databases would not learn of it.", uk: "Код та інші бази про це не дізнаються.", ru: "Код и другие базы об этом не узнают."}
   - id: repeat-after-silence
     section: 2
     kind: apply
-    prompt: {en: "A phone sent a reading and got no answer. What should a well-made server allow it to do?", uk: "Телефон надіслав показник і не отримав відповіді. Що має дозволяти йому добре зроблений сервер?"}
+    prompt: {en: "A phone sent a reading and got no answer. What should a well-made server allow it to do?", uk: "Телефон надіслав показник і не отримав відповіді. Що має дозволяти йому добре зроблений сервер?", ru: "Телефон отправил показание и не получил ответа. Что должен позволять ему хорошо сделанный сервер?"}
     choices:
       - id: again
         correct: true
-        text: {en: "Send the same reading again", uk: "Надіслати той самий показник ще раз"}
-        why: {en: "The repeat changes nothing, so the phone may try until an answer comes.", uk: "Повтор нічого не змінює, тож телефон може пробувати, доки не прийде відповідь."}
+        text: {en: "Send the same reading again", uk: "Надіслати той самий показник ще раз", ru: "Отправить то же показание ещё раз"}
+        why: {en: "The repeat changes nothing, so the phone may try until an answer comes.", uk: "Повтор нічого не змінює, тож телефон може пробувати, доки не прийде відповідь.", ru: "Повтор ничего не меняет, поэтому телефон может пробовать, пока не придёт ответ."}
       - id: assume
-        text: {en: "Take it that the reading was not stored", uk: "Вважати, що показник не збережено"}
-        why: {en: "Perhaps only the answer was lost.", uk: "Можливо, загубилася лише відповідь."}
+        text: {en: "Take it that the reading was not stored", uk: "Вважати, що показник не збережено", ru: "Считать, что показание не сохранено"}
+        why: {en: "Perhaps only the answer was lost.", uk: "Можливо, загубилася лише відповідь.", ru: "Возможно, потерялся только ответ."}
       - id: other
-        text: {en: "Send it with a new date, so that it does not collide", uk: "Надіслати його з новою датою, щоб не було збігу"}
-        why: {en: "Then a false reading would be stored.", uk: "Тоді збережеться неправдивий показник."}
+        text: {en: "Send it with a new date, so that it does not collide", uk: "Надіслати його з новою датою, щоб не було збігу", ru: "Отправить его с новой датой, чтобы не было совпадения"}
+        why: {en: "Then a false reading would be stored.", uk: "Тоді збережеться неправдивий показник.", ru: "Тогда сохранится ложное показание."}
   - id: read-then-write
     section: 4
     kind: recall
-    prompt: {en: "A transaction reads the last row and then inserts one. Why `BEGIN IMMEDIATE`?", uk: "Транзакція читає останній рядок, а тоді додає новий. Навіщо `BEGIN IMMEDIATE`?"}
+    prompt: {en: "A transaction reads the last row and then inserts one. Why `BEGIN IMMEDIATE`?", uk: "Транзакція читає останній рядок, а тоді додає новий. Навіщо `BEGIN IMMEDIATE`?", ru: "Транзакция читает последнюю строку, а затем добавляет новую. Зачем `BEGIN IMMEDIATE`?"}
     choices:
       - id: between
         correct: true
-        text: {en: "So that nobody writes in between", uk: "Щоб ніхто не записав посередині"}
-        why: {en: "It takes the right to write before the first read.", uk: "Воно бере право на запис іще до першого читання."}
+        text: {en: "So that nobody writes in between", uk: "Щоб ніхто не записав посередині", ru: "Чтобы никто не записал посередине"}
+        why: {en: "It takes the right to write before the first read.", uk: "Воно бере право на запис іще до першого читання.", ru: "Он берёт право на запись ещё до первого чтения."}
       - id: fast
-        text: {en: "So that the insert is done before the read", uk: "Щоб додавання відбулося раніше за читання"}
-        why: {en: "The order of your steps stays as it is.", uk: "Порядок ваших кроків не змінюється."}
+        text: {en: "So that the insert is done before the read", uk: "Щоб додавання відбулося раніше за читання", ru: "Чтобы добавление произошло раньше чтения"}
+        why: {en: "The order of your steps stays as it is.", uk: "Порядок ваших кроків не змінюється.", ru: "Порядок ваших шагов не меняется."}
       - id: commit
-        text: {en: "So that `commit` is no longer needed", uk: "Щоб `commit` більше не був потрібен"}
-        why: {en: "Without `commit` everything is undone, here too.", uk: "Без `commit` усе скасовується, і тут також."}
+        text: {en: "So that `commit` is no longer needed", uk: "Щоб `commit` більше не був потрібен", ru: "Чтобы `commit` больше не был нужен"}
+        why: {en: "Without `commit` everything is undone, here too.", uk: "Без `commit` усе скасовується, і тут також.", ru: "Без `commit` всё отменяется, и здесь тоже."}

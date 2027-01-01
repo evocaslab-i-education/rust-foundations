@@ -1,0 +1,22 @@
+format: pictures/1
+pictures:
+  - id: way-back
+    words:
+      en: >-
+        The new release is bad. Is the data still right? If yes, start the old program on the database as it is, and
+        nothing is lost. If no, put the backup in place, and what was written after it is lost.
+      uk: >-
+        Новий випуск поганий. Чи дані ще правильні? Якщо так, запустіть стару програму на базі, як вона є, і нічого не
+        буде втрачено. Якщо ні, поверніть резервну копію, і записане після неї буде втрачено.
+      ru: >-
+        Новый выпуск плохой. Верны ли ещё данные? Если да, запустите старую программу на базе, как она есть, и ничего
+        не будет потеряно. Если нет, верните резервную копию, и записанное после неё будет потеряно.
+    elements:
+      - {id: bad, shape: terminal, name: {en: "new release\nis bad", uk: "новий випуск\nпоганий", ru: "новый выпуск\nплохой"}}
+      - {id: data, shape: decision, name: {en: "data right?", uk: "дані цілі?", ru: "данные целы?"}}
+      - {id: old, shape: step, name: {en: "old program,\nsame database", uk: "стара програма,\nта сама база", ru: "старая программа,\nта же база"}}
+      - {id: backup, shape: step, name: {en: "backup:\nlater data lost", uk: "копія: пізніші\nдані втрачено", ru: "копия: поздние\nданные потеряны"}}
+    relations:
+      - {from: bad, to: data}
+      - {from: data, to: old, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: data, to: backup, label: {en: "no", uk: "ні", ru: "нет"}}

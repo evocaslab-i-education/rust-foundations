@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This program fails with E0594: `self.units` cannot be assigned to. Which line must change?", uk: "Ця програма не компілюється з E0594: у `self.units` не можна присвоїти значення. Який рядок треба змінити?"}
+    prompt: {en: "This program fails with E0594: `self.units` cannot be assigned to. Which line must change?", uk: "Ця програма не компілюється з E0594: у `self.units` не можна присвоїти значення. Який рядок треба змінити?", ru: "Эта программа не компилируется с ошибкой E0594: `self.units` нельзя присвоить значение. Какую строку нужно изменить?"}
     code: |
       struct Meter { units: u32 }
 
@@ -22,16 +22,16 @@ questions:
     choices:
       - line: 4
         correct: true
-        why: {en: "`&self` only lets the method read. To change a field it needs `&mut self`.", uk: "`&self` дозволяє методу лише читати. Щоб змінити поле, потрібно `&mut self`."}
+        why: {en: "`&self` only lets the method read. To change a field it needs `&mut self`.", uk: "`&self` дозволяє методу лише читати. Щоб змінити поле, потрібно `&mut self`.", ru: "`&self` позволяет методу только читать. Чтобы изменить поле, нужен `&mut self`."}
       - line: 5
-        why: {en: "This is the change you want; the method has to be allowed to make it.", uk: "Саме цю зміну ви й хочете зробити; дозволити її має заголовок методу."}
+        why: {en: "This is the change you want; the method has to be allowed to make it.", uk: "Саме цю зміну ви й хочете зробити; дозволити її має заголовок методу.", ru: "Именно это изменение вы и хотите сделать; разрешить его должен заголовок метода."}
       - line: 10
-        why: {en: "`meter` is already `mut`; without that, line 11 would fail as well.", uk: "`meter` уже `mut`; без цього не працював би ще й рядок 11."}
+        why: {en: "`meter` is already `mut`; without that, line 11 would fail as well.", uk: "`meter` уже `mut`; без цього не працював би ще й рядок 11.", ru: "`meter` уже `mut`; без этого не работала бы ещё и строка 11."}
   - id: default-method
     section: 3
     kind: predict
     type: output
-    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?"}
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
     code: |
       trait Animal {
           fn name(&self) -> String;
@@ -70,13 +70,13 @@ questions:
       - answer: |
           I am Rex
           I am Mia
-        why: {en: "`Cat` has its own `greet`, which replaces the default one, also through `dyn`.", uk: "У `Cat` власний `greet`, і він замінює типовий, зокрема й через `dyn`."}
-    why: {en: "Each value calls the method of its own type.", uk: "Кожне значення викликає метод свого типу."}
+        why: {en: "`Cat` has its own `greet`, which replaces the default one, also through `dyn`.", uk: "У `Cat` власний `greet`, і він замінює типовий, зокрема й через `dyn`.", ru: "У `Cat` собственный `greet`, и он заменяет метод по умолчанию, в том числе и через `dyn`."}
+    why: {en: "Each value calls the method of its own type.", uk: "Кожне значення викликає метод свого типу.", ru: "Каждое значение вызывает метод своего типа."}
   - id: only-the-bound
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This program does not compile. Which line is refused?", uk: "Ця програма не компілюється. Який рядок відхилено?"}
+    prompt: {en: "This program does not compile. Which line is refused?", uk: "Ця програма не компілюється. Який рядок відхилено?", ru: "Эта программа не компилируется. Какая строка отклонена?"}
     code: |
       trait Shape {
           fn area(&self) -> u32;
@@ -99,18 +99,18 @@ questions:
     choices:
       - line: 13
         correct: true
-        why: {en: "The bound promises `area` and nothing more. That every caller today passes a `Square` does not matter.", uk: "Обмеження обіцяє `area`, і більше нічого. Те, що сьогодні всі передають `Square`, значення не має."}
+        why: {en: "The bound promises `area` and nothing more. That every caller today passes a `Square` does not matter.", uk: "Обмеження обіцяє `area`, і більше нічого. Те, що сьогодні всі передають `Square`, значення не має.", ru: "Ограничение обещает `area`, и больше ничего. То, что сегодня все передают `Square`, не имеет значения."}
       - line: 8
-        why: {en: "Here the type is known: `self` is a `Square`, so its fields are visible.", uk: "Тут тип відомий: `self` — це `Square`, тож його поля видно."}
+        why: {en: "Here the type is known: `self` is a `Square`, so its fields are visible.", uk: "Тут тип відомий: `self` — це `Square`, тож його поля видно.", ru: "Здесь тип известен: `self` — это `Square`, поэтому его поля видны."}
       - line: 12
-        why: {en: "`area` is in the trait, so any `S` has it.", uk: "`area` є в трейті, тож його має будь-який `S`."}
+        why: {en: "`area` is in the trait, so any `S` has it.", uk: "`area` є в трейті, тож його має будь-який `S`.", ru: "`area` есть в трейте, поэтому он есть у любого `S`."}
       - line: 17
-        why: {en: "`Square` has the trait `Shape`, so it may be passed.", uk: "`Square` має трейт `Shape`, тож передати його можна."}
+        why: {en: "`Square` has the trait `Shape`, so it may be passed.", uk: "`Square` має трейт `Shape`, тож передати його можна.", ru: "У `Square` есть трейт `Shape`, поэтому передать его можно."}
   - id: missing-bound
     section: 3
     kind: apply
     type: line
-    prompt: {en: "This program fails with E0369. Which line needs a trait bound?", uk: "Ця програма не компілюється з E0369. Якому рядку бракує обмеження трейтом?"}
+    prompt: {en: "This program fails with E0369. Which line needs a trait bound?", uk: "Ця програма не компілюється з E0369. Якому рядку бракує обмеження трейтом?", ru: "Эта программа не компилируется с ошибкой E0369. Какой строке не хватает ограничения трейтом?"}
     code: |
       fn bigger<T: Copy>(a: T, b: T) -> T {
           if a > b { a } else { b }
@@ -122,23 +122,23 @@ questions:
     choices:
       - line: 1
         correct: true
-        why: {en: "The bounds promise only `Copy`; comparing needs `T: PartialOrd + Copy`.", uk: "Обмеження обіцяють лише `Copy`; для порівняння потрібно `T: PartialOrd + Copy`."}
+        why: {en: "The bounds promise only `Copy`; comparing needs `T: PartialOrd + Copy`.", uk: "Обмеження обіцяють лише `Copy`; для порівняння потрібно `T: PartialOrd + Copy`.", ru: "Ограничения обещают только `Copy`; для сравнения нужно `T: PartialOrd + Copy`."}
       - line: 2
-        why: {en: "The comparison is what you want; the signature has to allow it.", uk: "Порівняння потрібне; дозволити його має сигнатура."}
+        why: {en: "The comparison is what you want; the signature has to allow it.", uk: "Порівняння потрібне; дозволити його має сигнатура.", ru: "Сравнение вам и нужно; разрешить его должна сигнатура."}
       - line: 6
-        why: {en: "Integers can be compared; the call is fine.", uk: "Цілі числа порівнюються; виклик правильний."}
+        why: {en: "Integers can be compared; the call is fine.", uk: "Цілі числа порівнюються; виклик правильний.", ru: "Целые числа можно сравнивать; вызов правильный."}
   - id: dispatch
     section: 5
     kind: apply
-    prompt: {en: "You need one `Vec` that holds values of different types with the same behaviour. What do you use?", uk: "Потрібен один `Vec` зі значеннями різних типів і спільною поведінкою. Що взяти?"}
+    prompt: {en: "You need one `Vec` that holds values of different types with the same behaviour. What do you use?", uk: "Потрібен один `Vec` зі значеннями різних типів і спільною поведінкою. Що взяти?", ru: "Нужен один `Vec` со значениями разных типов и общим поведением. Что взять?"}
     choices:
       - id: dyn
         correct: true
-        text: {en: "`Vec<Box<dyn Shape>>`", uk: "`Vec<Box<dyn Shape>>`"}
-        why: {en: "`dyn` calls methods through a table, so the types may differ.", uk: "`dyn` викликає методи через таблицю, тож типи можуть різнитися."}
+        text: {en: "`Vec<Box<dyn Shape>>`", uk: "`Vec<Box<dyn Shape>>`", ru: "`Vec<Box<dyn Shape>>`"}
+        why: {en: "`dyn` calls methods through a table, so the types may differ.", uk: "`dyn` викликає методи через таблицю, тож типи можуть різнитися.", ru: "`dyn` вызывает методы через таблицу, поэтому типы могут различаться."}
       - id: generic
-        text: {en: "`Vec<T>` with `T: Shape`", uk: "`Vec<T>` з `T: Shape`"}
-        why: {en: "`T` is one concrete type for the whole vector.", uk: "`T` є одним конкретним типом для всього вектора."}
+        text: {en: "`Vec<T>` with `T: Shape`", uk: "`Vec<T>` з `T: Shape`", ru: "`Vec<T>` с `T: Shape`"}
+        why: {en: "`T` is one concrete type for the whole vector.", uk: "`T` є одним конкретним типом для всього вектора.", ru: "`T` — это один конкретный тип для всего вектора."}
       - id: trait
-        text: {en: "`Vec<Shape>`", uk: "`Vec<Shape>`"}
-        why: {en: "`dyn Shape` has no known size, so it cannot be stored directly.", uk: "`dyn Shape` не має відомого розміру, тож напряму його не зберегти."}
+        text: {en: "`Vec<Shape>`", uk: "`Vec<Shape>`", ru: "`Vec<Shape>`"}
+        why: {en: "`dyn Shape` has no known size, so it cannot be stored directly.", uk: "`dyn Shape` не має відомого розміру, тож напряму його не зберегти.", ru: "У `dyn Shape` нет известного размера, поэтому напрямую его не сохранить."}

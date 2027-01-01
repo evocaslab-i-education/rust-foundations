@@ -1,414 +1,398 @@
-//! Example of the service block: seat bookings for a workshop.
+//! Meterbook as a service: settings, logs, health, limits and a clean stop.
 //!
-//! `cargo run -p service` sends a few requests inside the program.
-//! `cargo run -p service -- serve` listens on `BOOKINGS__BIND_ADDR` (default `127.0.0.1:3000`).
-//! `cargo run -p service -- healthcheck` asks the running service whether it is ready.
+//! Run it with `cargo run -p service -- import <file> | serve | healthcheck`.
 
-use std::collections::BTreeMap;
-use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+mod settings;
+mod store;
+mod watch;
+
+use std::env;
+use std::process::ExitCode;
+use std::sync::Arc;
 use std::time::Duration;
 
-use axum::body::{Body, to_bytes};
-use axum::extract::{DefaultBodyLimit, Path, Request, State};
-use axum::http::{StatusCode, header};
-use axum::middleware::{self, Next};
+use axum::extract::{DefaultBodyLimit, State};
+use axum::http::StatusCode;
+use axum::middleware;
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, post};
+use axum::routing::get;
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpStream;
-use tower::ServiceExt;
+use service::meterbook::day::Day;
+use service::meterbook::{Kind, Reading, describe, exit_code, load, report};
+use sqlx::SqlitePool;
+use tokio::net::TcpListener;
+use tokio_util::sync::CancellationToken;
 use tower_http::timeout::TimeoutLayer;
 use tracing_subscriber::EnvFilter;
 
-/// The settings, read once at start.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Config {
-    bind: SocketAddr,
-    seats: usize,
-    timeout: Duration,
-}
+use settings::Settings;
+use store::{StoreError, Stored};
+use watch::Counts;
 
-#[derive(Debug, thiserror::Error, PartialEq, Eq)]
-#[error("{name} has an invalid value: {value:?}")]
-struct ConfigError {
-    name: &'static str,
-    value: String,
-}
-
-/// Parse the variable `name`, or take `default` when it is not set.
-fn setting<T: std::str::FromStr>(
-    lookup: &impl Fn(&str) -> Option<String>,
-    name: &'static str,
-    default: T,
-) -> Result<T, ConfigError> {
-    match lookup(name) {
-        None => Ok(default),
-        Some(value) => value.parse().map_err(|_| ConfigError { name, value }),
-    }
-}
-
-impl Config {
-    /// `lookup` is `std::env::var` in the program and a plain closure in the tests.
-    fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
-        let localhost = SocketAddr::from(([127, 0, 0, 1], 3000));
-        Ok(Self {
-            bind: setting(&lookup, "BOOKINGS__BIND_ADDR", localhost)?,
-            seats: setting(&lookup, "BOOKINGS__SEATS", 30)?,
-            timeout: Duration::from_secs(setting(&lookup, "BOOKINGS__TIMEOUT_SECONDS", 5)?),
-        })
-    }
-}
-
-#[derive(Debug, Clone, Serialize)]
-struct Booking {
-    seat: usize,
-    name: String,
-}
-
-/// The body of a request. An unknown field is refused, so a misspelled one is not lost silently.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct NewBooking {
-    name: String,
-}
-
-/// What all requests share.
-#[derive(Debug)]
+/// What all requests share. A clone is cheap and means the same things.
+#[derive(Clone)]
 struct App {
-    /// Seat number to the name of the person who booked it.
-    booked: Mutex<BTreeMap<usize, String>>,
-    seats: usize,
-    ready: AtomicBool,
-    requests: AtomicU64,
-    failures: AtomicU64,
+    pool: SqlitePool,
+    /// Set when the service has to stop.
+    stopping: CancellationToken,
+    counts: Arc<Counts>,
 }
 
-impl App {
-    fn new(seats: usize) -> Self {
+/// A reading as JSON.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReadingJson {
+    day: String,
+    value: u32,
+    #[serde(default)]
+    new: bool,
+}
+
+impl From<&Reading> for ReadingJson {
+    fn from(reading: &Reading) -> Self {
         Self {
-            booked: Mutex::default(),
-            seats,
-            ready: AtomicBool::new(true),
-            requests: AtomicU64::new(0),
-            failures: AtomicU64::new(0),
+            day: reading.day.to_string(),
+            value: reading.value,
+            new: reading.kind == Kind::NewMeter,
         }
     }
+}
 
-    fn booked(&self) -> MutexGuard<'_, BTreeMap<usize, String>> {
-        self.booked.lock().unwrap_or_else(PoisonError::into_inner)
+/// Every way in which a request can fail.
+enum ApiError {
+    /// The JSON was read, but this is not a day.
+    NotADay(String),
+    Store(StoreError),
+}
+
+impl From<StoreError> for ApiError {
+    fn from(error: StoreError) -> Self {
+        ApiError::Store(error)
     }
 }
 
-/// Errors answer with JSON and a status code.
-fn problem(status: StatusCode, message: &str) -> Response {
-    (status, Json(serde_json::json!({ "error": message }))).into_response()
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        let (status, message) = match self {
+            ApiError::NotADay(day) => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                format!("`{day}` is not a day, write it as 2026-03-31"),
+            ),
+            ApiError::Store(StoreError::Refused(error)) => (StatusCode::CONFLICT, describe(&error)),
+            // What exactly failed is for the log, not for the client.
+            ApiError::Store(error) => {
+                tracing::error!(%error, "a request failed");
+                let message = "the server failed, see its log".to_string();
+                (StatusCode::INTERNAL_SERVER_ERROR, message)
+            }
+        };
+        (status, message).into_response()
+    }
 }
 
-async fn book_seat(State(app): State<Arc<App>>, Json(new): Json<NewBooking>) -> Response {
-    let name = new.name.trim();
-    if name.is_empty() || name.chars().count() > 80 {
-        return problem(StatusCode::UNPROCESSABLE_ENTITY, "name: 1 to 80 characters");
-    }
-    // The lock is released at the end of the function and never held across an await.
-    let mut booked = app.booked();
-    let Some(seat) = (1..=app.seats).find(|seat| !booked.contains_key(seat)) else {
-        return problem(StatusCode::CONFLICT, "no free seat");
+async fn get_readings(State(app): State<App>) -> Result<Json<Vec<ReadingJson>>, ApiError> {
+    let readings = store::all(&app.pool).await?;
+    Ok(Json(readings.iter().map(ReadingJson::from).collect()))
+}
+
+async fn add_reading(
+    State(app): State<App>,
+    Json(input): Json<ReadingJson>,
+) -> Result<(StatusCode, Json<ReadingJson>), ApiError> {
+    let Some(day) = Day::parse(&input.day) else {
+        return Err(ApiError::NotADay(input.day));
     };
-    booked.insert(seat, name.to_owned());
-    tracing::info!(seat, "seat booked");
-    let booking = Booking {
-        seat,
-        name: name.to_owned(),
+    let kind = if input.new {
+        Kind::NewMeter
+    } else {
+        Kind::Ordinary
     };
-    (StatusCode::CREATED, Json(booking)).into_response()
+    let reading = Reading {
+        day,
+        value: input.value,
+        kind,
+    };
+    let status = match store::put(&app.pool, &reading).await? {
+        Stored::Added => StatusCode::CREATED,
+        Stored::AlreadyThere => StatusCode::OK,
+    };
+    Ok((status, Json(ReadingJson::from(&reading))))
 }
 
-async fn cancel_booking(State(app): State<Arc<App>>, Path(seat): Path<usize>) -> Response {
-    if app.booked().remove(&seat).is_some() {
-        StatusCode::NO_CONTENT.into_response()
-    } else {
-        problem(StatusCode::NOT_FOUND, "this seat is not booked")
-    }
+async fn get_report(State(app): State<App>) -> Result<String, ApiError> {
+    let readings = store::all(&app.pool).await?;
+    Ok(report(&readings).join("\n"))
 }
 
-/// Liveness: the process answers. A failing liveness check means "restart me".
-async fn live() -> &'static str {
-    "ok"
+/// All routes, with the limits around them and the log around everything.
+fn app(state: App, timeout: Duration) -> Router {
+    let routes = Router::new()
+        .route("/readings", get(get_readings).post(add_reading))
+        .route("/report", get(get_report))
+        .route("/healthz", get(watch::live))
+        .route("/readyz", get(watch::ready))
+        .route("/metrics", get(watch::metrics));
+    limits(routes, timeout)
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            watch::observe,
+        ))
+        .with_state(state)
 }
 
-/// Readiness: may new traffic come? False while shutting down.
-async fn ready(State(app): State<Arc<App>>) -> Response {
-    if app.ready.load(Ordering::Relaxed) {
-        "ready".into_response()
-    } else {
-        problem(StatusCode::SERVICE_UNAVAILABLE, "shutting down")
-    }
-}
-
-/// Counters in the Prometheus text format.
-async fn metrics(State(app): State<Arc<App>>) -> String {
-    format!(
-        "# TYPE http_requests_total counter\nhttp_requests_total {}\n\
-         # TYPE http_server_errors_total counter\nhttp_server_errors_total {}\n",
-        app.requests.load(Ordering::Relaxed),
-        app.failures.load(Ordering::Relaxed),
-    )
-}
-
-/// Middleware: log and count every request. The body and the query are not logged.
-async fn observe(State(app): State<Arc<App>>, request: Request, next: Next) -> Response {
-    let method = request.method().clone();
-    let path = request.uri().path().to_owned();
-    let response = next.run(request).await;
-    let status = response.status();
-    app.requests.fetch_add(1, Ordering::Relaxed);
-    if status.is_server_error() {
-        app.failures.fetch_add(1, Ordering::Relaxed);
-    }
-    tracing::info!(%method, path, status = status.as_u16(), "request");
-    response
-}
-
-/// The routes with their limits: a small body, a time limit, then logging around both.
-fn router(app: Arc<App>, timeout: Duration) -> Router {
-    Router::new()
-        .route("/bookings", post(book_seat))
-        .route("/bookings/{seat}", delete(cancel_booking))
-        .route("/healthz", get(live))
-        .route("/readyz", get(ready))
-        .route("/metrics", get(metrics))
+/// No request may be larger than 4 KiB or take longer than `timeout`.
+fn limits<S: Clone + Send + Sync + 'static>(routes: Router<S>, timeout: Duration) -> Router<S> {
+    routes
         .layer(DefaultBodyLimit::max(4 * 1024))
         .layer(TimeoutLayer::with_status_code(
             StatusCode::SERVICE_UNAVAILABLE,
             timeout,
         ))
-        .layer(middleware::from_fn_with_state(Arc::clone(&app), observe))
-        .with_state(app)
 }
 
-/// Ask `/readyz` of the service that listens on `bind`. The container runs this as its health
-/// check, so the image needs no `curl` and no shell.
-async fn healthy(mut address: SocketAddr) -> bool {
-    // `0.0.0.0` means "listen everywhere"; to connect, use the loopback address.
-    if address.ip().is_unspecified() {
-        address.set_ip(match address {
-            SocketAddr::V4(_) => Ipv4Addr::LOCALHOST.into(),
-            SocketAddr::V6(_) => Ipv6Addr::LOCALHOST.into(),
-        });
-    }
-    let ask = async {
-        let mut stream = TcpStream::connect(address).await?;
-        stream
-            .write_all(b"GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
-            .await?;
-        // The status line starts with these 12 bytes; nothing else is needed.
-        let mut start = [0; 12];
-        stream.read_exact(&mut start).await?;
-        std::io::Result::Ok(start)
+/// What to tell the user, and the exit code.
+type Stop = (String, u8);
+
+fn stop(error: &StoreError) -> Stop {
+    let code = match error {
+        StoreError::Refused(error) => exit_code(error),
+        StoreError::Database(_) | StoreError::Damaged(_) => 1,
     };
-    let answer = tokio::time::timeout(Duration::from_secs(2), ask).await;
-    matches!(answer, Ok(Ok(start)) if &start == b"HTTP/1.1 200")
+    (error.to_string(), code)
 }
 
-/// Wait for Ctrl+C or, on Unix, the `SIGTERM` that `docker stop` sends.
-async fn stop_signal() {
-    let ctrl_c = async {
-        if tokio::signal::ctrl_c().await.is_err() {
-            std::future::pending::<()>().await;
-        }
-    };
+async fn import(settings: &Settings, file: &str) -> Result<(), StoreError> {
+    let readings = load(file)?;
+    let pool = store::open(&settings.database).await?;
+    let added = store::import(&pool, &readings).await?;
+    println!("{added} new, {} already there", readings.len() - added);
+    Ok(())
+}
+
+/// Wait for Ctrl+C or for `SIGTERM`, with which a machine asks a program to end.
+async fn stop_signal() -> std::io::Result<()> {
     #[cfg(unix)]
-    let terminate = async {
+    {
         use tokio::signal::unix::{SignalKind, signal};
-        match signal(SignalKind::terminate()) {
-            Ok(mut stream) => {
-                stream.recv().await;
-            }
-            Err(_) => std::future::pending().await,
+        let mut terminate = signal(SignalKind::terminate())?;
+        tokio::select! {
+            result = tokio::signal::ctrl_c() => result,
+            _ = terminate.recv() => Ok(()),
         }
-    };
-    #[cfg(not(unix))]
-    let terminate = std::future::pending::<()>();
-    tokio::select! {
-        () = ctrl_c => {}
-        () = terminate => {}
     }
+    #[cfg(not(unix))]
+    tokio::signal::ctrl_c().await
 }
 
-async fn serve(config: Config) -> std::io::Result<()> {
-    let app = Arc::new(App::new(config.seats));
-    let listener = tokio::net::TcpListener::bind(config.bind).await?;
-    tracing::info!(address = %listener.local_addr()?, "listening");
-    let draining = Arc::clone(&app);
-    axum::serve(listener, router(app, config.timeout))
-        .with_graceful_shutdown(async move {
-            stop_signal().await;
-            draining.ready.store(false, Ordering::Relaxed);
-            tracing::info!("shutting down: finishing open requests");
-        })
+/// Answer requests until `state.stopping`; then finish the open ones and close the database.
+async fn run_until(
+    listener: TcpListener,
+    state: App,
+    timeout: Duration,
+) -> Result<(), std::io::Error> {
+    let stopping = state.stopping.clone();
+    let pool = state.pool.clone();
+    axum::serve(listener, app(state, timeout))
+        .with_graceful_shutdown(async move { stopping.cancelled().await })
+        .await?;
+    pool.close().await;
+    Ok(())
+}
+
+async fn serve(settings: &Settings) -> Result<(), Stop> {
+    let failed = |error| (format!("cannot serve: {error}"), 1);
+    let pool = store::open(&settings.database)
         .await
+        .map_err(|error| stop(&error))?;
+    let state = App {
+        pool,
+        stopping: CancellationToken::new(),
+        counts: Arc::new(Counts::default()),
+    };
+    let listener = TcpListener::bind(settings.address).await.map_err(failed)?;
+    tracing::info!(address = %settings.address, "listening");
+
+    let stopping = state.stopping.clone();
+    tokio::spawn(async move {
+        if let Err(error) = stop_signal().await {
+            tracing::error!(%error, "cannot wait for a stop signal");
+        }
+        tracing::info!("stopping: finishing the open requests");
+        stopping.cancel();
+    });
+    run_until(listener, state, settings.timeout)
+        .await
+        .map_err(failed)?;
+    tracing::info!("stopped");
+    Ok(())
 }
 
-/// Send one request to the router and read the whole answer.
-async fn call(
-    router: &Router,
-    method: &str,
-    uri: &str,
-    body: &str,
-) -> Result<(StatusCode, String), Box<dyn std::error::Error>> {
-    let request = Request::builder()
-        .method(method)
-        .uri(uri)
-        .header(header::CONTENT_TYPE, "application/json")
-        .body(Body::from(body.to_owned()))?;
-    let response = router.clone().oneshot(request).await?;
-    let status = response.status();
-    let bytes = to_bytes(response.into_body(), 64 * 1024).await?;
-    Ok((status, String::from_utf8(bytes.to_vec())?))
+async fn run(args: &[String]) -> Result<(), Stop> {
+    let settings =
+        Settings::read(|name| env::var(name).ok()).map_err(|error| (error.to_string(), 2))?;
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    match words[..] {
+        ["import", file] => import(&settings, file).await.map_err(|error| stop(&error)),
+        ["serve"] => serve(&settings).await,
+        ["healthcheck"] if watch::is_ready(settings.address).await => Ok(()),
+        ["healthcheck"] => Err(("the service is not ready".to_string(), 1)),
+        _ => Err(("usage: import <file> | serve | healthcheck".to_string(), 2)),
+    }
 }
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> ExitCode {
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     tracing_subscriber::fmt()
         .json()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
-        )
+        .with_env_filter(filter)
         .init();
-    let config = Config::from_lookup(|name| std::env::var(name).ok())?;
-    match std::env::args().nth(1).as_deref() {
-        Some("serve") => serve(config).await?,
-        Some("healthcheck") => {
-            if !healthy(config.bind).await {
-                return Err("the service is not ready".into());
-            }
-        }
-        _ => {
-            let router = router(Arc::new(App::new(config.seats)), config.timeout);
-            for (method, uri, body) in [
-                ("POST", "/bookings", r#"{"name":"Ada"}"#),
-                ("DELETE", "/bookings/1", ""),
-                ("GET", "/metrics", ""),
-            ] {
-                let (status, text) = call(&router, method, uri, body).await?;
-                println!("{method} {uri} -> {status} {}", text.trim_end());
-            }
+    let args: Vec<String> = env::args().skip(1).collect();
+    match run(&args).await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err((message, code)) => {
+            eprintln!("error: {message}");
+            ExitCode::from(code)
         }
     }
-    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{App, Config, ConfigError, TimeoutLayer, call, healthy, router};
-    use axum::Router;
-    use axum::http::StatusCode;
-    use axum::routing::get;
+    use std::path::PathBuf;
     use std::sync::Arc;
-    use std::sync::atomic::Ordering;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
-    fn app() -> (Arc<App>, Router) {
-        let app = Arc::new(App::new(2));
-        (Arc::clone(&app), router(app, Duration::from_secs(1)))
+    use axum::Router;
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, header};
+    use axum::routing::get;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::{TcpListener, TcpStream};
+    use tokio_util::sync::CancellationToken;
+    use tower::ServiceExt;
+
+    use super::store::open;
+    use super::watch::{Counts, is_ready};
+    use super::{App, app, limits, run_until};
+
+    /// The app on a new database file, a different one for each test, deleted at its end.
+    struct Fresh {
+        file: PathBuf,
+        app: App,
     }
 
-    #[test]
-    fn config_takes_defaults_and_names_bad_values() {
-        let config = Config::from_lookup(|_| None).unwrap();
-        assert_eq!(config.bind.port(), 3000);
-        assert_eq!(config.seats, 30);
-        let error = Config::from_lookup(|name| (name == "BOOKINGS__SEATS").then(|| "many".into()));
-        assert_eq!(
-            error,
-            Err(ConfigError {
-                name: "BOOKINGS__SEATS",
-                value: String::from("many")
-            })
-        );
-    }
-
-    #[tokio::test]
-    async fn seats_are_booked_until_none_is_free_and_a_cancelled_one_returns() {
-        let (_, router) = app();
-        for name in ["Ada", "Grace"] {
-            let body = format!(r#"{{"name":"{name}"}}"#);
-            let (status, _) = call(&router, "POST", "/bookings", &body).await.unwrap();
-            assert_eq!(status, StatusCode::CREATED);
+    impl Drop for Fresh {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.file);
         }
-        let third = r#"{"name":"Alan"}"#;
-        let full = call(&router, "POST", "/bookings", third).await.unwrap();
-        assert_eq!(full.0, StatusCode::CONFLICT);
-        let cancelled = call(&router, "DELETE", "/bookings/1", "").await.unwrap();
-        assert_eq!(cancelled.0, StatusCode::NO_CONTENT);
-        let again = call(&router, "DELETE", "/bookings/1", "").await.unwrap();
-        assert_eq!(again.0, StatusCode::NOT_FOUND);
-        let (_, booking) = call(&router, "POST", "/bookings", third).await.unwrap();
-        assert!(booking.contains(r#""seat":1"#), "{booking}");
+    }
+
+    async fn fresh(name: &str) -> Fresh {
+        let file = std::env::temp_dir().join(format!("service-{}-{name}.db", std::process::id()));
+        let _ = std::fs::remove_file(&file);
+        let pool = open(&file.to_string_lossy()).await.expect("a new database");
+        let app = App {
+            pool,
+            stopping: CancellationToken::new(),
+            counts: Arc::new(Counts::default()),
+        };
+        Fresh { file, app }
+    }
+
+    const LIMIT: Duration = Duration::from_secs(1);
+    const READING: &str = r#"{"day":"2026-05-31","value":60}"#;
+
+    async fn send(router: Router, method: &str, path: &str, body: Body) -> (u16, String) {
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(body)
+            .expect("a request");
+        let response = router.oneshot(request).await.expect("an answer");
+        let status = response.status().as_u16();
+        let body = to_bytes(response.into_body(), 10_000)
+            .await
+            .expect("a short body");
+        (status, String::from_utf8_lossy(&body).into_owned())
     }
 
     #[tokio::test]
-    async fn input_is_limited() {
-        let (_, router) = app();
-        let blank = call(&router, "POST", "/bookings", r#"{"name":" "}"#).await;
-        assert_eq!(blank.unwrap().0, StatusCode::UNPROCESSABLE_ENTITY);
-        let misspelled = r#"{"name":"Ada","nmae":"Grace"}"#;
-        let unknown = call(&router, "POST", "/bookings", misspelled).await;
-        assert_eq!(unknown.unwrap().0, StatusCode::UNPROCESSABLE_ENTITY);
-        let huge = format!(r#"{{"name":"{}"}}"#, "x".repeat(10_000));
-        let (status, _) = call(&router, "POST", "/bookings", &huge).await.unwrap();
-        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
-    }
-
-    #[tokio::test]
-    async fn health_readiness_and_metrics() {
-        let (app, router) = app();
-        assert_eq!(
-            call(&router, "GET", "/readyz", "").await.unwrap().0,
-            StatusCode::OK
-        );
-        app.ready.store(false, Ordering::Relaxed);
-        assert_eq!(
-            call(&router, "GET", "/readyz", "").await.unwrap().0,
-            StatusCode::SERVICE_UNAVAILABLE
-        );
-        assert_eq!(
-            call(&router, "GET", "/healthz", "").await.unwrap().0,
-            StatusCode::OK
-        );
-        let (_, text) = call(&router, "GET", "/metrics", "").await.unwrap();
-        assert!(text.contains("http_requests_total 3"), "{text}");
-        assert!(text.contains("http_server_errors_total 1"), "{text}");
-    }
-
-    #[tokio::test]
-    async fn the_health_check_follows_readiness() {
-        let (app, router) = app();
-        // Port 0: the system picks a free one.
-        let listener = tokio::net::TcpListener::bind("0.0.0.0:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
-        let server = tokio::spawn(async move { axum::serve(listener, router).await });
-        assert!(healthy(address).await);
-        app.ready.store(false, Ordering::Relaxed);
-        assert!(!healthy(address).await);
-        server.abort();
-        assert!(server.await.unwrap_err().is_cancelled());
-        assert!(!healthy(address).await);
+    async fn a_large_body_is_refused() {
+        let fresh = fresh("large").await;
+        let router = app(fresh.app.clone(), LIMIT);
+        let large = format!("{READING}{}", " ".repeat(5000));
+        let answer = send(router.clone(), "POST", "/readings", large.into()).await;
+        assert_eq!(answer.0, 413);
+        let answer = send(router, "POST", "/readings", READING.into()).await;
+        assert_eq!(answer.0, 201);
     }
 
     #[tokio::test(start_paused = true)]
-    async fn a_slow_request_is_cut_off() {
-        let slow = Router::new()
-            .route("/slow", get(|| tokio::time::sleep(Duration::from_secs(60))))
-            .layer(TimeoutLayer::with_status_code(
-                StatusCode::SERVICE_UNAVAILABLE,
-                Duration::from_secs(1),
-            ));
-        let (status, _) = call(&slow, "GET", "/slow", "").await.unwrap();
-        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    async fn a_slow_handler_is_stopped() {
+        let slow = Router::new().route(
+            "/slow",
+            get(|| tokio::time::sleep(Duration::from_secs(3600))),
+        );
+        let answer = send(limits(slow, LIMIT), "GET", "/slow", Body::empty()).await;
+        assert_eq!(answer.0, 503);
+    }
+
+    #[tokio::test]
+    async fn while_stopping_it_is_alive_but_not_ready() {
+        let fresh = fresh("health").await;
+        let router = app(fresh.app.clone(), LIMIT);
+        let ask = |path: &'static str| send(router.clone(), "GET", path, Body::empty());
+        assert_eq!(ask("/readyz").await.0, 200);
+        fresh.app.stopping.cancel();
+        assert_eq!(ask("/readyz").await.0, 503);
+        assert_eq!(ask("/healthz").await.0, 200);
+        let (_, numbers) = ask("/metrics").await;
+        assert!(numbers.contains("http_requests_total 3\n"), "{numbers}");
+        assert!(numbers.contains("http_failures_total 1\n"), "{numbers}");
+    }
+
+    #[tokio::test]
+    async fn without_a_database_it_is_not_ready() {
+        let fresh = fresh("closed").await;
+        fresh.app.pool.close().await;
+        let router = app(fresh.app.clone(), LIMIT);
+        let answer = send(router, "GET", "/readyz", Body::empty()).await;
+        assert_eq!(answer, (503, "no database\n".to_string()));
+    }
+
+    /// A real server: a request that has begun is finished, although the stop signal comes first.
+    #[tokio::test]
+    async fn an_open_request_is_finished_before_the_end() {
+        let fresh = fresh("stop").await;
+        // Port 0: the system picks a free one.
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("a port");
+        let address = listener.local_addr().expect("an address");
+        let state = fresh.app.clone();
+        let server = tokio::spawn(run_until(listener, state, Duration::from_secs(5)));
+        assert!(is_ready(address).await);
+
+        // Half a request, then the signal, then the other half.
+        let (head, tail) = READING.split_at(10);
+        let mut client = TcpStream::connect(address).await.expect("a connection");
+        let start = format!(
+            "POST /readings HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n\
+             Content-Length: {}\r\n\r\n{head}",
+            READING.len()
+        );
+        client.write_all(start.as_bytes()).await.expect("half");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        let stopped = Instant::now();
+        fresh.app.stopping.cancel();
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        assert!(!is_ready(address).await, "no new connections");
+        client.write_all(tail.as_bytes()).await.expect("the rest");
+        let mut answer = String::new();
+        client.read_to_string(&mut answer).await.expect("an answer");
+        assert!(answer.starts_with("HTTP/1.1 201"), "{answer}");
+        server.await.expect("no panic").expect("a clean end");
+        assert!(stopped.elapsed() < Duration::from_secs(4));
     }
 }

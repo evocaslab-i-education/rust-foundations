@@ -82,7 +82,7 @@ cargo add tokio@1.54.2 --no-default-features --features macros,net,rt-multi-thre
 cargo add sqlx@0.9.1 --no-default-features --features macros,migrate,runtime-tokio,sqlite
 ```
 
-In `Cargo.toml`, below `[package]`, add `default-run = "meterbook"`. Then a plain `cargo run` still means the command line.
+In `Cargo.toml`, below `[package]`, add `default-run = "meterbook"`, unless it is there already. Then a plain `cargo run` still means the command line.
 
 ### Step 1: the library opens a door
 

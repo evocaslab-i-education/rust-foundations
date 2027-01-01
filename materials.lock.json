@@ -11,14 +11,29 @@
       "code": 0,
       "seconds": 0
     },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html": {
+      "words": 5396,
+      "code": 14,
+      "seconds": 0
+    },
     "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html": {
       "words": 4291,
       "code": 5,
       "seconds": 0
     },
+    "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html": {
+      "words": 3035,
+      "code": 0,
+      "seconds": 0
+    },
     "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html": {
       "words": 435,
       "code": 105,
+      "seconds": 0
+    },
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication": {
+      "words": 1226,
+      "code": 15,
       "seconds": 0
     },
     "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status": {
@@ -221,9 +236,29 @@
       "code": 84,
       "seconds": 0
     },
+    "https://docs.docker.com/build/building/secrets/": {
+      "words": 1069,
+      "code": 46,
+      "seconds": 0
+    },
+    "https://docs.docker.com/engine/storage/volumes/": {
+      "words": 3138,
+      "code": 159,
+      "seconds": 0
+    },
+    "https://docs.docker.com/reference/dockerfile/": {
+      "words": 13725,
+      "code": 499,
+      "seconds": 0
+    },
     "https://docs.rs/anyhow/1.0.105/anyhow/": {
       "words": 458,
       "code": 31,
+      "seconds": 0
+    },
+    "https://docs.rs/argon2/0.6.0/argon2/": {
+      "words": 399,
+      "code": 48,
       "seconds": 0
     },
     "https://docs.rs/axum/0.8.9/axum/": {
@@ -236,9 +271,19 @@
       "code": 91,
       "seconds": 0
     },
+    "https://docs.rs/axum/0.8.9/axum/extract/trait.FromRequestParts.html": {
+      "words": 2284,
+      "code": 8,
+      "seconds": 0
+    },
     "https://docs.rs/clap/4.6.10/clap/_derive/_tutorial/index.html": {
       "words": 811,
       "code": 782,
+      "seconds": 0
+    },
+    "https://docs.rs/jiff/1.1.1/jiff/civil/struct.Date.html": {
+      "words": 6418,
+      "code": 487,
       "seconds": 0
     },
     "https://docs.rs/rand/0.10.5/rand/seq/trait.IndexedRandom.html": {
@@ -261,6 +306,11 @@
       "code": 11,
       "seconds": 0
     },
+    "https://docs.rs/sqlx/0.9.1/sqlx/migrate/struct.Migrator.html": {
+      "words": 1108,
+      "code": 23,
+      "seconds": 0
+    },
     "https://docs.rs/thiserror/2.0.21/thiserror/": {
       "words": 506,
       "code": 68,
@@ -276,6 +326,11 @@
       "code": 1,
       "seconds": 0
     },
+    "https://github.com/GoogleContainerTools/distroless": {
+      "words": 1251,
+      "code": 18,
+      "seconds": 0
+    },
     "https://gruberb.github.io/bulletproof-rust-web/": {
       "words": 1096,
       "code": 0,
@@ -284,6 +339,11 @@
     "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/": {
       "words": 2876,
       "code": 90,
+      "seconds": 0
+    },
+    "https://martinfowler.com/bliki/ParallelChange.html": {
+      "words": 1106,
+      "code": 49,
       "seconds": 0
     },
     "https://proptest-rs.github.io/proptest/proptest/getting-started.html": {
@@ -344,6 +404,21 @@
     "https://tokio.rs/tokio/tutorial/shared-state": {
       "words": 1399,
       "code": 128,
+      "seconds": 0
+    },
+    "https://www.sqlite.org/howtocorrupt.html": {
+      "words": 5735,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://www.sqlite.org/lang_altertable.html": {
+      "words": 3399,
+      "code": 0,
+      "seconds": 0
+    },
+    "https://www.sqlite.org/lang_vacuum.html": {
+      "words": 1069,
+      "code": 0,
       "seconds": 0
     }
   }

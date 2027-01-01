@@ -4,7 +4,7 @@ questions:
     section: 3
     kind: predict
     type: output
-    prompt: {en: "From 20 kg on, a parcel is heavy. The function has a mistake. What does the program print?", uk: "Посилка важка, починаючи з 20 кг. У функції є помилка. Що надрукує програма?"}
+    prompt: {en: "From 20 kg on, a parcel is heavy. The function has a mistake. What does the program print?", uk: "Посилка важка, починаючи з 20 кг. У функції є помилка. Що надрукує програма?", ru: "Посылка тяжёлая, начиная с 20 кг. В функции есть ошибка. Что напечатает программа?"}
     code: |
       fn is_heavy(kilos: u32) -> bool {
           kilos > 20
@@ -21,13 +21,13 @@ questions:
       all cases pass
     traps:
       - answer: "20 kg"
-        why: {en: "The table has no row for 20, so nobody asks about it.", uk: "Рядка для 20 в таблиці немає, тож про нього ніхто не питає."}
-    why: {en: "The table jumps from 19 to 21 and misses the border itself, where the mistake is.", uk: "Таблиця перестрибує з 19 на 21 і минає саму межу, де й сидить помилка."}
+        why: {en: "The table has no row for 20, so nobody asks about it.", uk: "Рядка для 20 в таблиці немає, тож про нього ніхто не питає.", ru: "Строки для 20 в таблице нет, поэтому о ней никто не спрашивает."}
+    why: {en: "The table jumps from 19 to 21 and misses the border itself, where the mistake is.", uk: "Таблиця перестрибує з 19 на 21 і минає саму межу, де й сидить помилка.", ru: "Таблица перепрыгивает с 19 на 21 и пропускает саму границу, где и сидит ошибка."}
   - id: missing-use
     section: 3
     kind: apply
     type: line
-    prompt: {en: "`cargo test` reports E0425 (cannot find function). After which line is something missing?", uk: "`cargo test` повідомляє E0425 (функцію не знайдено). Після якого рядка чогось бракує?"}
+    prompt: {en: "`cargo test` reports E0425 (cannot find function). After which line is something missing?", uk: "`cargo test` повідомляє E0425 (функцію не знайдено). Після якого рядка чогось бракує?", ru: "`cargo test` сообщает E0425 (функция не найдена). После какой строки чего-то не хватает?"}
     code: |
       pub fn add(a: u32, b: u32) -> u32 {
           a + b
@@ -44,54 +44,54 @@ questions:
       fn main() {}
     choices:
       - line: 1
-        why: {en: "The function itself is correct and needs nothing inside.", uk: "Сама функція правильна, і всередині їй нічого не треба."}
+        why: {en: "The function itself is correct and needs nothing inside.", uk: "Сама функція правильна, і всередині їй нічого не треба.", ru: "Сама функция правильная, и внутри ей ничего не нужно."}
       - line: 6
         correct: true
-        why: {en: "Inside the module `tests`, `use super::*;` makes `add` visible.", uk: "Усередині модуля `tests` потрібне `use super::*;`, щоб він бачив `add`."}
+        why: {en: "Inside the module `tests`, `use super::*;` makes `add` visible.", uk: "Усередині модуля `tests` потрібне `use super::*;`, щоб він бачив `add`.", ru: "Внутри модуля `tests` нужно `use super::*;`, чтобы он видел `add`."}
       - line: 13
-        why: {en: "An empty `main` has nothing to do with the test.", uk: "Порожній `main` не стосується тесту."}
+        why: {en: "An empty `main` has nothing to do with the test.", uk: "Порожній `main` не стосується тесту.", ru: "Пустая `main` к тесту отношения не имеет."}
   - id: integration-sees
     section: 4
     kind: recall
-    prompt: {en: "What can a test file in `tests/` use from your library?", uk: "Що з вашої бібліотеки бачить тестовий файл у `tests/`?"}
+    prompt: {en: "What can a test file in `tests/` use from your library?", uk: "Що з вашої бібліотеки бачить тестовий файл у `tests/`?", ru: "Что из вашей библиотеки видит тестовый файл в `tests/`?"}
     choices:
       - id: public
         correct: true
-        text: {en: "Only its public API", uk: "Лише публічний API"}
-        why: {en: "Each file is a separate crate.", uk: "Кожен файл є окремим крейтом."}
+        text: {en: "Only its public API", uk: "Лише публічний API", ru: "Только публичный API"}
+        why: {en: "Each file is a separate crate.", uk: "Кожен файл є окремим крейтом.", ru: "Каждый файл — отдельный крейт."}
       - id: private
-        text: {en: "Also its private items", uk: "Також приватні елементи"}
-        why: {en: "Those are reachable from tests inside the module.", uk: "До них дістаються тести всередині модуля."}
+        text: {en: "Also its private items", uk: "Також приватні елементи", ru: "Также приватные элементы"}
+        why: {en: "Those are reachable from tests inside the module.", uk: "До них дістаються тести всередині модуля.", ru: "До них добираются тесты внутри модуля."}
       - id: main
-        text: {en: "Whatever `main.rs` defines", uk: "Усе, що є в `main.rs`"}
-        why: {en: "A binary crate cannot be imported.", uk: "Бінарний крейт імпортувати не можна."}
+        text: {en: "Whatever `main.rs` defines", uk: "Усе, що є в `main.rs`", ru: "Всё, что есть в `main.rs`"}
+        why: {en: "A binary crate cannot be imported.", uk: "Бінарний крейт імпортувати не можна.", ru: "Бинарный крейт импортировать нельзя."}
   - id: fake-clock
     section: 3
     kind: apply
-    prompt: {en: "A rule depends on the current time and is hard to test. What does the block advise?", uk: "Правило залежить від поточного часу, і його важко тестувати. Що радить блок?"}
+    prompt: {en: "A rule depends on the current time and is hard to test. What does the block advise?", uk: "Правило залежить від поточного часу, і його важко тестувати. Що радить блок?", ru: "Правило зависит от текущего времени, и его трудно тестировать. Что советует блок?"}
     choices:
       - id: trait
         correct: true
-        text: {en: "A trait for the clock and a fake", uk: "Трейт для годинника та підміну"}
-        why: {en: "The test gives fixed values, and the logic runs without the outside world.", uk: "Тест дає сталі значення, і логіка працює без зовнішнього світу."}
+        text: {en: "A trait for the clock and a fake", uk: "Трейт для годинника та підміну", ru: "Трейт для часов и подставной объект"}
+        why: {en: "The test gives fixed values, and the logic runs without the outside world.", uk: "Тест дає сталі значення, і логіка працює без зовнішнього світу.", ru: "Тест даёт постоянные значения, и логика работает без внешнего мира."}
       - id: sleep
-        text: {en: "A test that waits until the right time comes", uk: "Тест, що чекає, доки настане потрібний час"}
-        why: {en: "It would be slow and could still fail.", uk: "Він був би повільний і все одно міг би впасти."}
+        text: {en: "A test that waits until the right time comes", uk: "Тест, що чекає, доки настане потрібний час", ru: "Тест, который ждёт, пока наступит нужное время"}
+        why: {en: "It would be slow and could still fail.", uk: "Він був би повільний і все одно міг би впасти.", ru: "Он был бы медленным и всё равно мог бы упасть."}
       - id: skip
-        text: {en: "Leaving that rule untested", uk: "Не тестувати це правило"}
-        why: {en: "The boundary can be replaced, so the rule can be tested.", uk: "Межу можна підмінити, тож правило тестується."}
+        text: {en: "Leaving that rule untested", uk: "Не тестувати це правило", ru: "Не тестировать это правило"}
+        why: {en: "The boundary can be replaced, so the rule can be tested.", uk: "Межу можна підмінити, тож правило тестується.", ru: "Границу можно подменить, поэтому правило проверить можно."}
   - id: shared-file
     section: 5
     kind: apply
-    prompt: {en: "Two tests write `data.txt` and read it back. Alone each passes, together one fails now and then. What is the best repair?", uk: "Два тести пишуть у `data.txt` і читають звідти. Поодинці кожен проходить, а разом один часом падає. Як це найкраще виправити?"}
+    prompt: {en: "Two tests write `data.txt` and read it back. Alone each passes, together one fails now and then. What is the best repair?", uk: "Два тести пишуть у `data.txt` і читають звідти. Поодинці кожен проходить, а разом один часом падає. Як це найкраще виправити?", ru: "Два теста пишут в `data.txt` и читают оттуда. По одному каждый проходит, а вместе один иногда падает. Как это лучше всего исправить?"}
     choices:
       - id: own-name
         correct: true
-        text: {en: "Give each test a file of its own", uk: "Дати кожному тестові власний файл"}
-        why: {en: "Tests run at the same time. With nothing shared, the order does not matter.", uk: "Тести виконуються одночасно. Коли спільного немає, порядок не важливий."}
+        text: {en: "Give each test a file of its own", uk: "Дати кожному тестові власний файл", ru: "Дать каждому тесту собственный файл"}
+        why: {en: "Tests run at the same time. With nothing shared, the order does not matter.", uk: "Тести виконуються одночасно. Коли спільного немає, порядок не важливий.", ru: "Тесты выполняются одновременно. Когда общего нет, порядок не важен."}
       - id: again
-        text: {en: "Run the tests again whenever one of them fails", uk: "Запускати тести ще раз, коли котрийсь упав"}
-        why: {en: "Then nobody believes a red test any more, not even a right one.", uk: "Тоді червоному тестові вже ніхто не повірить, навіть коли він має рацію."}
+        text: {en: "Run the tests again whenever one of them fails", uk: "Запускати тести ще раз, коли котрийсь упав", ru: "Запускать тесты ещё раз, когда какой-нибудь упал"}
+        why: {en: "Then nobody believes a red test any more, not even a right one.", uk: "Тоді червоному тестові вже ніхто не повірить, навіть коли він має рацію.", ru: "Тогда красному тесту уже никто не поверит, даже когда он прав."}
       - id: pause
-        text: {en: "Let the second test wait for half a second", uk: "Змусити другий тест зачекати пів секунди"}
-        why: {en: "On a slower computer half a second is not enough.", uk: "На повільнішому комп'ютері пів секунди не вистачить."}
+        text: {en: "Let the second test wait for half a second", uk: "Змусити другий тест зачекати пів секунди", ru: "Заставить второй тест подождать полсекунды"}
+        why: {en: "On a slower computer half a second is not enough.", uk: "На повільнішому комп'ютері пів секунди не вистачить.", ru: "На более медленном компьютере полсекунды не хватит."}

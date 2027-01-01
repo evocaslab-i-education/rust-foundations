@@ -2,11 +2,11 @@
 # For a course block `ownership`: copy to blocks/ownership/explainer.yaml.
 format: explainer/1
 picture: boxes
-title: {en: "Who owns the value?", uk: "Хто володіє значенням?"}
-choose: {en: "How does `b` get the value?", uk: "Як `b` отримує значення?"}
+title: {en: "Who owns the value?", uk: "Хто володіє значенням?", ru: "Кто владеет значением?"}
+choose: {en: "How does `b` get the value?", uk: "Як `b` отримує значення?", ru: "Как `b` получает значение?"}
 cases:
   - id: move
-    name: {en: "Move: let b = a;", uk: "Переміщення: let b = a;"}
+    name: {en: "Move: let b = a;", uk: "Переміщення: let b = a;", ru: "Перемещение: let b = a;"}
     code: &move |
       fn main() {
           let a = String::from("hi");
@@ -15,20 +15,20 @@ cases:
       }
     steps:
       - line: 2
-        say: {en: "`a` owns a text on the heap.", uk: "`a` володіє текстом у купі."}
+        say: {en: "`a` owns a text on the heap.", uk: "`a` володіє текстом у купі.", ru: "`a` владеет текстом в куче."}
         stack: [{name: a, to: h1}]
         heap: &one [{id: h1, value: '"hi"'}]
       - line: 3
         ask: &ask
-          - text: {en: "Only `b` may be used", uk: "Користуватися можна лише `b`"}
+          - text: {en: "Only `b` may be used", uk: "Користуватися можна лише `b`", ru: "Пользоваться можно только `b`"}
             correct: true
-          - text: {en: "Both `a` and `b` may be used", uk: "Користуватися можна і `a`, і `b`"}
-          - text: {en: "The text is copied for `b`", uk: "Для `b` текст копіюється"}
-        say: {en: "The value moves to `b`. The text stays where it is.", uk: "Значення переходить до `b`. Текст лишається на місці."}
+          - text: {en: "Both `a` and `b` may be used", uk: "Користуватися можна і `a`, і `b`", ru: "Пользоваться можно и `a`, и `b`"}
+          - text: {en: "The text is copied for `b`", uk: "Для `b` текст копіюється", ru: "Для `b` текст копируется"}
+        say: {en: "The value moves to `b`. The text stays where it is.", uk: "Значення переходить до `b`. Текст лишається на місці.", ru: "Значение переходит к `b`. Текст остаётся на месте."}
         stack: &moved [{name: a, state: moved}, {name: b, to: h1}]
         heap: *one
       - line: 4
-        say: {en: "The line uses `a`, which was moved: the program does not compile.", uk: "Рядок використовує переміщену `a`: програма не компілюється."}
+        say: {en: "The line uses `a`, which was moved: the program does not compile.", uk: "Рядок використовує переміщену `a`: програма не компілюється.", ru: "Строка использует перемещённую `a`: программа не компилируется."}
         stack: *moved
         heap: *one
         error: |
@@ -38,7 +38,7 @@ cases:
           4 |     println!("{a} {b}");
             |                ^ value borrowed here after move
   - id: borrow
-    name: {en: "Borrow: let b = &a;", uk: "Позичання: let b = &a;"}
+    name: {en: "Borrow: let b = &a;", uk: "Позичання: let b = &a;", ru: "Заимствование: let b = &a;"}
     code: |
       fn main() {
           let a = String::from("hi");
@@ -47,24 +47,24 @@ cases:
       }
     steps:
       - line: 2
-        say: {en: "`a` owns a text on the heap.", uk: "`a` володіє текстом у купі."}
+        say: {en: "`a` owns a text on the heap.", uk: "`a` володіє текстом у купі.", ru: "`a` владеет текстом в куче."}
         stack: [{name: a, to: h1}]
         heap: *one
       - line: 3
         ask:
-          - text: {en: "`b` refers to `a`, and both may be read", uk: "`b` посилається на `a`, читати можна обидві"}
+          - text: {en: "`b` refers to `a`, and both may be read", uk: "`b` посилається на `a`, читати можна обидві", ru: "`b` ссылается на `a`, читать можно обе"}
             correct: true
-          - text: {en: "The value moves to `b`", uk: "Значення переходить до `b`"}
-          - text: {en: "The text is copied for `b`", uk: "Для `b` текст копіюється"}
-        say: {en: "`b` only borrows: `a` stays the owner.", uk: "`b` лише позичає: власником лишається `a`."}
+          - text: {en: "The value moves to `b`", uk: "Значення переходить до `b`", ru: "Значение переходит к `b`"}
+          - text: {en: "The text is copied for `b`", uk: "Для `b` текст копіюється", ru: "Для `b` текст копируется"}
+        say: {en: "`b` only borrows: `a` stays the owner.", uk: "`b` лише позичає: власником лишається `a`.", ru: "`b` только заимствует: владельцем остаётся `a`."}
         stack: &lent [{name: a, to: h1, state: lent}, {name: b, to: a, state: borrows}]
         heap: *one
       - line: 4
-        say: {en: "The same line now works and prints `hi hi`.", uk: "Той самий рядок тепер працює й друкує `hi hi`."}
+        say: {en: "The same line now works and prints `hi hi`.", uk: "Той самий рядок тепер працює й друкує `hi hi`.", ru: "Та же строка теперь работает и печатает `hi hi`."}
         stack: *lent
         heap: *one
   - id: clone
-    name: {en: "Clone: let b = a.clone();", uk: "Копія: let b = a.clone();"}
+    name: {en: "Clone: let b = a.clone();", uk: "Копія: let b = a.clone();", ru: "Копия: let b = a.clone();"}
     code: |
       fn main() {
           let a = String::from("hi");
@@ -73,19 +73,19 @@ cases:
       }
     steps:
       - line: 2
-        say: {en: "`a` owns a text on the heap.", uk: "`a` володіє текстом у купі."}
+        say: {en: "`a` owns a text on the heap.", uk: "`a` володіє текстом у купі.", ru: "`a` владеет текстом в куче."}
         stack: [{name: a, to: h1}]
         heap: *one
       - line: 3
         ask:
-          - text: {en: "The heap holds two texts, each with its owner", uk: "У купі два тексти, кожен зі своїм власником"}
+          - text: {en: "The heap holds two texts, each with its owner", uk: "У купі два тексти, кожен зі своїм власником", ru: "В куче два текста, у каждого свой владелец"}
             correct: true
-          - text: {en: "`a` and `b` own the same text", uk: "`a` і `b` володіють тим самим текстом"}
-          - text: {en: "The value moves to `b`", uk: "Значення переходить до `b`"}
-        say: {en: "`clone` makes a second text. It costs memory and time.", uk: "`clone` створює другий текст. Це коштує пам'яті й часу."}
+          - text: {en: "`a` and `b` own the same text", uk: "`a` і `b` володіють тим самим текстом", ru: "`a` и `b` владеют одним и тем же текстом"}
+          - text: {en: "The value moves to `b`", uk: "Значення переходить до `b`", ru: "Значение переходит к `b`"}
+        say: {en: "`clone` makes a second text. It costs memory and time.", uk: "`clone` створює другий текст. Це коштує пам'яті й часу.", ru: "`clone` создаёт второй текст. Это стоит памяти и времени."}
         stack: &two [{name: a, to: h1}, {name: b, to: h2}]
         heap: &both [{id: h1, value: '"hi"'}, {id: h2, value: '"hi"'}]
       - line: 4
-        say: {en: "The same line works and prints `hi hi`.", uk: "Той самий рядок працює й друкує `hi hi`."}
+        say: {en: "The same line works and prints `hi hi`.", uk: "Той самий рядок працює й друкує `hi hi`.", ru: "Та же строка работает и печатает `hi hi`."}
         stack: *two
         heap: *both
