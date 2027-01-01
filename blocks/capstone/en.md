@@ -346,14 +346,18 @@ fn run(args: &[&str]) -> Result<Vec<String>, AppError> {
         return Err(AppError::Usage);
     };
     let request = parse(words)?;
+    let changes = request != Request::List;
     let mut loans = load(path)?;
     let answer = apply(&mut loans, request)?;
-    save(path, &loans)?;
+    if changes {
+        save(path, &loans)?;
+    }
     Ok(answer)
 }
 ```
 
-The order counts: if a rule says no, `?` leaves before `save`, and the file stays as it was.
+The order counts: if a rule says no, `?` leaves before `save`, and the file stays as it was. `list` only reads: it
+makes no file, and it works on a file that you may not write.
 
 Now the test of a whole use comes back. It works with a real file, and each test gets its own:
 

@@ -343,14 +343,18 @@ fn run(args: &[&str]) -> Result<Vec<String>, AppError> {
         return Err(AppError::Usage);
     };
     let request = parse(words)?;
+    let changes = request != Request::List;
     let mut loans = load(path)?;
     let answer = apply(&mut loans, request)?;
-    save(path, &loans)?;
+    if changes {
+        save(path, &loans)?;
+    }
     Ok(answer)
 }
 ```
 
-Порядок важливий: якщо правило відмовляє, `?` виходить ще до `save`, і файл лишається, як був.
+Порядок важливий: якщо правило відмовляє, `?` виходить ще до `save`, і файл лишається, як був. `list` лише читає: він
+не створює файлу й працює з файлом, який не можна змінювати.
 
 Тепер повертається тест цілого використання. Він працює зі справжнім файлом, і в кожного тесту цей файл власний:
 
