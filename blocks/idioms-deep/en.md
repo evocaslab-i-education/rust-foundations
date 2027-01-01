@@ -241,12 +241,14 @@ One at a time, and undo each:
 | Change | The compiler says |
 | --- | --- |
 | delete the `match` with `import.check()` | E0599, ``no method named `uses` found for struct `Import<Raw>` `` |
-| call `import.row("x", 1)` after `import.check()` | E0382, ``use of moved value: `import` `` |
+| call `import.row("x", 1);` after the `match` with `import.check()` | E0599, ``no method named `row` found for struct `Import<Checked>` `` |
 | in `add`, write `return Some(self.lines);` instead of `take` | E0507, ``cannot move out of `self.lines` `` |
 | a line `StyleBuilder::default().width(3);` on its own | warning: ``unused `StyleBuilder` that must be used`` |
 
-For the third one the compiler suggests `clone`. That would compile, but the old lines would stay in the pager, and every
-page would repeat them.
+In the second one, `let import = ...` shadows the old variable with `Import<Checked>`; if you give the checked one
+another name, `import.row("x", 1)` still fails with E0382 (``use of moved value: `import` ``). For the third one the
+compiler suggests `clone`. That would compile, but the old lines would stay in the pager, and every page would repeat
+them.
 
 ## 5. When others build on your library
 

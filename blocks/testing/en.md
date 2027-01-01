@@ -217,7 +217,9 @@ fn add_and_save(
 }
 ```
 
-`run` gets the same second parameter, `clock: &dyn Clock`, and passes it on: `&args[2..], clock`.
+`run` gets the same second parameter, `clock: &dyn Clock`, and passes it on: `&args[2..], clock`. Remove the `run(&[])`
+line from `a_missing_file_has_exit_code_1` in `lib.rs` (and `run` from `use super::{...}`): step 5 tests `run` from the
+outside, with a fake clock.
 
 The real clock belongs to the program. The standard library does not know calendar days, so take a crate:
 

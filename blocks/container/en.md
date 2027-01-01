@@ -200,7 +200,9 @@ it fixed, does it run as root, does it get `SIGTERM`, does it give away secrets?
 cargo test -p container -- --ignored
 ```
 
-Then let it read your own `Dockerfile`. Stuck? There are [hints](hints.en.md); open one at a time.
+To check your own `Dockerfile` as well, add a test in [`code/tests/exercises.rs`](code/tests/exercises.rs) that reads the
+file with `std::fs::read_to_string` and calls `runs_as_root`, `gets_sigterm` and `secrets` on it. Stuck? There are
+[hints](hints.en.md); open one at a time.
 
 At the end, clean up. The second command deletes the readings in the volume:
 

@@ -385,7 +385,7 @@ note: `Use` defined here
 ## 5. Ваша очередь
 
 Другая тема: таблица результатов забега. Пять функций в [`code/src/lib.rs`](code/src/lib.rs); типы `Outcome` и `Finish`
-там уже есть.
+там уже есть. Вернитесь в папку курса:
 
 ```bash
 cargo test -p basics -- --ignored

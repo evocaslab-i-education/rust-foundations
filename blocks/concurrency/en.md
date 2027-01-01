@@ -299,7 +299,7 @@ pub async fn ask_async(meter: &Meter) -> u32 {
 **Calling an `async fn` does nothing yet.** You get a *future*, a piece of work that runs only when somebody waits for it with
 `.await`. At each `.await` the task may pause and another one runs on this thread.
 
-In `main.rs` (`Duration` joins `Instant` in the `use` of `std::time`):
+In `main.rs`, add `Duration` to the `use` of `std::time`, and `ask_async`, `district`, `silent` to `use meters::{...}`:
 
 ```rust
 use tokio::task::JoinSet;
@@ -424,7 +424,8 @@ Waiting for `watcher` at the end matters: when `main` returns, all tasks simply 
 **Forget `drop(sender)`.** The program compiles, asks all meters and then hangs for ever: one sender is still there, so the
 `for` loop waits for its message. Stop it with Ctrl+C.
 
-**Count without a `Mutex`.** `let mut asked = 0;` before the scope and `asked += 1;` in the thread:
+**Count without a `Mutex`.** Put `let mut asked = 0;` before the scope, `let count = &mut asked;` in the `for` loop next to
+`let busy = &busy;`, and `*count += 1;` in the thread (a bare `asked += 1;` would copy the number into the `move` closure):
 
 ```text
 error[E0499]: cannot borrow `asked` as mutable more than once at a time

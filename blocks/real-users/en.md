@@ -23,7 +23,7 @@ Do not show the first characters or the length "for debugging": both help someon
 In Rust, `#[derive(Debug)]` on the settings calls `Debug` of every field. A wrapper with its own `Debug` therefore
 protects the whole struct. The crate [`secrecy`](https://docs.rs/secrecy/0.10.3/secrecy/) is a ready-made wrapper that
 also wipes the text from memory; the example in [`code/src/main.rs`](code/src/main.rs) uses it. A secret type does not
-help once you take the text out: never put the result of `expose()` into a message.
+help once you take the text out: never put the result of `expose_secret()` into a message.
 
 ## One id for each request
 
