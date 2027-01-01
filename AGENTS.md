@@ -36,7 +36,7 @@ dev-flow: notes. The steps are in [docs/dev-flow.md](docs/dev-flow.md); the Atla
   Code, identifiers, comments and file names are English.
 - Russian (`ru.md`) stands beside them, with the words of [docs/russian-words.md](docs/russian-words.md); change it
   with the others. The site has no Russian until `languages` in `course.yaml` names `ru`. That needs a text in every
-  block (`container` and `real-users` have none yet) and `tools/course_words/ru.yaml`, which comes with an update of
+  block (`container` and `real-users` have none yet) and a `ru.yaml` in `tools/course_words/`, which comes with an update of
   the course template.
 - A block starts with `# <title>`, a blank line and the "you need first" box that links its `requires`.
 - Blocks stand alone in their files: a block never refers to another block's code or example files. A core text may
