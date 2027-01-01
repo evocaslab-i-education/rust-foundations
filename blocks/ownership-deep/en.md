@@ -1,100 +1,265 @@
 # Ownership, deeper
 
-> **You need first:** [Ownership and memory](../ownership/en.md).
+> **You need first:** [Traits and types](../traits/en.md).
 
-Lifetimes, smart pointers, interior mutability, `Cow`, conversions and `Pin`. You need this block before "Traits and
-types"; in the standard course it comes after "A first web service". The examples are in [`code/src/main.rs`](code/src/main.rs).
+One owner, and others may borrow: that covers most programs. But sometimes a struct should keep a borrowed text. Sometimes a value really
+has two owners, such as the price that is the same for all flats of a house. This block is for such cases.
+
+**In short:** a lifetime such as `'t` says *from where* something is borrowed. `Cow` borrows as long as it can. `Rc` gives a value
+several owners, and a cell lets them change it.
+
+**New here:** lifetimes in structs and functions, `Cow`, `Rc`, `Cell`, `RefCell`.
+
+## 1. Run it
 
 ```bash
-cargo run -p ownership-deep
-cargo test -p ownership-deep
+cargo run -p ownership-deep -- blocks/ownership-deep/code/data/used.txt
 ```
 
-Two things are used below before you meet them in full. `impl Type { ... }` gives a type its own functions, called
-**methods**: in `fn value(&self)`, `self` is the value the method is called on (`x.value()`), and `Self` means the type
-itself. `struct Percent(u8);` is a struct with one unnamed field, read as `self.0`. A **trait** is a set of methods
-that a type promises to have; `impl TheTrait for Type` keeps the promise, and `dyn TheTrait` means "some type that
-keeps it". The next block explains traits; here copy their shape.
+```text
+2026-01-18: 62 units (borrowed)
+2026-02-01: 68 units (a new text)
+2026-02-15: 55 units (borrowed)
+2026-03-01: 52 units (a new text)
+most: 68 units, up to 2026-02-01
+owners of the price: 3
+flat 1: 6162 cents
+flat 2: 2600 cents
+flat 1: 7110 cents
+flat 2: 3000 cents
+```
 
-## Lifetimes
+Look into the file `used.txt` as well. Two of the four days are written with dots.
 
-A lifetime is the part of the program where a reference is valid. The compiler must know that no reference outlives
-its value.
+## 2. Predict
+
+1. Four days are read from the file. How many new texts does the program make for them?
+2. After the first two costs the price changes, once, from 26 to 30. Neither flat is touched. Why do both pay more?
+3. There are two flats. Why does the price have three owners?
+
+<details>
+<summary>The answers</summary>
+
+1. Two. The days that are right already are not copied: the program points to the place in the text where they stand.
+2. Both flats hold the *same* price, not a copy each.
+3. The function that made the price holds it too.
+
+</details>
+
+## 3. Build
+
+Make a small package: `cargo new house`.
+
+### Step 1: a struct that borrows
 
 ```rust
-fn longest<'a>(left: &'a str, right: &'a str) -> &'a str {
-    if right.len() > left.len() { right } else { left }
+/// One line of the file. The day is not copied: it is a piece of the text of the file.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Entry<'t> {
+    day: &'t str,
+    units: u32,
 }
 ```
 
-`'a` does not make anything live longer. It states a relation: the result is valid only while both inputs are.
-Without it you get E0106 (missing lifetime specifier). Often you write nothing, because of the elision rules: with
-one input reference the output borrows from it, and in a method with `&self` the output borrows from `self`.
+`day` is not a `String` but a piece of the text of the file. That is cheap, but there is a condition: the text has to live at least as
+long as the entry. This is what `'t` says. Read `Entry<'t>` as "an entry that borrows from a text, and we call the time for which that
+text is there `'t`".
 
-Returning a reference to a local value is E0515; return the owned value instead. A struct that holds a reference
-needs a lifetime parameter: `struct Excerpt<'a> { part: &'a str }`. When a borrowed value dies too early you see
-E0597. `'static` means "valid for the whole program", as string literals are.
+```rust
+/// All lines that are an entry.
+fn entries(text: &str) -> Vec<Entry<'_>> {
+    text.lines()
+        .filter_map(|line| {
+            let (day, units) = line.split_once(' ')?;
+            let units = units.parse().ok()?;
+            Some(Entry { day, units })
+        })
+        .collect()
+}
+```
 
-## `Box`, `Rc` and `Arc`
+`Entry<'_>` means: there is a borrow in here, and the compiler sees by itself from where. It can only be from `text`, as there is no
+other reference.
 
-- `Box<T>` is a single owner of a value on the heap. You need it for recursive types (E0072: the type would have
-  infinite size), for `Box<dyn Trait>`, and to move a large value cheaply.
-- `Rc<T>` is shared ownership in one thread. `Rc::clone` only adds to a counter; the value is dropped when the
-  last owner is gone.
-- `Arc<T>` does the same with an atomic counter, so threads may share it. (A *thread* is a line of work that runs at
-  the same time as others; an *atomic* counter is one that several threads can change safely.) `Rc` cannot be sent to another thread:
-  the compiler says `Rc<..>` cannot be sent between threads safely (E0277).
+**A lifetime does not make anything live longer.** It only describes what is so, and the compiler checks whether it is true.
 
-`Rc` and `Arc` give only shared access. Two values that own each other through `Rc` are never freed; `Weak` breaks
-such a cycle.
+### Step 2: a function with two borrows
 
-> In a shared office, several people hold a key: nobody turns off the lights while anyone else is still inside, and
-> the last person out switches them off — that is how `Rc` and `Arc` count owners. A visitor pass valid only while the
-> host is in the building is like a lifetime `'a`: it does not keep the host in the building longer, it only states
-> that the pass stops being valid once the host leaves. Where the picture breaks: a person can forget the light
-> switch, while Rust counts owners automatically and checks lifetimes at compile time.
+```rust
+/// The entry with more units, the first one if both have the same.
+fn higher<'t>(left: Entry<'t>, right: Entry<'t>) -> Entry<'t> {
+    if right.units > left.units {
+        right
+    } else {
+        left
+    }
+}
+```
 
-## Interior mutability: `Cell` and `RefCell`
+Now the compiler cannot guess: does the result borrow from `left` or from `right`? With `'t` in all three places you say: "from one of the
+two, so both texts have to be there as long as the result is used."
 
-Sometimes a value must change behind a `&T`, for example a cache or a counter.
+When may you leave lifetimes out? If there is one reference among the arguments, the result borrows from it. In a method with `&self` it
+borrows from `self`. In all other cases the compiler asks.
 
-- `Cell<T>` replaces the whole value (`set`, `replace`, and `get` for `Copy` types). It never hands out a
-  reference to the inside, so it cannot fail.
-- `RefCell<T>` hands out references (`borrow`, `borrow_mut`) and checks the borrow rules while the program runs.
-  Breaking them panics; `try_borrow_mut` returns an error instead.
+### Step 3: copy only if you must
 
-`Rc<RefCell<T>>` is "several owners that may change it". Neither cell can be shared between threads; there you use
-a lock such as `Mutex`, or an atomic.
+```rust
+use std::borrow::Cow;
 
-[How to choose a wrapper for a heap value](pictures.yaml#smart-pointers)
+/// `2026.02.01` becomes `2026-02-01`; what is right already stays as it is.
+fn tidy(day: &str) -> Cow<'_, str> {
+    if day.contains('.') {
+        Cow::Owned(day.replace('.', "-"))
+    } else {
+        Cow::Borrowed(day)
+    }
+}
+```
 
-## `Cow`: copy on write
+`Cow` stands for *clone on write*. It is an enum with two cases: `Borrowed` points to the old text, `Owned` holds a new one. You can use
+both like a `&str`. A function with the result `String` would have to copy every day, even the right ones.
 
-`Cow<'a, str>` is either `Borrowed(&'a str)` or `Owned(String)`. A function that usually returns its input unchanged
-can borrow, and allocate only when it has to change something. Both variants read like a `&str`; `into_owned()`
-gives a `String`.
+### Step 4: one price, several owners
 
-## Conversions
+```rust
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
-- `From<T>` is a conversion that always works. Implementing it gives `Into` for free: `let text: String = "a".into();`
-- `TryFrom<T>` can fail and returns a `Result`; it gives `TryInto`. Prefer it to `as`, which silently cuts numbers:
-  `256_i64 as u8` is 0.
-- `AsRef<T>` is a cheap view as another type: `fn open(path: impl AsRef<Path>)` accepts `&str`, `String` and
-  `PathBuf`.
+/// The price and the notice board belong to the whole house, so every flat owns them too.
+struct Flat {
+    name: String,
+    units: u32,
+    cents: Rc<Cell<u32>>,
+    board: Rc<RefCell<Vec<String>>>,
+}
+```
 
-## A word about `Pin`
+- **`Rc`** (*reference counted*) counts owners. `Rc::clone(&cents)` does not copy the price, it only adds one to the counter. When the last
+  owner goes, the value goes.
+- With several owners nobody may change the value just like that: the others could be reading it at this moment. A **cell** makes it possible
+  all the same.
+- **`Cell`** is for small `Copy` values: `get` takes a copy out, `set` puts a new one in. It never hands out a reference to what is
+  inside, so nothing can go wrong.
+- **`RefCell`** is for everything else, here a `Vec`. It hands out references with `borrow()` and `borrow_mut()`, and it checks the rule you know,
+  many readers *or* one writer. But it does so while the program runs.
 
-Every Rust value can normally be moved in memory. A value that holds a pointer into itself would break if moved;
-the futures made by `async fn` can be like that. `Pin<P>` wraps a pointer (`Box`, `&mut`) and promises that the
-value behind it will not be moved again. Types that do not care implement `Unpin`. You meet `Pin` when you write
-or drive futures by hand; in ordinary code you can leave it alone.
+```rust
+impl Flat {
+    fn cost(&self) -> u32 {
+        self.units * self.cents.get()
+    }
 
-## Exercises
+    /// `self` is only borrowed for reading, and still the board gets a new line.
+    fn write_on_board(&self) {
+        let line = format!("{}: {} cents", self.name, self.cost());
+        self.board.borrow_mut().push(line);
+    }
+}
+```
 
-Solve the five tasks in [`code/src/lib.rs`](code/src/lib.rs): replace each `todo!()`. Then run:
+`write_on_board` takes only `&self`. That is what cells are for.
+
+```rust
+fn show_house(units: u32) {
+    let cents = Rc::new(Cell::new(26));
+    let board = Rc::new(RefCell::new(Vec::new()));
+    let flat = |name: &str, units| Flat {
+        name: name.to_string(),
+        units,
+        cents: Rc::clone(&cents),
+        board: Rc::clone(&board),
+    };
+    let flats = [flat("flat 1", units), flat("flat 2", 100)];
+    println!("owners of the price: {}", Rc::strong_count(&cents));
+
+    flats.iter().for_each(Flat::write_on_board);
+    cents.set(30);
+    flats.iter().for_each(Flat::write_on_board);
+    for line in board.borrow().iter() {
+        println!("{line}");
+    }
+}
+```
+
+[Which wrapper for which case](pictures.yaml#smart-pointers)
+
+> The flats of a house share a laundry room. Everybody has a key, and the room is given up only when the last tenant moves out: `Rc`. A
+> list hangs on the door: whoever washes writes their name on it, and the others wait: `RefCell`. A guest's key card works only as
+> long as the host lives there: a lifetime. Where the picture breaks: nobody waits at a `RefCell`. Whoever comes at the wrong moment
+> makes the program panic.
+
+## 4. Break it
+
+**Forget where it comes from.** Write `fn higher(left: Entry<'_>, right: Entry<'_>) -> Entry<'_>`:
+
+```text
+error[E0106]: missing lifetime specifier
+   = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `left` or `right`
+```
+
+**Let the text go too early.** You want a function that reads the file and gives back the entries:
+
+```rust
+fn load(path: &str) -> Vec<Entry<'_>> {
+    let text = fs::read_to_string(path).unwrap_or_default();
+    entries(&text)
+}
+```
+
+```text
+error[E0515]: cannot return value referencing local variable `text`
+```
+
+`text` belongs to `load` and ends with it. No lifetime helps here. Either the caller keeps the text, as `main` does in this program, or the
+entries own their days: `day: String`. The second is no defeat. It is often the simpler way.
+
+**Write twice at the same time.** In `write_on_board`, hold on to the board and ask it something:
+
+```rust
+let mut board = self.board.borrow_mut();
+let lines = self.board.borrow().len();
+```
+
+It compiles. And then:
+
+```text
+RefCell already mutably borrowed
+```
+
+You have moved the check from the compiler to the running program. So keep a `borrow_mut()` as short as possible, best in one single line.
+
+## Short rules
+
+- First try without: one owner, short borrows, and a `clone` where it does not hurt.
+- A struct with a lifetime is good for something short-lived, such as the lines of a text that you are reading. For things that stay, own the
+  data.
+- `Cow` where most values stay as they are.
+- `Rc` for several owners in one thread, `Arc` for several threads.
+- `Cell` for small values, `RefCell` for the rest, and a borrow of it only for a moment.
+- `RefCell` does not cross to other threads. There you take a lock such as `Mutex`.
+
+## 5. Your turn
+
+Seven tasks in [`code/src/lib.rs`](code/src/lib.rs): the longer of two texts, a `Cow`, a number that has to fit, a log behind a
+`&self`, a chain of boxes, words that outlive their reader, and a house with one price.
 
 ```bash
 cargo test -p ownership-deep -- --ignored
 ```
 
-Stuck? There are [hints](hints.en.md). Then: [self-check](self-check.en.md).
+Stuck? There are [hints](hints.en.md); open one at a time.
+
+## 6. Check yourself
+
+[Self-check](self-check.en.md).
+
+## 7. Go deeper
+
+- **`Box<T>`** is one owner of a value on the heap. You need it when a type contains itself, as in task 5: without the box the compiler could
+  not tell how big it is (E0072).
+- **`as` cuts silently.** `256_i64 as u8` is 0. `u8::try_from(256_i64)` gives an error instead. For your own types you implement `TryFrom`, or
+  `From` if it always works.
+- **`'static`** means "there until the program ends", like a text that stands in quotation marks in the code.
+- **Rings.** Two values that hold each other through `Rc` are never freed. `Weak` is an `Rc` that does not count as an owner.
+- **`Pin`** promises that a value is not moved in memory any more. You need it when you write futures by hand, and otherwise hardly ever.

@@ -7,6 +7,8 @@
     reason = "a `todo!()` body does not read its arguments"
 )]
 
+pub mod meterbook;
+
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -131,6 +133,16 @@ pub async fn get_note(
     State(pool): State<SqlitePool>,
     Path(id): Path<i64>,
 ) -> Result<Json<Note>, ApiError> {
+    todo!()
+}
+
+/// Exercise 7. Store all `texts` or none of them, each cleaned as in exercise 2, and return how many
+/// there were. One bad text, or an error of the database, leaves the table as it was.
+///
+/// # Errors
+///
+/// [`ApiError::BadLength`] or [`ApiError::Database`].
+pub async fn import_notes(pool: &SqlitePool, texts: &[&str]) -> Result<usize, ApiError> {
     todo!()
 }
 

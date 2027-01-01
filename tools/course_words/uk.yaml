@@ -164,7 +164,7 @@ materials:
   range: '{low}–{high} хв'
   up_to: 'до {high} хв'
   time_read: 'Читання: {time}'
-  time_practise: 'Практика: {time}'
+  time_practise: 'Практика (наша оцінка): {time}'
   time_optional: 'За бажанням: {time}'
 quiz:
   quiz: Тест

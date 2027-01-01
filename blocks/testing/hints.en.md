@@ -1,4 +1,4 @@
-# Hints: testing and tooling
+# Hints: testing
 
 Try first. Open one hint, go back to the code, and open the next one only when you are stuck again. The tests of an
 exercise are its exact rules: read them.

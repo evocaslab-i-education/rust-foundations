@@ -1,189 +1,341 @@
-# Екосистема
+# Екосистема: що вже зробили інші
 
-> **Спочатку потрібно:** [Обробка помилок](../errors/uk.md), [Трейти й типи](../traits/uk.md).
+> **Спочатку потрібно:** [Ідіоми та безпека типів](../idioms/uk.md).
 
-Мова навмисно невелика. Багато щоденної роботи виконують стандартна бібліотека та крейти (crates) з
-[crates.io](https://crates.io). Цей блок знайомить з інструментами, потрібними більшості програм: макроси,
-колекції, формати даних, дати, розбір тексту, випадковість і хешування, журналювання, командний рядок і
-конфігурація. Приклади лежать у [`code/src/main.rs`](code/src/main.rs).
+Комусь потрібні ваші показники в електронній таблиці, комусь у JSON, а хтось третій питає, скільки витрачено *за день*. Усе це
+можна написати самому: аргументи, довідку, JSON, календар із високосними роками. Але інші це вже зробили, і краще, ніж вийде за
+один вечір.
+
+**Коротко:** *крейт* — це бібліотека, про яку хтось дбає. Ви описуєте типами, чого хочете, а роботу робить крейт. Та відтепер його код —
+частина вашої програми, тож вибирайте уважно.
+
+**Нове тут:** як вибрати крейт, `clap` для командного рядка, `jiff` для календаря, `serde_json`, необов'язкові можливості крейта.
+
+## 1. Запустіть
 
 ```bash
-cargo run -p ecosystem
-cargo run -p ecosystem -- greet Ada --times 2
-cargo test -p ecosystem
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt --from 2026-03-15 --format json
+cargo run -p ecosystem -- --help
 ```
 
-## Як обирати крейт
+Перша команда закінчується такими рядками (наприкінці березня лічильник замінили, тож скільки тоді витрачено, не знає ніхто):
 
-Залежність — це код, який ви тепер супроводжуєте. Перш ніж її додати, перевірте, коли вийшов останній реліз, хто
-нею користується, скільки залежностей вона тягне за собою (`cargo tree`), яка в неї ліцензія та документація на
-[docs.rs](https://docs.rs).
-
-`cargo add serde --features derive` записує залежність у `Cargo.toml`. Можливості (features) Cargo вмикають
-необов'язкові частини. `default-features = false` вимикає те, що крейт вмикає сам, тож компілюється лише
-потрібне. Для програм комітьте `Cargo.lock`: він фіксує точні версії, тому інша машина збере те саме.
-
-## `macro_rules!`
-
-Макрос зіставляє токени й породжує код ще до перевірки типів. Тому він може приймати будь-яку кількість
-аргументів, чого функція не вміє.
-
-```rust
-macro_rules! max_of {
-    ($only:expr) => { $only };
-    ($first:expr, $($rest:expr),+ $(,)?) => {{
-        let first = $first;
-        let rest = max_of!($($rest),+);
-        if first > rest { first } else { rest }
-    }};
-}
+```text
+15 Mar, 14 days: 2.6 a day
+29 Mar, 14 days: unknown
+12 Apr, 14 days: 2.4 a day
 ```
 
-- `$name:expr` захоплює вираз; інші види: `ident`, `ty`, `pat`, `tt`.
-- `$(...),+` повторює один раз або більше, `*` означає нуль або більше.
-- Перш ніж використати аргумент двічі, зв'яжіть його через `let`: макрос копіює вираз, тож `$x`, записаний
-  двічі, виконається двічі.
+Прочитайте й довідку. Її ніхто не писав руками.
 
-Спершу пробуйте функцію або узагальнення (generic). Макрос потрібен для того, що ними не виразити.
+## 2. Передбачте
 
-## Колекції
+Що програма відповість на кожну з цих команд? І вгадайте, хто помітить помилку: ваш код чи якийсь крейт?
 
-| Тип | Для чого |
-| --- | --- |
-| `Vec<T>` | список по порядку; вибір за замовчуванням |
-| `VecDeque<T>` | черга, додавання й видалення з обох кінців |
-| `HashMap<K, V>`, `HashSet<T>` | швидкий пошук за ключем; порядок обходу не визначений |
-| `BTreeMap<K, V>`, `BTreeSet<T>` | ключі завжди відсортовані |
-
-API `entry` шукає ключ один раз і дає змогу вставити або оновити значення:
-
-```rust
-*counts.entry(letter).or_insert(0) += 1;
+```bash
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt --form json
+cargo run -p ecosystem -- blocks/ecosystem/code/data/readings.txt --from 2026-02-30
+cargo run -p ecosystem -- no-such-file.txt
 ```
 
-Пастка: не покладайтеся на порядок `HashMap`. Він відрізняється між запусками. Беріть `BTreeMap` або сортуйте.
+<details>
+<summary>Відповіді</summary>
 
-## Дані з serde
+```text
+error: unexpected argument '--form' found
 
-`serde` описує, як тип перетворюється на дані й назад; читає й записує крейт формату (`serde_json`, `toml`).
-
-```rust
-#[derive(Serialize, Deserialize)]
-struct Task {
-    title: String,
-    #[serde(default)]
-    priority: Priority,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    note: Option<String>,
-}
+  tip: a similar argument exists: '--from'
 ```
 
-- `default` заповнює відсутнє поле. `rename_all = "lowercase"` змінює написання в даних.
-- Невідомі ключі за замовчуванням ігноруються. Для файлів конфігурації додайте
-  `#[serde(deny_unknown_fields)]`, щоб одрук був помилкою, а не мовчки проігнорованим налаштуванням.
-- Десеріалізуйте на межі програми у власні типи, а далі працюйте з ними.
-
-## Дати й час
-
-Щоб виміряти тривалість, беріть `std::time::Instant`: він ніколи не йде назад. `SystemTime` — це системний
-годинник (wall clock), який може стрибати, коли машина його коригує.
-
-Для календаря потрібна бібліотека. У цьому блоці це [jiff](https://docs.rs/jiff):
-
-```rust
-let start: jiff::civil::Date = "2024-02-28".parse()?;
-let next = start.checked_add(jiff::Span::new().try_days(1)?)?; // 2024-02-29
+```text
+error: invalid value '2026-02-30' for '--from <FROM>': parsed date is not valid: parameter 'day' for `2026-02` is invalid, must be in range `1..=28`
 ```
 
-`Date` — календарний день без часового поясу. `Timestamp` — одна мить на осі часу. `Zoned` — мить у конкретному
-часовому поясі. Зберігайте миті в UTC, а в пояс переводьте під час показу. У цьому репозиторії типові можливості jiff
-вимкнені, тому база часових поясів не вбудовується; додайте її, якщо потрібні пояси.
-
-## Розбір тексту
-
-`str` уміє багато: `split_whitespace`, `split_once`, `lines`, `trim`, `strip_prefix`, а також `parse::<T>()` для
-кожного типу, що реалізує `FromStr`.
-
-```rust
-fn parse_point(text: &str) -> Option<(i32, i32)> {
-    let (x, y) = text.split_once(',')?;
-    Some((x.trim().parse().ok()?, y.trim().parse().ok()?))
-}
+```text
+error: cannot read the file: No such file or directory (os error 2)
 ```
 
-`?` виходить із функції на першій невдачі. Ніколи не робіть `unwrap` на зовнішніх даних: погане введення — це
-норма, а не помилка програми. Для чисел із введення беріть `checked_mul` і `checked_add`. Для граматик, складніших
-за кілька поділів, є бібліотеки розбору, як-от `nom` чи `winnow`.
+Перше — робота `clap`. У другому два крейти працюють разом: `clap` просить `jiff` прочитати день. І лише третє повідомлення ваше.
 
-## Випадковість і хешування
+</details>
 
-`rand::rng()` дає генератор цього потоку; початкове зерно (seed) він отримує від операційної системи.
+## 3. Зберіть
 
-```rust
-use rand::RngExt;
-let die = rand::rng().random_range(1..=6);
+### Крок 1: виберіть крейт
+
+Шукайте на [crates.io](https://crates.io), а перш ніж щось додати, гляньте на п'ять речей:
+
+1. Чи він вам потрібен? Двадцять власних рядків часто кращі за чужу бібліотеку.
+2. Коли був останній випуск і чи відповідає хтось на запитання?
+3. Хто ним користується?
+4. Чи добрі його сторінки на [docs.rs](https://docs.rs)?
+5. Що він тягне за собою і чи можна вам його брати (ліцензія)?
+
+П'яте легко недооцінити. Це показує `cargo tree`: `serde_json` — це 5 крейтів разом із ним самим, `clap` із `derive` — 17. Усі вони
+компілюються, і всі працюють із правами вашої програми.
+
+У вашому `meterbook`:
+
+```bash
+cargo add clap@4.6.10 --features derive
+cargo add jiff@1.1.1 --features serde
+cargo add serde@1.0.230 --features derive
+cargo add serde_json@1.0.157
 ```
 
-`StdRng::seed_from_u64(7)` дає ту саму послідовність для того самого зерна (seed): добре для тестів та ігор із
-повтором, неприпустимо для секретів. `rand` не обіцяє тієї самої послідовності в пізнішій версії.
+`jiff` у вас уже є, тепер він отримує ще одну *можливість* (feature). Це частина крейта, яка компілюється, лише коли хтось про неї
+попросить.
 
-Криптографічний хеш, як-от SHA-256 (крейт `sha2`), перетворює дані на відбиток сталого розміру: зміните один байт —
-і відбиток стане зовсім іншим. Він **не** приховує секрет і **не** годиться для паролів: він швидкий, тож
-зловмисник може перебирати мільярди варіантів. Беріть повільний хеш паролів із сіллю, наприклад Argon2 (крейт
-`argon2`). Щоб довести, що повідомлення надіслав той, хто знає спільний ключ, є HMAC (крейт `hmac`). Власну
-криптографію не пишіть.
+### Крок 2: командний рядок як тип
 
-## Журналювання і трасування
+Експорт стає окремою програмою поруч із першою: файл `src/bin/export.rs`. Тепер у пакеті дві програми, тож скажіть Cargo, котру з них
+означає `cargo run`. У `Cargo.toml`, під `[package]`:
 
-`println!` не можна фільтрувати чи шукати. Крейт [`tracing`](https://docs.rs/tracing) записує події з рівнем
-(`error`, `warn`, `info`, `debug`, `trace`) та іменованими полями:
-
-```rust
-tracing::info!(order_id = 7, "order received");
+```toml
+default-run = "meterbook"
 ```
 
-Код лише породжує події. Куди вони потраплять, вирішує програма, один раз на старті встановлюючи підписника
-(subscriber), наприклад `tracing_subscriber::fmt().init()`. Бібліотека цього робити не повинна. З можливістю
-`env-filter` крейта `tracing-subscriber` рівень можна задати змінною `RUST_LOG`. Проміжок (span,
-`tracing::info_span!`) об'єднує події однієї роботи, наприклад одного запиту. Ніколи не записуйте в журнал паролі,
-токени чи персональні дані.
-
-## Командний рядок і конфігурація
-
-[`clap`](https://docs.rs/clap) будує командний рядок із типів. Документаційні коментарі стають текстом `--help`, а
-на хибне введення ви отримаєте зрозуміле повідомлення.
+`export.rs` починається з того, що може набрати користувач:
 
 ```rust
-#[derive(Parser)]
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{Parser, ValueEnum};
+use meterbook::{Kind, Reading, describe, load};
+use jiff::civil::Date;
+use serde::Serialize;
+
+/// Export the readings of a meter, one entry for each period between two readings.
+#[derive(Debug, Parser)]
 struct Cli {
-    #[command(subcommand)]
-    command: Option<Command>,
+    /// The file with the readings
+    file: PathBuf,
+    /// Leave out periods that begin before this day, for example 2026-03-01
+    #[arg(long)]
+    from: Option<Date>,
+    /// How to write the result
+    #[arg(long, value_enum, default_value_t = Format::Text)]
+    format: Format,
 }
 
-#[derive(Subcommand)]
-enum Command {
-    /// Greet a person.
-    Greet { name: String, #[arg(long, default_value_t = 1)] times: u8 },
+#[derive(Debug, Clone, Copy, PartialEq, ValueEnum)]
+enum Format {
+    /// Lines for people
+    Text,
+    /// For other programs
+    Json,
+    /// For a spreadsheet
+    Csv,
 }
 ```
 
-`Cli::parse()` читає справжні аргументи; `Cli::try_parse_from([...])` приймає список — так роблять тести.
+- **Вирішують типи.** `PathBuf` треба вказати, `Option<Date>` можна пропустити. `Date` приймає лише дні, які справді є. Enum із
+  `ValueEnum` приймає лише власні назви.
+- `#[arg(long)]` робить із поля `from` параметр `--from`. Без нього поле впізнають за місцем, як-от `file`.
+- **Коментарі з `///` стають довідкою.** Тепер їх читають і користувачі.
 
-Налаштування зазвичай складаються з шарів, і пізніший перемагає: типові значення в коді, потім файл (часто TOML),
-потім змінні середовища, потім прапорці командного рядка. Завантажте їх один раз на старті, перевірте і, якщо щось
-не так, зупиніться зі зрозумілим повідомленням. Секретам не місце у файлі, який комітиться в git.
+Усе це ви вже писали вручну, і було корисно побачити, як воно влаштоване. Але на третьому параметрі це перестає тішити.
 
-> Облаштовуючи кухню, ви не намотуєте дріт, щоб зробити власний тостер: ви обираєте перевірену техніку зі зрозумілою
-> інструкцією й дивитеся, скільки місця вона займе — так само обирають крейт на crates.io і перевіряють `cargo tree`.
-> А шарова конфігурація працює як термостат у кімнаті: заводські 20 °C, потім ваш розклад на 21 °C, а поворот ручки
-> вручну перекриває обидва. Де порівняння не працює: вимкнений прилад просто стоїть у шафі, а кожен доданий крейт — це
-> чужий код, який виконується під час збірки чи роботи програми, тому його треба тримати під контролем.
+### Крок 3: порахуйте дні
 
-## Вправи
+Бібліотека має впустити нову програму: у `lib.rs` зробіть публічними (`pub`) `Kind`, `Reading` з усіма трьома полями й `load`.
 
-Розв'яжіть сім функцій у [`code/src/lib.rs`](code/src/lib.rs): підрахунок слів, розбір тривалості, фільтрацію
-JSON, арифметику дат, шарову конфігурацію, текст SHA-256 і випадковий жереб. Потім запустіть:
+```rust
+/// What was used between two readings.
+#[derive(Debug, PartialEq, Serialize)]
+struct Period {
+    from: Date,
+    to: Date,
+    days: i32,
+    /// `None` when the meter was changed or went down: then nobody knows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    units: Option<u32>,
+}
+
+impl Period {
+    fn between(previous: &Reading, next: &Reading) -> Result<Period, jiff::Error> {
+        let from: Date = previous.day.to_string().parse()?;
+        let to: Date = next.day.to_string().parse()?;
+        let units = match next.kind {
+            Kind::NewMeter => None,
+            Kind::Ordinary => next.value.checked_sub(previous.value),
+        };
+        Ok(Period {
+            from,
+            to,
+            days: from.until(to)?.get_days(),
+            units,
+        })
+    }
+
+    /// The average, if there is one: not for a new meter, and not for two readings of one day.
+    fn per_day(&self) -> Option<f64> {
+        self.units
+            .filter(|_| self.days > 0)
+            .map(|units| f64::from(units) / f64::from(self.days))
+    }
+}
+```
+
+Скільки днів між 15 лютого й 1 березня? 14, а у високосному році 15. `until` це знає. Календар здається простим, але таким не є:
+ніколи не рахуйте, ніби «у місяці 30 днів».
+
+`Date` — це день у календарі, часового поясу в нього немає. Якщо потрібна мить («коли прийшов запит?»), беріть `jiff::Timestamp`,
+зберігайте його, а часовий пояс вибирайте, лише коли показуєте.
+
+```rust
+fn periods(readings: &[Reading], from: Option<Date>) -> Result<Vec<Period>, jiff::Error> {
+    let mut periods = readings
+        .windows(2)
+        .map(|pair| Period::between(&pair[0], &pair[1]))
+        .collect::<Result<Vec<_>, _>>()?;
+    if let Some(first) = from {
+        periods.retain(|period| period.from >= first);
+    }
+    Ok(periods)
+}
+```
+
+`from` можна порівнювати через `>=`, бо `jiff` реалізував `PartialOrd` для `Date`. `retain` лишає ті елементи, для яких замикання каже
+`true`.
+
+### Крок 4: три форми
+
+```rust
+fn write_text(periods: &[Period]) -> String {
+    periods
+        .iter()
+        .map(|period| {
+            let from = period.from.strftime("%d %b");
+            let days = period.days;
+            match period.per_day() {
+                Some(units) => format!("{from}, {days} days: {units:.1} a day\n"),
+                None => format!("{from}, {days} days: unknown\n"),
+            }
+        })
+        .collect()
+}
+
+fn write_csv(periods: &[Period]) -> String {
+    let mut lines = vec!["from,to,days,units".to_string()];
+    for period in periods {
+        let units = period
+            .units
+            .map_or(String::new(), |units| units.to_string());
+        lines.push(format!(
+            "{},{},{},{units}",
+            period.from, period.to, period.days
+        ));
+    }
+    lines.join("\n") + "\n"
+}
+```
+
+Для JSON писати майже нічого. `#[derive(Serialize)]` із `serde` розповідає, з чого складається `Period`, а `serde_json` робить із цього
+текст. Навіть дати записуються самі, завдяки можливості
+`serde` крейта `jiff`. `skip_serializing_if` пропускає поле, у якому нічого немає.
+
+CSV тут написано вручну, і це нормально, доки в ньому лише числа й дні. Щойно може трапитися текст із комою чи лапками, беріть
+крейт `csv`.
+
+```rust
+fn run(cli: &Cli) -> Result<String, String> {
+    let readings = load(&cli.file.to_string_lossy()).map_err(|error| describe(&error))?;
+    let periods = periods(&readings, cli.from).map_err(|error| error.to_string())?;
+    match cli.format {
+        Format::Text => Ok(write_text(&periods)),
+        Format::Csv => Ok(write_csv(&periods)),
+        Format::Json => serde_json::to_string_pretty(&periods)
+            .map(|json| json + "\n")
+            .map_err(|error| error.to_string()),
+    }
+}
+
+fn main() -> ExitCode {
+    match run(&Cli::parse()) {
+        Ok(text) => {
+            print!("{text}");
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprintln!("error: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+```
+
+`Cli::parse()` читає аргументи. Якщо вони хибні або хтось просить `--help`, він сам друкує текст і завершує програму. У тесті
+`Cli::try_parse_from([...])` дає натомість `Result`.
+
+```bash
+cargo run --bin export -- readings.txt --format csv
+```
+
+> Тостер на кухню ви не майструєте, а купуєте: дивитеся, хто його зробив, читаєте інструкцію, міряєте полицю. Де порівняння не
+> працює: тостер, яким не користуються, просто стоїть. А кожен крейт у програмі компілюється, працює з усіма вашими правами, і
+> його треба оновлювати.
+
+## 4. Зламайте
+
+**Заберіть можливість.** У `Cargo.toml` приберіть `serde` з можливостей `jiff`:
+
+```text
+error[E0277]: the trait bound `jiff::civil::Date: serde::Serialize` is not satisfied
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+```
+
+Цю помилку ви бачитимете часто, і вона не означає, що ваш код хибний. Компілятор навіть підказує, що шукати.
+
+**Попросіть короткі назви.** Напишіть `#[arg(short, long)]` і для `from`, і для `format`. Усе компілюється, а потім:
+
+```text
+Command ecosystem: Short option names must be unique for each argument, but '-f' is in use by both 'from' and 'format'
+```
+
+Деякі помилки крейт знаходить лише тоді, коли програма працює. Тому є такий маленький тест, і він потрібен кожній програмі з
+`clap` (разом із `use clap::CommandFactory;`):
+
+```rust
+#[test]
+fn the_command_line_is_well_formed() {
+    Cli::command().debug_assert();
+}
+```
+
+## Короткі правила
+
+- Спершу спитайте, чи потрібен вам крейт, а тоді, чи про нього дбають.
+- Вмикайте лише ті можливості, якими користуєтеся. Що прийшло разом із ними, покаже `cargo tree`.
+- Додавайте `Cargo.lock` у git, щоб кожна машина збирала ті самі версії.
+- Ніколи не пишіть самі календар, читання JSON чи криптографію.
+- Щоб виміряти, скільки щось триває, беріть `std::time::Instant`: він ніколи не йде назад. Звичайний годинник можуть перевести.
+- У `HashMap` немає порядку. Де порядок важливий, беріть `BTreeMap` або сортуйте.
+- Дані ззовні одразу перетворюйте на власні типи. У налаштуваннях відхиляйте невідомі поля (`deny_unknown_fields`), щоб одруківка була
+  помітна.
+
+## 5. Ваша черга
+
+Сім задач у [`code/src/lib.rs`](code/src/lib.rs): порахувати слова, прочитати тривалість на кшталт `1h30m`, дістати завдання з JSON,
+порахувати дні й місяці різної довжини, скласти налаштування з шарів і навмання вибрати переможців. Для деяких доведеться зазирнути в
+документацію крейта. Це частина задачі.
 
 ```bash
 cargo test -p ecosystem -- --ignored
 ```
+
+Застрягли? Є [підказки](hints.uk.md); відкривайте по одній.
+
+## 6. Перевірте себе
+
+[Самоперевірка](self-check.uk.md).
+
+## 7. Глибше
+
+- Назви з `!`, як-от `println!`, — це *макроси*: вони пишуть код ще до перевірки типів. Власний можна написати через `macro_rules!`.
+  Робіть це, лише коли не впорається функція, наприклад коли аргументів може бути скільки завгодно.
+- `rand::rng()` дає випадкові числа для ігор і розіграшів. Той самий `StdRng::seed_from_u64(7)` завжди дає той самий ряд: для тестів
+  це добре, для таємниць непридатно.
+- Для складних текстів є бібліотеки-парсери, наприклад `winnow`. Для кількох слів досить `split_whitespace` і `split_once`.

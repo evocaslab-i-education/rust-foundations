@@ -4,13 +4,14 @@
 
 The course is moving to one small program that grows, Meterbook (household meter readings):
 [build first](design/build-first.md) has the target map. Today's order is the `standard` path: intro, basics,
-ownership and memory, error handling, a first web service, ownership deeper, traits and types, errors deeper, idioms,
-testing and tooling, ecosystem, concurrency and async, backend, production service, capstone. The `quick-start` path
-stops after the first web service. A block is added to `course.yaml` when its first text lands. Block ids have no
+ownership and memory, error handling, a first web service, traits and types, iterators, ownership deeper,
+traits deeper, errors deeper,
+testing, idioms, ecosystem, tooling, idioms deeper, backend, concurrency and async, who may do what, production service, a container, a release, capstone. The `quick-start` path
+stops after the first web service, `full-service` goes to a released service without the other deep dives, and `no-web` leaves out the server. A block is added to `course.yaml` when its first text lands. Block ids have no
 numbers: the order is the path's.
 
-Built in the new shape: `intro`, `basics`, `ownership`, `errors`, `web-first`. Such a block has, in this order: run it,
-predict, build in shown steps, break it, your turn, check yourself, go deeper. Its hints and self-check are separate
+Built in the new shape: `intro`, `basics`, `ownership`, `ownership-deep`, `errors`, `errors-deep`, `web-first`, `traits`,
+`iterators`, `testing`, `tooling`, `idioms`, `idioms-deep`, `ecosystem`, `backend`, `concurrency`, `auth`, `service`, `container`, `release`, `capstone`. Such a block has, in this order: run it, predict, build in shown steps, break it, your turn, check yourself, go deeper. Its hints and self-check are separate
 pages, `hints.<lang>.md` and `self-check.<lang>.md`, that the text links to.
 
 ## Exercises

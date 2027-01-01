@@ -1,0 +1,106 @@
+format: quiz/1
+questions:
+  - id: lazy-map
+    section: 2
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print? (The compiler gives a warning, but builds it.)", uk: "Що надрукує ця програма? (Компілятор попереджає, але програму збирає.)", ru: "Что напечатает эта программа? (Компилятор предупреждает, но программу собирает.)"}
+    code: |
+      fn main() {
+          let numbers = [1, 2, 3];
+          numbers.iter().map(|number| println!("{number}"));
+          println!("end");
+      }
+    answer: |
+      end
+    traps:
+      - answer: |
+          1
+          2
+          3
+          end
+        why: {en: "`map` only remembers the closure. Nobody asks for the values, so it never runs.", uk: "`map` лише запам'ятовує замикання. Значень ніхто не просить, тож воно не спрацьовує.", ru: "`map` только запоминает замыкание. Значений никто не просит, поэтому оно не срабатывает."}
+    why: {en: "An iterator works only when something pulls values out of it. For printing, write a `for`.", uk: "Ітератор працює лише тоді, коли з нього хтось бере значення. Для друку пишіть `for`.", ru: "Итератор работает, только когда из него кто-то берёт значения. Для печати пишите `for`."}
+  - id: used-up
+    section: 4
+    kind: apply
+    type: line
+    prompt: {en: "This program fails with E0382: `words` was moved. Which line moves it?", uk: "Ця програма не компілюється з E0382: `words` переміщено. Який рядок його переміщує?", ru: "Эта программа не компилируется с ошибкой E0382: `words` перемещено. Какая строка его перемещает?"}
+    code: |
+      fn main() {
+          let words = vec![String::from("a")];
+          for word in words {
+              println!("{word}");
+          }
+          println!("{}", words.len());
+      }
+    choices:
+      - line: 3
+        correct: true
+        why: {en: "Without `&` the loop takes the list itself and uses it up. `for word in &words` borrows.", uk: "Без `&` цикл забирає сам список і витрачає його. `for word in &words` позичає.", ru: "Без `&` цикл забирает сам список и расходует его. `for word in &words` заимствует."}
+      - line: 4
+        why: {en: "`println!` only borrows what it prints.", uk: "`println!` лише позичає те, що друкує.", ru: "`println!` только заимствует то, что печатает."}
+      - line: 6
+        why: {en: "Here the compiler notices it, but `len` moves nothing.", uk: "Тут компілятор це помічає, але `len` нічого не переміщує.", ru: "Здесь компилятор это замечает, но `len` ничего не перемещает."}
+  - id: first-error
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "What does this program print?", uk: "Що надрукує ця програма?", ru: "Что напечатает эта программа?"}
+    code: |
+      fn main() {
+          let numbers: Result<Vec<u32>, String> = ["1", "x", "y"]
+              .iter()
+              .map(|word| {
+                  println!("{word}");
+                  word.parse::<u32>().map_err(|_| word.to_string())
+              })
+              .collect();
+          println!("{numbers:?}");
+      }
+    answer: |
+      1
+      x
+      Err("x")
+    traps:
+      - answer: |
+          1
+          x
+          y
+          Err("x")
+        why: {en: "After the first `Err` the answer is known, so `collect` does not ask for `y`.", uk: "Після першого `Err` відповідь уже відома, тож про `y` `collect` не питає.", ru: "После первого `Err` ответ уже известен, поэтому `y` `collect` не просит."}
+    why: {en: "`collect` into a `Result` stops at the first error and returns it.", uk: "`collect` у `Result` зупиняється на першій помилці й повертає її.", ru: "`collect` в `Result` останавливается на первой ошибке и возвращает её."}
+  - id: equal-maximum
+    section: 5
+    kind: predict
+    type: output
+    prompt: {en: "February and March are equal. What does the program print?", uk: "Лютий і березень однакові. Що надрукує програма?", ru: "Февраль и март одинаковы. Что напечатает программа?"}
+    code: |
+      fn main() {
+          let uses = [("jan", 5), ("feb", 9), ("mar", 9)];
+          if let Some((month, _)) = uses.iter().max_by_key(|(_, units)| *units) {
+              println!("{month}");
+          }
+      }
+    answer: |
+      mar
+    traps:
+      - answer: |
+          feb
+        why: {en: "That is what a loop with `>` would keep. `max_by_key` returns the last of several equal values.", uk: "Так вийшло б у циклі з `>`. `max_by_key` повертає останнє з кількох рівних значень.", ru: "Так вышло бы в цикле с `>`. `max_by_key` возвращает последнее из нескольких равных значений."}
+    why: {en: "Of equal maxima `max_by_key` gives the last one, and `min_by_key` the first of equal minima.", uk: "З рівних найбільших `max_by_key` дає останнє, а `min_by_key` з рівних найменших — перше.", ru: "Из равных наибольших `max_by_key` даёт последнее, а `min_by_key` из равных наименьших — первое."}
+  - id: change-in-place
+    section: 4
+    kind: apply
+    prompt: {en: "Every number in `list` must become one larger, in the same list. Which loop is right?", uk: "Кожне число у `list` має стати на один більшим, у тому самому списку. Який цикл правильний?", ru: "Каждое число в `list` должно стать на один больше, в том же списке. Какой цикл правильный?"}
+    choices:
+      - id: mutable
+        correct: true
+        text: {en: "`for x in &mut list { *x += 1; }`", uk: "`for x in &mut list { *x += 1; }`", ru: "`for x in &mut list { *x += 1; }`"}
+        why: {en: "`x` is a `&mut` to the number inside the list.", uk: "`x` — це `&mut` на число всередині списку.", ru: "`x` — это `&mut` на число внутри списка."}
+      - id: owned
+        text: {en: "`for mut x in list { x += 1; }`", uk: "`for mut x in list { x += 1; }`", ru: "`for mut x in list { x += 1; }`"}
+        why: {en: "It compiles, but changes the values that were taken out; the list is used up.", uk: "Компілюється, але змінює вже вийняті значення; сам список витрачено.", ru: "Компилируется, но меняет уже вынутые значения; сам список израсходован."}
+      - id: shared
+        text: {en: "`for x in &list { *x += 1; }`", uk: "`for x in &list { *x += 1; }`", ru: "`for x in &list { *x += 1; }`"}
+        why: {en: "`&` only lets you read: E0594.", uk: "`&` дозволяє лише читати: E0594.", ru: "`&` позволяет только читать: E0594."}

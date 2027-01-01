@@ -7,6 +7,8 @@
     reason = "a `todo!()` body does not read or consume its arguments"
 )]
 
+pub mod meterbook;
+
 use std::ops::Range;
 
 /// Degrees Celsius as degrees Fahrenheit, rounded towards zero. This one is solved: it shows a

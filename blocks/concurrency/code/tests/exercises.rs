@@ -1,33 +1,69 @@
 //! Tests of the exercises. They are ignored until you solve them: `cargo test -p concurrency -- --ignored`.
 
-use std::sync::Arc;
-use std::thread;
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
+use std::thread::{self, ThreadId};
 use std::time::Duration;
 
-use concurrency::{HitCounter, collect_until, parallel_squares, parallel_sum, run_jobs, within};
+use concurrency::{HitCounter, collect_until, parallel_map, parallel_sum, run_jobs, within};
 use tokio::sync::mpsc;
 use tokio::time::{Instant, sleep};
 use tokio_util::sync::CancellationToken;
+
+/// Remembers which threads did the work.
+#[derive(Default)]
+struct Threads(Mutex<HashSet<ThreadId>>);
+
+impl Threads {
+    fn note(&self) {
+        self.0.lock().unwrap().insert(thread::current().id());
+    }
+
+    fn check(&self, most: usize) {
+        let seen = self.0.lock().unwrap();
+        assert!(
+            !seen.contains(&thread::current().id()),
+            "the work belongs into threads of its own"
+        );
+        assert!(
+            (2..=most).contains(&seen.len()),
+            "{} threads worked, expected 2 to {most}",
+            seen.len()
+        );
+    }
+}
 
 #[test]
 #[ignore = "exercise"]
 fn exercise_1_parallel_sum() {
     let values: Vec<u64> = (1..=1000).collect();
-    assert_eq!(parallel_sum(&values, 1), 500_500);
-    assert_eq!(parallel_sum(&values, 7), 500_500);
-    assert_eq!(parallel_sum(&[5], 8), 5);
-    assert_eq!(parallel_sum(&[], 4), 0);
+    let threads = Threads::default();
+    let cost = |value| {
+        threads.note();
+        value * 2
+    };
+    assert_eq!(parallel_sum(&values, 7, cost), 1_001_000);
+    threads.check(7);
+    assert_eq!(parallel_sum(&values, 1, |value| value), 500_500);
+    assert_eq!(parallel_sum(&[5], 8, |value| value), 5);
+    assert_eq!(parallel_sum(&[], 4, |value| value), 0);
 }
 
 #[test]
 #[ignore = "exercise"]
-fn exercise_2_parallel_squares() {
+fn exercise_2_parallel_map() {
     let values: Vec<u64> = (0..100).collect();
     let expected: Vec<u64> = values.iter().map(|v| v * v).collect();
-    assert_eq!(parallel_squares(&values, 4), expected);
-    assert_eq!(parallel_squares(&values, 1), expected);
-    assert_eq!(parallel_squares(&[3], 16), [9]);
-    assert_eq!(parallel_squares(&[], 2), Vec::<u64>::new());
+    let threads = Threads::default();
+    let work = |value| {
+        threads.note();
+        value * value
+    };
+    assert_eq!(parallel_map(&values, 4, work), expected);
+    threads.check(4);
+    assert_eq!(parallel_map(&values, 1, |value| value * value), expected);
+    assert_eq!(parallel_map(&[3], 16, |value| value + 1), [4]);
+    assert_eq!(parallel_map(&[], 2, |value| value), Vec::<u64>::new());
 }
 
 #[test]

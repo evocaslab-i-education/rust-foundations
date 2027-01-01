@@ -1,0 +1,27 @@
+[package]
+name = "container"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+serde = { version = "1.0.230", features = ["derive"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "runtime-tokio", "sqlite"] }
+tokio = { version = "1.54.2", default-features = false, features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "time"] }
+tokio-util = { version = "0.7.20", default-features = false }
+tower-http = { version = "0.7.0", default-features = false, features = ["timeout"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["env-filter", "fmt", "json", "std"] }
+
+[dev-dependencies]
+tokio = { version = "1.54.2", default-features = false, features = ["test-util"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+
+[[bin]]
+name = "container"
+path = "src/main.rs"
+
+[lints]
+workspace = true

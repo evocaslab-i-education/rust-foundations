@@ -3,7 +3,8 @@
 //! Check your work with `cargo test -p concurrency -- --ignored`.
 #![allow(
     unused_variables,
-    reason = "a `todo!()` body does not read its arguments"
+    clippy::missing_panics_doc,
+    reason = "a `todo!()` body does not read its arguments, and passing on a panic of a thread is fine here"
 )]
 
 use std::collections::HashMap;
@@ -13,17 +14,16 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
-/// Exercise 1. The sum of `values`, computed by up to `parts` scoped threads, each summing its own
-/// part of the slice. `parts` is at least 1.
-#[must_use]
-pub fn parallel_sum(values: &[u64], parts: usize) -> u64 {
+/// Exercise 1. The sum of `cost(value)` over all `values`. The slice is cut into up to `parts` parts,
+/// and each part is computed in a scoped thread of its own. `parts` is at least 1.
+pub fn parallel_sum(values: &[u64], parts: usize, cost: impl Fn(u64) -> u64 + Sync) -> u64 {
     todo!()
 }
 
-/// Exercise 2. The squares of `values`, in the same order as `values`, computed by `workers`
-/// threads that send their results through a `std::sync::mpsc` channel. `workers` is at least 1.
-#[must_use]
-pub fn parallel_squares(values: &[u64], workers: usize) -> Vec<u64> {
+/// Exercise 2. `work(value)` for each of the `values`, in the same order as `values`, computed by up to
+/// `workers` threads that send their results through a `std::sync::mpsc` channel. `workers` is at
+/// least 1.
+pub fn parallel_map(values: &[u64], workers: usize, work: impl Fn(u64) -> u64 + Sync) -> Vec<u64> {
     todo!()
 }
 

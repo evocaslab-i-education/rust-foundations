@@ -1,6 +1,0 @@
-# Everything stays out of the build, except what is listed with `!`.
-*
-!Cargo.toml
-!Cargo.lock
-!blocks
-blocks/**/*.md

@@ -1,0 +1,26 @@
+format: pictures/1
+pictures:
+  - id: shape
+    words:
+      en: >-
+        The words of the user go to parse, which makes a request or refuses. The request goes to apply, where the rules are.
+        Apply works on the data that load has read, and after it save writes them back to the file. The user gets the answer.
+      uk: >-
+        Слова користувача йдуть до parse, а вона створює запит або відмовляє. Запит іде до apply, де живуть правила. Вона працює
+        з даними, які прочитала load, а після неї save записує їх назад у файл. Користувач отримує відповідь.
+      ru: >-
+        Слова пользователя идут к parse, а она создаёт запрос или отказывает. Запрос идёт к apply, где живут правила.
+        Она работает с данными, которые прочитала load, а после неё save записывает их обратно в файл. Пользователь
+        получает ответ.
+    elements:
+      - {id: words, shape: terminal, name: {en: "words", uk: "слова", ru: "слова"}}
+      - {id: parse, shape: step, name: {en: "parse:\nchecks input", uk: "parse:\nперевіряє", ru: "parse:\nпроверяет"}}
+      - {id: apply, shape: step, name: {en: "apply:\nthe rules", uk: "apply:\nправила", ru: "apply:\nправила"}}
+      - {id: file, shape: state, name: {en: "file", uk: "файл", ru: "файл"}}
+      - {id: answer, shape: terminal, name: {en: "answer", uk: "відповідь", ru: "ответ"}}
+    relations:
+      - {from: words, to: parse}
+      - {from: parse, to: apply, label: {en: "Request", uk: "Request", ru: "Request"}}
+      - {from: file, to: apply, label: {en: "load", uk: "load", ru: "load"}}
+      - {from: apply, to: file, label: {en: "save", uk: "save", ru: "save"}}
+      - {from: apply, to: answer}

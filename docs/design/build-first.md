@@ -1,11 +1,11 @@
 # Build first: a new structure for the course
 
-Status: agreed direction, 2026-12-24. Slice 1 (`intro`, `basics`, `ownership`, `ownership-deep`) is built; the rest is
-not. [design.md](../design.md) says what the course is today.
+Status: agreed direction, 2026-12-24. All blocks of the map are built except `api-contract`; what changed on the way is
+under [Changes while building](#changes-while-building). [design.md](../design.md) says what the course is today.
 
 ## Decision
 
-The course follows **one small program that grows**, in eleven core blocks. Every core block starts from something that
+The course follows **one small program that grows**, in fourteen core blocks. Every core block starts from something that
 runs and ends with something that runs. A learner has a useful program after block 1 and a web service after block 5.
 Deeper topics are separate optional blocks, and each one names the moment in the project that makes it useful.
 
@@ -121,42 +121,54 @@ the first learners.
 | 3 | `ownership` | `add` puts a reading into the file; the report shows it | move, borrow, `&mut`, slices, when to clone | `basics` | 5 |
 | 4 | `errors` | a damaged file gives the line number, the reason and exit code 2 | `Result`, `?`, an error enum | `ownership` | 4 |
 | 5 | `web-first` (new) | a server on localhost: send a reading with `curl`, get the report as JSON | routes, JSON, shared state, status codes; `async` as a recipe | `errors` | 4 |
-| 6 | `testing` | the same command line over a tested library; a broken rule fails a test | library and binary, unit, table and integration tests, a fake clock | `errors` | 4 |
+| 6 | `testing` | the same command line over a tested library; a broken rule fails a test | library and binary, unit, table and integration tests, a fake clock | `iterators` | 4 |
 | 7 | `traits` | the report shows costs, with a flat or a day and night price | traits, generics, derive, a first `dyn` | `errors` | 5 |
-| 8 | `idioms` | a meter id cannot be used as a reading, and bad input stops at the edge | newtypes, parsing into types, states as enums | `traits` | 4 |
+| 7a | `iterators` (new, added 2026-12-26) | units by month, the months with the most | closures, `map`, `filter_map`, `collect`, `BTreeMap` with `entry` | `traits` | 4 |
+| 8 | `idioms` | a meter id cannot be used as a reading, and bad input stops at the edge | newtypes, parsing into types, states as enums | `testing` | 4 |
+| 8a | `ecosystem` | the same report as text or JSON, for a chosen period, with a help text | choosing a crate, dates, `serde`, `clap` | `idioms` | 4 |
 | 9 | `backend` | the server keeps its data in SQLite; the same reading sent twice is stored once | SQL with bound values, migrations, transactions, one error type for the API | `web-first`, `testing`, `idioms` | 6 |
-| 10 | `service` | the server starts from checked settings, logs each request, reports its health, limits input and stops cleanly | configuration, logs, health, limits, shutdown | `backend` | 6 |
-| 11 | `capstone` | the learner's own program | choosing a small scope, review | `testing`, `idioms` | 12 |
+| 9a | `concurrency` | many meters are asked at once, with a limit, and the work can be stopped | threads, channels, locks, tasks, cancellation | `iterators`, `web-first` | 5 |
+| 10 | `service` | the server starts from checked settings, logs each request, reports its health, limits input and stops cleanly | configuration, logs, health, limits, shutdown | `backend`, `concurrency` | 6 |
+| 11 | `capstone` | the learner's own program | choosing a small scope, review | `ecosystem`, `idioms` | 12 |
 
-Together about 56 hours: 19 to the first web service, 44 to the finished service, 12 for the own project.
+Together about 69 hours by the same guess: 19 to the first web service, 12 for the own project.
 
 ### Optional
 
 | Block | Contents | Open it when | Needed by | Requires | Hours |
 | --- | --- | --- | --- | --- | --- |
 | `ownership-deep` (new, split) | lifetimes in structs, `Box`, `Rc`, `Arc`, cells, `Cow`, `Pin` | a list must hold different price rules, or a struct should keep a borrowed text | `traits` | `ownership` | 4 |
-| `ecosystem` | choosing a crate, collections, dates, parsing, hashing, macros | a price depends on the date | `traits` | `errors` | 4 |
-| `cli` (new, split) | `clap`, help text, settings in layers | the third command makes hand-written argument parsing painful | `testing` | `errors` | 3 |
-| `tooling` (new, split) | workspaces, features, nextest, dependency checks, property test libraries | the project gets its first larger dependencies | `backend` | `testing` | 3 |
+| `tooling` (new, split) | workspaces, features, nextest, dependency checks, property test libraries | the project gets its first larger dependencies | `capstone` | `testing` | 3 |
 | `errors-deep` (new, split) | cause chains, `thiserror`, `anyhow` | a storage error must keep its cause for the log and hide it from the client | `backend` | `errors`, `traits` | 2 |
 | `traits-deep` (new, split) | `Sized`, dyn compatibility, `PhantomData`, operator traits | the compiler refuses a `dyn` price rule | `idioms` | `traits` | 3 |
 | `idioms-deep` (new, split) | typestate, builder, sealed traits, `mem::take`, `impl Trait` | other people will call your library | `capstone` | `idioms` | 3 |
-| `concurrency` | threads, channels, locks, tasks, cancellation | the service gets a background job, or a request blocks the others | `service` | `traits` | 5 |
-| `api-contract` (new) | error codes and request ids, paging, API versions, OpenAPI, gRPC in short | a second program calls your API | `backend` | `backend` | 3 |
+| `api-contract` (not written) | error codes and request ids, paging, API versions, OpenAPI, gRPC in short | a second program calls your API | `backend` | `backend` | 3 |
 | `auth` (new) | device keys, storing only a digest, passwords, sessions, what to log | someone else can reach the server | `service` | `backend` | 4 |
 | `container` (new, split) | image in two stages, small runtime, non-root user, health command | the service must run on another machine | `service` | `service` | 3 |
 | `release` (new) | checks in CI, a migration that old and new versions survive, backup and restore, going back | real data must survive an update | `service` | `service` | 3 |
 
 `auth` uses two facts about hashing and repeats them, so it does not require `ecosystem`.
 
+### Changes while building
+
+Decided on 2026-12-27, after the blocks were written:
+
+- **`concurrency` is core.** `service` stops cleanly with tasks, `select!` and a cancellation token. As an optional block it
+  would leave `service` with three recipes that nobody explained, and a core block may not require an optional one.
+- **`ecosystem` is core and contains what `cli` was meant to teach.** The learner's own project uses `serde`, `thiserror`
+  and a command line with help. A separate `cli` block would repeat it, and `service` does not need one: it reads its
+  settings from environment variables.
+- **`api-contract` is not written.** Nothing in the course calls the API as a second program yet. Write it when
+  something does.
+
 ### Paths
 
 | Path | Blocks | Hours |
 | --- | --- | --- |
 | `quick-start` | `intro`, `basics`, `ownership`, `errors`, `web-first` | 19 |
-| `standard` (id kept) | the eleven core blocks | 56 |
-| `full-service` | core 1 to 9, `concurrency`, `service`, `auth`, `container`, `release`, `capstone` | 71 |
-| `no-web` | `intro`, `basics`, `ownership`, `errors`, `testing`, `traits`, `idioms`, `cli`, `ecosystem`, `capstone` | 47 |
+| `standard` (id kept) | the core blocks and the optional ones, each where it becomes useful | not summed |
+| `full-service` | all core blocks, `auth`, `container`, `release` | 79 |
+| `no-web` | the core blocks without `web-first`, `backend`, `concurrency`, `service` | 48 |
 
 A path may contain optional blocks: listing one makes it part of that route.
 
@@ -190,8 +202,8 @@ The book *Zero To Production In Rust* was not used for this design.
 | `idioms` | keep the id, split, version 2 | newtypes and exhaustive `match` stay; the other patterns to `idioms-deep` |
 | `testing` | keep the id, split, move earlier, version 2 | tools, workspaces and dependency checks to `tooling` |
 | `errors` | keep the id, split, move earlier, version 2 | cause chains and the two crates to `errors-deep` |
-| `ecosystem` | keep the id, becomes optional | command lines and layered settings to `cli`; serde is taught in `web-first`; logging in `service` |
-| `concurrency` | keep the id, becomes optional | takes the "drain tasks at shutdown" exercise from `service`, so the core does not need it |
+| `ecosystem` | keep the id, stays core | takes the command line from the planned `cli`; logging in `service` |
+| `concurrency` | keep the id, stays core | `service` builds on its tasks and cancellation |
 | `backend` | keep the id, split, version 2 | routes and JSON to `web-first`; gRPC to `api-contract`; books become readings |
 | `service` | keep the id, split, version 2 | the image to `container`; tickets become readings |
 | `capstone` | keep the id | "see Production service" becomes optional advice |
@@ -245,7 +257,7 @@ Blocks that come from another course keep their own marks; rule 4 applies to the
 - An optional box has a dashed edge **and** the word "optional", so it does not depend on colour. A dashed line, separate
   from the solid ones, leads to the block that makes it useful.
 - The list, which works without the drawing, says "Optional. Open it when: ..." with a link to that block.
-- The count is split: "core 4 of 11, optional 1". An optional block never holds back the end of a path that does not
+- The count is split: "core 4 of 14, optional 1". An optional block never holds back the end of a path that does not
   list it.
 - The page of a core block gets its "Go deeper" list from the marks, so nobody keeps it by hand. The study pack of a
   block names the same list with the reasons.
@@ -262,14 +274,14 @@ Each slice lands alone, in Ukrainian and English, with the gate green and nothin
 | 1 | `intro`, `basics`, `ownership` in the new shape; `ownership-deep` takes the moved text | see below |
 | 2 | adopt the course tool that knows `importance` and `needed_by`; repair any path order it refuses | the new check passes and the tree is unchanged |
 | 3 | `errors`, `errors-deep`, `web-first`; path `quick-start` | a new learner sends a reading with `curl` in block 5 |
-| 4 | `testing`, `tooling`, `cli`; path order of `standard` changes | the library has tests and two programs could use it |
+| 4 | `testing`, `tooling`; path order of `standard` changes | the library has tests and two programs could use it |
 | 5 | `traits`, `traits-deep`, `idioms`, `idioms-deep`; path `no-web` | `no-web` runs from start to end |
-| 6 | `backend`, `api-contract` | sending the same reading twice is tested |
+| 6 | `backend`, `ecosystem` | sending the same reading twice is tested |
 | 7 | `service`, `concurrency` | settings, limits and shutdown are tested |
 | 8 | `auth`, `container`, `release`, `capstone`; path `full-service` | the image starts and answers its health check |
 
 A block is marked optional in the slice that removes the last core block requiring it, or rule 4 would refuse it:
-`errors-deep` in slice 3, `ownership-deep` in slice 5, `ecosystem` in slice 6, `concurrency` in slice 7 at the latest.
+`errors-deep` in slice 3, `ownership-deep` in slice 5.
 
 Slices 4 and 5 can run at the same time after slice 3. If the first learners need much longer than the guess, stop after
 slice 3 and correct the shape before writing more.

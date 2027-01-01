@@ -3,28 +3,31 @@ pictures:
   - id: dispatch
     words:
       en: >-
-        Ask whether concrete types are known at compile time and stay separate. If yes, use static dispatch with a
-        generic T: Trait or impl Trait: the compiler generates one copy of the code per type (monomorphization), making
-        direct calls that can be inlined, though one Vec<T> holds only one type. If you need mixed types together, use
-        dynamic dispatch with &dyn Trait or Box<dyn Trait>: it stores a pointer to the value plus a pointer to its
-        method table, keeps one copy of the code, and needs a dyn-compatible trait.
+        Start with the question whether each call has one type that is known while compiling. If yes, write a generic
+        function, T: Price: the compiler makes a copy of it for each type and calls the method directly. If no, because
+        several types share a list or the type comes from the input, use dyn Price behind a pointer: there is one copy
+        of the function, and it finds the method in a table while the program runs.
       uk: >-
-        З'ясуйте, чи конкретні типи відомі під час компіляції і можуть жити окремо. Якщо так, беріть статичну
-        диспетчеризацію через T: Trait або impl Trait: компілятор створює копію коду для кожного типу
-        (мономорфізація), виклики прямі й можуть вбудовуватися, але один Vec<T> тримає лише один тип. Якщо потрібна
-        змішана колекція, беріть динамічну диспетчеризацію через &dyn Trait чи Box<dyn Trait>: це вказівник на
-        значення плюс вказівник на таблицю методів, код один, а трейт має бути dyn-сумісним.
+        Почніть із питання, чи в кожному виклику тип один і відомий під час компіляції. Якщо так, пишіть узагальнену
+        функцію, T: Price: компілятор робить її копію для кожного типу й викликає метод напряму. Якщо ні, бо різні типи
+        лежать в одному списку або тип залежить від вхідних даних, беріть dyn Price за вказівником: копія функції одна,
+        а метод вона знаходить у таблиці під час роботи.
+      ru: >-
+        Начните с вопроса, один ли тип в каждом вызове и известен ли он во время компиляции. Если да, пишите
+        обобщённую функцию, T: Price: компилятор делает её копию для каждого типа и вызывает метод напрямую. Если нет,
+        потому что разные типы лежат в одном списке или тип зависит от входных данных, берите dyn Price за указателем:
+        копия функции одна, а метод она находит в таблице во время работы.
     elements:
-      - {id: choice, shape: decision, name: {en: "types known\nand separate?", uk: "типи відомі\nі окремо?"}}
-      - {id: static-form, shape: step, name: {en: "T: Trait\nimpl Trait", uk: "T: Trait\nimpl Trait"}}
-      - {id: dyn-form, shape: step, name: {en: "&dyn Trait\nBox<dyn Trait>", uk: "&dyn Trait\nBox<dyn Trait>"}}
-      - {id: mono, shape: state, name: {en: "copy per type\n(monomorph.)", uk: "копія на тип\n(мономорф.)"}}
-      - {id: vtable, shape: state, name: {en: "data ptr +\nmethod table", uk: "вказівник +\nтаблиця методів"}}
-      - {id: static-end, shape: terminal, name: {en: "direct call\nuniform Vec", uk: "прямий виклик\nодин тип у Vec"}}
-      - {id: dyn-end, shape: terminal, name: {en: "mixed Vec\ndyn-compatible", uk: "різні у Vec\ndyn-сумісний"}}
+      - {id: choice, shape: decision, name: {en: "one known type\nin each call?", uk: "у виклику один\nвідомий тип?", ru: "в вызове один\nтип?"}}
+      - {id: static-form, shape: step, name: {en: "generic\nT: Price", uk: "узагальнення\nT: Price", ru: "обобщение\nT: Price"}}
+      - {id: dyn-form, shape: step, name: {en: "&dyn Price\nBox<dyn Price>", uk: "&dyn Price\nBox<dyn Price>", ru: "&dyn Price\nBox<dyn Price>"}}
+      - {id: mono, shape: state, name: {en: "a copy\nper type", uk: "копія на\nкожен тип", ru: "копия на\nкаждый тип"}}
+      - {id: vtable, shape: state, name: {en: "one copy +\nmethod table", uk: "одна копія +\nтаблиця методів", ru: "одна копия +\nтаблица методов"}}
+      - {id: static-end, shape: terminal, name: {en: "direct call", uk: "прямий виклик", ru: "прямой вызов"}}
+      - {id: dyn-end, shape: terminal, name: {en: "mixed types\nin one Vec", uk: "різні типи\nв одному Vec", ru: "разные типы\nв Vec"}}
     relations:
-      - {from: choice, to: static-form, label: {en: "yes", uk: "так"}}
-      - {from: choice, to: dyn-form, label: {en: "no, mixed", uk: "ні, різні"}}
+      - {from: choice, to: static-form, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: choice, to: dyn-form, label: {en: "no", uk: "ні", ru: "нет"}}
       - {from: static-form, to: mono}
       - {from: dyn-form, to: vtable}
       - {from: mono, to: static-end}

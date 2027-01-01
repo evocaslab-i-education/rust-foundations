@@ -19,87 +19,64 @@ second `@`?
 `chars().any` with `char::is_whitespace` finds spaces anywhere. When everything passes, the tuple struct still
 needs its own `String`.
 
-## Exercise 2: `add_line`
+## Exercise 2: `Seat::parse`
 
 ### Hint 1
 
-The method takes `self` by value, so the draft is yours. What has to change before you give it back?
+There are two parts, the letter and the number. `chars().next()` gives the first character, if there is one.
 
 ### Hint 2
 
-You may write `mut self` in the signature. The parameter is `impl Into<String>`: which method turns it into the
-type that `lines` holds?
-
-## Exercise 3: `publish`
-
-### Hint 1
-
-`Post<Draft>` and `Post<Published>` are two different types. Can you return `self`?
-
-### Hint 2
-
-Build a new `Post` with a struct literal. The lines move over; the other field has no data at all.
+Be careful when you cut the text: a letter such as `Ї` has two bytes, and a cut in the middle of it panics.
+`char::len_utf8` knows the length.
 
 ### Hint 3
 
-The value of a `PhantomData` field is written the same way as in `new`. The compiler works out the state from the
-return type.
+`parse::<u8>()` also accepts `012` and `+1`. You already have a function that shows a seat the only right way. Compare
+its result with the text you were given.
 
-## Exercise 4: `build`
-
-### Hint 1
-
-Two rules: one about the address, one about the retries that nobody set.
-
-### Hint 2
-
-`Option` has a method that returns the value inside or a default that you give.
-
-### Hint 3
-
-Check the address first and return early. Then move the fields of `self` into a `Request`; nothing needs a clone.
-
-## Exercise 5: `flush`
+## Exercise 3: `refund`
 
 ### Hint 1
 
-You have `&mut self`, so you cannot move `lines` out and leave a hole. What can you leave behind instead?
+There are three cases, and the borders 24 and 2 belong to the better one each time.
 
 ### Hint 2
 
-Look at the section on `mem::take` in the block.
+The numbers are inside the newtypes, at `.0`. The result has to be wrapped again.
 
-### Hint 3
-
-Decide whether to count the flush **before** you take the lines, or look at what you took.
-
-## Exercise 6: `advance`
+## Exercise 4: `pay`
 
 ### Hint 1
 
-The new state is built from the data of the old one. To own that data you first have to get the whole old value out
-of `*self`.
+A `match` on `self`. Which states does paying change, and which does it leave alone?
 
 ### Hint 2
 
-`mem::replace` puts a simple state into `self` and gives you the old one. Then `match` on the old value by value.
+An arm may have a condition: `Self::Held { until } if ...`. "Up to and including" means that the minute itself still
+counts.
 
 ### Hint 3
 
-A queued job and a running job do the same thing with their list of steps: take the first one, keep the others in
-order. One small helper can serve both. Removing the first item of an empty `Vec` panics, so ask before you remove.
+For the states that stay, you can give `self` back as it is.
 
-## Exercise 7: `shout_all`
+## Exercise 5: `read_command`
 
 ### Hint 1
 
-The argument is anything that can become an iterator, and each item can be read as `&str`. Which two methods give
-you those?
+Collect the words into a `Vec<&str>` and look at it as a slice. In the text, `parse_price` tells its cases apart by the
+number of parts.
 
 ### Hint 2
 
-Build one new `String` per word and collect them.
+A pattern may hold fixed words and names: `["cancel", word]`. `[first, rest @ ..]` is "one, and any number after it".
 
 ### Hint 3
 
-`str` has a method for capital letters that also works for Cyrillic; its variant with `ascii` in the name does not.
+The order of the arms does the checking of the count: first the right shapes, then "one of the three words, with anything
+after it", and last everything else.
+
+### Hint 4
+
+`Seat::parse` returns an `Option`. `ok_or_else` turns it into a `Result` with your error, and `collect` or `?` stops at
+the first bad one.

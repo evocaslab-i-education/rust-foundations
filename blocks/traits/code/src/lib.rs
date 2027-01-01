@@ -1,118 +1,93 @@
-//! Exercises of the traits block: replace each `todo!()` with your code.
+//! Exercises of the traits block: parcels and those who carry them. Replace each `todo!()` with
+//! your code.
 //!
 //! Check your work with `cargo test -p traits -- --ignored`.
 #![allow(
     unused_variables,
-    clippy::needless_pass_by_value,
-    reason = "a `todo!()` body does not read or consume its arguments"
+    reason = "a `todo!()` body does not read its arguments"
 )]
 
-use std::cmp::Ordering;
-use std::fmt::{self, Display};
-use std::hash::Hash;
-use std::ops::Add;
+use std::fmt;
 
-/// Exercise 1. The largest value of `values`, or `None` when the slice is empty.
-#[must_use]
-pub fn largest<T: PartialOrd + Copy>(values: &[T]) -> Option<T> {
-    todo!()
-}
-
-/// A flat figure.
-pub trait Figure {
-    /// The area of the figure.
-    fn area(&self) -> f64;
-}
-
-/// A rectangle.
-pub struct Rectangle {
-    /// Width.
-    pub width: f64,
-    /// Height.
-    pub height: f64,
-}
-
-impl Figure for Rectangle {
-    fn area(&self) -> f64 {
-        self.width * self.height
-    }
-}
-
-/// A right triangle given by its two legs.
-pub struct RightTriangle {
-    /// First leg.
-    pub base: f64,
-    /// Second leg.
-    pub height: f64,
-}
-
-impl Figure for RightTriangle {
-    fn area(&self) -> f64 {
-        self.base * self.height / 2.0
-    }
-}
-
-/// Exercise 2. The sum of the areas of figures of different types; 0.0 for none.
-#[must_use]
-pub fn total_area(figures: &[Box<dyn Figure>]) -> f64 {
-    todo!()
-}
-
-/// A two-dimensional vector.
+/// A box to send. The sides are in centimetres.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Vector {
-    /// Horizontal part.
-    pub x: i32,
-    /// Vertical part.
-    pub y: i32,
+pub struct Parcel {
+    /// Width.
+    pub width: u32,
+    /// Height.
+    pub height: u32,
+    /// Depth.
+    pub depth: u32,
+    /// Weight in grams.
+    pub grams: u32,
 }
 
-impl Add for Vector {
-    type Output = Vector;
+impl Parcel {
+    /// Exercise 1. A parcel whose three sides are all `side`.
+    #[must_use]
+    pub fn cube(side: u32, grams: u32) -> Self {
+        todo!()
+    }
 
-    /// Exercise 3. Add two vectors part by part.
-    fn add(self, other: Vector) -> Vector {
+    /// Exercise 2. Pack the parcel in paper that is `paper` centimetres thick on every face and
+    /// weighs `grams` in all. The parcel itself changes.
+    pub fn wrap(&mut self, paper: u32, grams: u32) {
         todo!()
     }
 }
 
-/// An amount of money in kopiykas (1/100 of a hryvnia).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Money(pub u64);
-
-impl Display for Money {
-    /// Exercise 4. Show the amount as `12.05 UAH`.
+impl fmt::Display for Parcel {
+    /// Exercise 3. `30x20x10 cm, 1.250 kg`: width, height, depth, and the weight in kilograms with
+    /// three digits after the point.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         todo!()
     }
 }
 
-/// A task to do.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Task {
-    /// Bigger numbers are more urgent.
-    pub priority: u8,
-    /// What to do.
-    pub title: String,
-}
+/// Someone who carries parcels.
+pub trait Carrier {
+    /// The name to show.
+    fn name(&self) -> String;
 
-impl PartialOrd for Task {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(self.cmp(other))
-    }
-}
+    /// The price in cents, or `None` when this carrier does not take the parcel.
+    fn price(&self, parcel: &Parcel) -> Option<u32>;
 
-impl Ord for Task {
-    /// Exercise 5. Sorting a list must put the highest priority first; tasks with equal priority
-    /// are sorted by title, from A to Z.
-    fn cmp(&self, other: &Self) -> Ordering {
+    /// Exercise 4. `<name>: <price> cents`, or `<name>: does not take it`.
+    fn offer(&self, parcel: &Parcel) -> String {
         todo!()
     }
 }
 
-/// Exercise 6. The item that occurs most often, or `None` for an empty slice. When several items
-/// occur the same number of times, return the one that appears first in the slice.
+/// A bicycle courier: takes parcels up to `max_grams`, the limit included.
+pub struct Bike {
+    /// The heaviest parcel.
+    pub max_grams: u32,
+    /// The price of each started kilogram, in cents.
+    pub per_kilogram: u32,
+}
+
+impl Carrier for Bike {
+    fn name(&self) -> String {
+        String::from("bike")
+    }
+
+    /// Exercise 5. A started kilogram counts as a whole one: 1 to 1000 grams are one kilogram,
+    /// 1001 grams are two. A parcel that is too heavy is not taken.
+    fn price(&self, parcel: &Parcel) -> Option<u32> {
+        todo!()
+    }
+}
+
+/// Exercise 6. The name of the carrier with the lowest price for this parcel; the one listed first
+/// when prices are equal. `None` when nobody takes it.
 #[must_use]
-pub fn most_common<T: Hash + Eq + Clone>(items: &[T]) -> Option<T> {
+pub fn cheapest(carriers: &[Box<dyn Carrier>], parcel: &Parcel) -> Option<String> {
+    todo!()
+}
+
+/// Exercise 7. The largest value of the list, or `None` when it is empty. It must work for every
+/// type whose values can be compared and copied.
+#[must_use]
+pub fn largest<T: PartialOrd + Copy>(values: &[T]) -> Option<T> {
     todo!()
 }
