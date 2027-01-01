@@ -42,7 +42,8 @@
     for (const box of drawing.querySelectorAll(".box")) {
       box.dataset.role = roleOf(box.dataset.block);
       const place = missing.indexOf(box.dataset.block) + 1;
-      if (place) box.querySelector(".mark").textContent = String(place);
+      // A box off the way gets its state mark back: it may hold a number of the block chosen before.
+      box.querySelector(".mark").textContent = place ? String(place) : MARKS[box.dataset.state];
     }
     for (const line of drawing.querySelectorAll("[data-block-from]")) {
       const from = line.dataset.blockFrom;

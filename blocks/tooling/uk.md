@@ -1,6 +1,6 @@
 # Інструменти
 
-> **Спочатку потрібно:** [Тестування](../testing/uk.md).
+> **Спочатку потрібно:** [Ідіоми та безпека типів](../idioms/uk.md).
 
 Цей блок за бажанням. Відкрийте його, коли у вашої програми з'являться перші більші залежності або коли нею почнуть
 користуватися інші. Тоді виникають три питання: як лишити частину коду за бортом, як перевірити більше випадків, ніж ви
@@ -96,21 +96,21 @@ cargo add --dev proptest@1.12.0
 Новий файл `tests/properties.rs`:
 
 ```rust
-use meterbook::price::{Flat, Price, Steps};
+use meterbook::price::{Flat, Money, Price, Steps, Units};
 use proptest::prelude::*;
 
 proptest! {
     #[test]
-    fn steps_with_one_price_are_flat(cents in 0..1000u32, limit in 0..1000u32, units in 0..5000u32) {
-        let steps = Steps { low: cents, limit, high: cents };
-        prop_assert_eq!(steps.cost(units), Flat { cents }.cost(units));
+    fn steps_with_one_price_are_flat(cents in 0..1000u64, limit in 0..1000u32, units in 0..5000u32) {
+        let steps = Steps { low: Money(cents), limit: Units(limit), high: Money(cents) };
+        prop_assert_eq!(steps.cost(Units(units)), Flat { each: Money(cents) }.cost(Units(units)));
     }
 
     #[test]
     fn two_short_periods_cost_as_much_as_one_long(first in 0..1000u32, second in 0..1000u32) {
-        let steps = Steps { low: 20, limit: 100, high: 60 };
-        let apart = steps.cost(first).0 + steps.cost(second).0;
-        prop_assert_eq!(apart, steps.cost(first + second).0);
+        let steps = Steps { low: Money(20), limit: Units(100), high: Money(60) };
+        let apart = steps.cost(Units(first)).0 + steps.cost(Units(second)).0;
+        prop_assert_eq!(apart, steps.cost(Units(first + second)).0);
     }
 }
 ```
@@ -129,14 +129,14 @@ minimal failing input: first = 1, second = 100
 Отже, програма права, а твердження хибне: з такою ціною частіше знімати показники дешевше. Правдиве слабше правило:
 
 ```rust
-prop_assert!(apart <= steps.cost(first + second).0);
+prop_assert!(apart <= steps.cost(Units(first + second)).0);
 ```
 
 Назвіть тест `two_short_periods_never_cost_more`, і він пройде. А ще `proptest` записав файл
 `properties.proptest-regressions`. Закомітьте його: тоді знайдений сьогодні випадок пробуватимуть першим на кожному
 комп'ютері.
 
-> Ми виконали цей крок 2026-12-26 з `proptest` 1.12.0. До власних тестів курсу він не входить.
+> Цей крок використовує `proptest` 1.12.0. До власних тестів курсу він не входить.
 
 ### Крок 3: подивіться перед комітом
 

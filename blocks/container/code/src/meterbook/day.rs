@@ -81,9 +81,13 @@ mod tests {
         }
     }
 
+    fn day(text: &str) -> Day {
+        Day::parse(text).expect("a real day")
+    }
+
     #[test]
     fn a_later_day_is_greater() {
-        assert!(Day::parse("2026-02-28") < Day::parse("2026-10-01"));
-        assert!(Day::parse("2025-12-31") < Day::parse("2026-01-01"));
+        assert!(day("2026-02-28") < day("2026-10-01"));
+        assert!(day("2025-12-31") < day("2026-01-01"));
     }
 }

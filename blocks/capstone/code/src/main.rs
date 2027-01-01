@@ -113,9 +113,12 @@ fn run(args: &[&str]) -> Result<Vec<String>, AppError> {
         return Err(AppError::Usage);
     };
     let request = parse(words)?;
+    let changes = request != Request::List;
     let mut loans = load(path)?;
     let answer = apply(&mut loans, request)?;
-    save(path, &loans)?;
+    if changes {
+        save(path, &loans)?;
+    }
     Ok(answer)
 }
 
@@ -141,7 +144,7 @@ mod tests {
     use std::path::PathBuf;
     use std::{env, fs, process};
 
-    use super::{AppError, Loan, Request, apply, load, parse, run};
+    use super::{AppError, Loan, Request, apply, parse, run};
 
     fn loan(thing: &str, to: &str) -> Loan {
         Loan {
@@ -217,10 +220,25 @@ mod tests {
     }
 
     #[test]
+    fn a_list_writes_nothing() {
+        let file = TestFile::new("list");
+        assert_eq!(run(&[file.path(), "list"]).unwrap(), Vec::<String>::new());
+        assert!(!file.0.exists());
+    }
+
+    #[test]
     fn a_directory_is_not_an_empty_list() {
-        // `load`, not `run`: there the failing save would hide a wrongly empty list.
         let folder = env::temp_dir();
-        let answer = load(folder.to_str().unwrap());
+        let answer = run(&[folder.to_str().unwrap(), "list"]);
+        assert!(matches!(answer, Err(AppError::File(..))));
+    }
+
+    #[test]
+    fn a_failed_write_is_an_error() {
+        // No such folder: `load` sees an empty list, then `save` cannot write.
+        let folder = env::temp_dir().join(format!("capstone-{}-missing", process::id()));
+        let file = folder.join("loans.json");
+        let answer = run(&[file.to_str().unwrap(), "lend", "drill", "Ira"]);
         assert!(matches!(answer, Err(AppError::File(..))));
     }
 
