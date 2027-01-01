@@ -243,12 +243,13 @@ impl Pager {
 | Изменение | Что говорит компилятор |
 | --- | --- |
 | удалите `match` с `import.check()` | E0599, ``no method named `uses` found for struct `Import<Raw>` `` |
-| вызовите `import.row("x", 1)` после `import.check()` | E0382, ``use of moved value: `import` `` |
+| вызовите `import.row("x", 1);` после `match` с `import.check()` | E0599, ``no method named `row` found for struct `Import<Checked>` `` |
 | в `add` напишите `return Some(self.lines);` вместо `take` | E0507, ``cannot move out of `self.lines` `` |
 | отдельная строка `StyleBuilder::default().width(3);` | предупреждение: ``unused `StyleBuilder` that must be used`` |
 
-В третьем случае компилятор советует `clone`. Это скомпилировалось бы, но старые строки остались бы в пейджере, и каждая
-страница повторяла бы их.
+Во втором случае `let import = ...` затеняет старую переменную типом `Import<Checked>`; если дать проверенной другое имя,
+`import.row("x", 1)` всё равно упадёт с E0382 (``use of moved value: `import` ``). В третьем случае компилятор советует
+`clone`. Это скомпилировалось бы, но старые строки остались бы в пейджере, и каждая страница повторяла бы их.
 
 ## 5. Когда на вашей библиотеке строят другие
 

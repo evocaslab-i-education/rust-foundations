@@ -200,7 +200,9 @@ exec: "/bin/sh": stat /bin/sh: no such file or directory
 cargo test -p container -- --ignored
 ```
 
-А потім дайте йому прочитати ваш `Dockerfile`. Застрягли? Є [підказки](hints.uk.md); відкривайте по одній.
+Щоб перевірити ще й власний `Dockerfile`, додайте в [`code/tests/exercises.rs`](code/tests/exercises.rs) тест, який читає
+файл через `std::fs::read_to_string` і викликає на ньому `runs_as_root`, `gets_sigterm` та `secrets`. Застрягли? Є
+[підказки](hints.uk.md); відкривайте по одній.
 
 Наприкінці приберіть за собою. Друга команда видаляє показники в томі:
 

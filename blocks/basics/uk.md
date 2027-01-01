@@ -382,7 +382,7 @@ note: `Use` defined here
 ## 5. Ваша черга
 
 Інша тема: таблиця результатів забігу. П'ять функцій у [`code/src/lib.rs`](code/src/lib.rs); типи `Outcome` та
-`Finish` там уже є.
+`Finish` там уже є. Поверніться до теки курсу:
 
 ```bash
 cargo test -p basics -- --ignored

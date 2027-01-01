@@ -24,9 +24,11 @@ fn exercise_1_a_secret_does_not_print() {
         address: "127.0.0.1:3000".to_owned(),
         key: ApiKey::new(key),
     };
+    assert_eq!(format!("{:?}", settings.key), "ApiKey(..)");
+    assert_eq!(format!("{:#?}", settings.key), "ApiKey(..)");
     for shown in [format!("{settings:?}"), format!("{settings:#?}")] {
         assert!(shown.contains("127.0.0.1:3000"), "{shown}");
-        assert!(shown.contains("ApiKey"), "{shown}");
+        assert!(shown.contains("ApiKey(..)"), "{shown}");
         for start in 0..=key.len() - 3 {
             let part = &key[start..start + 3];
             assert!(!shown.contains(part), "a part of the key is in: {shown}");

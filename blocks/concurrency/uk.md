@@ -299,7 +299,7 @@ pub async fn ask_async(meter: &Meter) -> u32 {
 **Виклик `async fn` ще нічого не робить.** Ви отримуєте *future*, роботу, яка виконується лише тоді, коли на неї чекають через
 `.await`. На кожному `.await` задача може стати на паузу, і в цьому потоці працюватиме інша.
 
-У `main.rs` (у `use` для `std::time` до `Instant` додається `Duration`):
+У `main.rs` додайте `Duration` у `use` для `std::time`, а `ask_async`, `district`, `silent` — у `use meters::{...}`:
 
 ```rust
 use tokio::task::JoinSet;
@@ -425,7 +425,8 @@ finished: 3 rounds, none cut short
 **Забудьте `drop(sender)`.** Програма компілюється, питає всі лічильники й зависає назавжди: один відправник лишився, тож цикл
 `for` чекає на його повідомлення. Зупиніть її клавішами Ctrl+C.
 
-**Рахуйте без `Mutex`.** `let mut asked = 0;` перед областю й `asked += 1;` у потоці:
+**Рахуйте без `Mutex`.** Поставте `let mut asked = 0;` перед областю, `let count = &mut asked;` у циклі `for` поруч із
+`let busy = &busy;`, а `*count += 1;` у потоці (просте `asked += 1;` скопіювало б число в `move`-замикання):
 
 ```text
 error[E0499]: cannot borrow `asked` as mutable more than once at a time

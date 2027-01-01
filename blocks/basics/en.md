@@ -386,7 +386,7 @@ future: when somebody adds a fourth variant, the compiler shows every place that
 ## 5. Your turn
 
 Another subject: the table of results of a race. Five functions in [`code/src/lib.rs`](code/src/lib.rs); the types
-`Outcome` and `Finish` are already there.
+`Outcome` and `Finish` are already there. Back in the course folder:
 
 ```bash
 cargo test -p basics -- --ignored
