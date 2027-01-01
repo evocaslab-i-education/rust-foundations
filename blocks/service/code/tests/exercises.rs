@@ -50,6 +50,13 @@ fn exercise_2_clean_topic() {
     assert_eq!(clean_topic("   "), Err(TopicError::Empty));
     assert_eq!(clean_topic(&"a".repeat(81)), Err(TopicError::TooLong));
     assert_eq!(clean_topic("a\nb"), Err(TopicError::Control));
+    assert_eq!(clean_topic("a\tb"), Err(TopicError::Control));
+    // Trim first: what is only space, a tab or a newline is empty, and does not count at the ends.
+    assert_eq!(clean_topic("\n\t"), Err(TopicError::Empty));
+    assert_eq!(clean_topic(&format!("  {longest}\n")), Ok(longest.as_str()));
+    // Too long is found before the control character.
+    let both = format!("{}\n{}", "a".repeat(40), "b".repeat(41));
+    assert_eq!(clean_topic(&both), Err(TopicError::TooLong));
 }
 
 #[test]
@@ -158,6 +165,11 @@ async fn exercise_7_drain() {
     let start = Instant::now();
     assert!(!drain(tasks, Duration::from_millis(100)).await);
     assert_eq!(start.elapsed(), Duration::from_millis(100));
+    assert_eq!(
+        Arc::strong_count(&finished),
+        1,
+        "no task may still be running after the call"
+    );
     sleep(Duration::from_secs(120)).await;
     assert!(
         !finished.load(Ordering::SeqCst),

@@ -35,6 +35,14 @@ fn exercise_2_complete() {
     assert_eq!(tracker.complete(4), Ok(()));
     assert!(tracker.tasks[0].done);
     assert_eq!(tracker.complete(1), Err(TrackerError::NoSuchTask(1)));
+
+    // Only the task with this id changes, wherever it stands.
+    let mut two = Tracker {
+        tasks: vec![task(1, "a", false), task(4, "b", false)],
+    };
+    assert_eq!(two.complete(4), Ok(()));
+    assert_eq!(two.complete(9), Err(TrackerError::NoSuchTask(9)));
+    assert!(!two.tasks[0].done && two.tasks[1].done);
 }
 
 #[test]

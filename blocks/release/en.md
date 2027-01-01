@@ -262,7 +262,8 @@ migrations add and nothing else.
 
 But look who needs this line: the *old* release does. It must be in there before the new one comes. So put these three lines into release 1 as
 well. In your package that means: go back to the `main.rs` of step 1, take `0002_note.sql` out of the folder for a moment, change `open`,
-build, and copy the program to `old-store` again.
+build, and copy the program to `old-store` again. Then put release 2's code back into `src/main.rs`, and
+`0002_note.sql` back into the folder.
 
 ### Step 5: the commands
 

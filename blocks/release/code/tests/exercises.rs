@@ -49,6 +49,11 @@ fn exercise_3_may_go() {
         "2026-02-03.db",
     ];
     assert_eq!(may_go(&backups, 2), ["2026-01-10.db", "2026-02-03.db"]);
+    // A kept backup is also the newest of its month.
+    assert_eq!(
+        may_go(&backups, 1),
+        ["2026-01-10.db", "2026-02-03.db", "2026-03-01.db"]
+    );
     assert_eq!(
         may_go(&backups, 0),
         ["2026-01-10.db", "2026-02-03.db", "2026-03-01.db"]
@@ -108,7 +113,7 @@ async fn exercise_5_lost_days() {
         Vec::<String>::new()
     );
     // The same number of rows, and still not the same.
-    let other = database(&[("2026-01-04", 10), ("2026-01-18", 21), ("2026-03-01", 40)]).await;
+    let other = database(&[("2026-01-01", 5), ("2026-01-04", 10), ("2026-01-18", 21)]).await;
     assert_eq!(
         lost_days(&original, &other).await.expect("sound"),
         ["2026-01-18", "2026-02-01"]
