@@ -208,6 +208,7 @@ mod tests {
     #[test]
     fn every_known_utility_has_a_sign() {
         assert_eq!(sign(Utility::Electricity), "kWh");
-        assert_eq!(sign(Utility::Water), sign(Utility::Gas));
+        assert_eq!(sign(Utility::Water), "m3");
+        assert_eq!(sign(Utility::Gas), "m3");
     }
 }

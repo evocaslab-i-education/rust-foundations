@@ -13,6 +13,16 @@ Status: beta
 
 Read it online: <https://evocaslab-i-education.github.io/rust-foundations/>
 
+## Quick start
+
+Встановіть Rust ([кроки нижче](#почніть-тут)) і запустіть першу програму в теці курсу.
+
+Install Rust ([the steps](#start-here)) and run the first program in the course folder.
+
+```bash
+cargo run -p intro -- 1200 1340
+```
+
 ## Почніть тут
 
 Для першої вправи потрібен лише Rust: ні Git, ні uv, ні `just`. На Linux завантажень близько 315 МБ. Шлях для Linux ми
@@ -36,8 +46,8 @@ Read it online: <https://evocaslab-i-education.github.io/rust-foundations/>
 
    | Система | Рядок |
    | --- | --- |
-   | macOS | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
-   | Linux | `wget -qO- https://sh.rustup.rs \| sh` |
+   | macOS | `curl --proto '=https' --tlsv1.2 -sSf -o rustup-init.sh https://sh.rustup.rs && sh rustup-init.sh` |
+   | Linux | `wget -O rustup-init.sh https://sh.rustup.rs && sh rustup-init.sh` |
 
    На запитання інсталятора натисніть Enter: підходить звичайне встановлення. Закрийте термінал і відкрийте новий.
    **Має бути:** `cargo --version` друкує номер. **Якщо `cargo` не знайдено:** закрийте всі вікна термінала або
@@ -80,8 +90,8 @@ Linux path on a clean Ubuntu; the steps for Windows and macOS were checked again
 
    | System | Line |
    | --- | --- |
-   | macOS | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
-   | Linux | `wget -qO- https://sh.rustup.rs \| sh` |
+   | macOS | `curl --proto '=https' --tlsv1.2 -sSf -o rustup-init.sh https://sh.rustup.rs && sh rustup-init.sh` |
+   | Linux | `wget -O rustup-init.sh https://sh.rustup.rs && sh rustup-init.sh` |
 
    When the installer asks, press Enter: the standard installation is right. Close the terminal and open a new one.
    **You should see:** `cargo --version` prints a number. **If `cargo` is not found:** close all terminal windows or
@@ -128,8 +138,8 @@ Then open the block [Intro](blocks/intro/en.md).
 
    | Система | Строка |
    | --- | --- |
-   | macOS | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
-   | Linux | `wget -qO- https://sh.rustup.rs \| sh` |
+   | macOS | `curl --proto '=https' --tlsv1.2 -sSf -o rustup-init.sh https://sh.rustup.rs && sh rustup-init.sh` |
+   | Linux | `wget -O rustup-init.sh https://sh.rustup.rs && sh rustup-init.sh` |
 
    На вопрос установщика нажмите Enter: подходит обычная установка. Закройте терминал и откройте новый.
    **Должно быть:** `cargo --version` печатает номер. **Если `cargo` не найден:** закройте все окна терминала или

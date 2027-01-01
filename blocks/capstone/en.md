@@ -149,6 +149,7 @@ in which ways the program says no:
 
 ```rust
 use std::io;
+use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs};
 
@@ -322,7 +323,7 @@ Only one of these cases is normal: no file at the first start. All others are er
 fn save(path: &str, loans: &[Loan]) -> Result<(), AppError> {
     let failed = |error: io::Error| AppError::File(path.to_string(), error);
     let text = serde_json::to_string_pretty(loans).map_err(|error| failed(error.into()))?;
-    let new = format!("{path}.new");
+    let new = Path::new(path).with_added_extension("new");
     fs::write(&new, text).map_err(failed)?;
     fs::rename(&new, path).map_err(failed)
 }

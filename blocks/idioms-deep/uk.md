@@ -240,7 +240,7 @@ impl Pager {
 | --- | --- |
 | видаліть `match` із `import.check()` | E0599, ``no method named `uses` found for struct `Import<Raw>` `` |
 | викличте `import.row("x", 1);` після `match` із `import.check()` | E0599, ``no method named `row` found for struct `Import<Checked>` `` |
-| в `add` напишіть `return Some(self.lines);` замість `take` | E0507, ``cannot move out of `self.lines` `` |
+| в `add` напишіть `self.lines` замість `mem::take(&mut self.lines)` | E0507, ``cannot move out of `self.lines` `` |
 | окремий рядок `StyleBuilder::default().width(3);` | попередження: ``unused `StyleBuilder` that must be used`` |
 
 У другому випадку `let import = ...` затіняє стару змінну типом `Import<Checked>`; якщо дати перевіреній інше ім'я,
