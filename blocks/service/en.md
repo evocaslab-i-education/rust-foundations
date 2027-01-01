@@ -177,7 +177,7 @@ fn value<T: FromStr>(
   at the same time, so changing it there would disturb the others.
 - The names begin with the name of the program. A bare `TIMEOUT` might already mean something to another one.
 
-In `main.rs`, `run` reads the settings first, so the database is no longer an argument:
+In `main.rs` (with `mod settings;` and `use settings::Settings;`), `run` reads the settings first, so the database is no longer an argument:
 
 ```rust
 async fn run(args: &[String]) -> Result<(), Stop> {
@@ -247,7 +247,7 @@ In the handlers `State(pool): State<SqlitePool>` becomes `State(app): State<App>
 already checks keys, its two `impl FromRequestParts<SqlitePool>` become `impl FromRequestParts<App>` in the same way.)
 
 Every handler could write its own log line, and one day somebody would forget it. A *middleware* runs around all of them. The file
-`watch.rs` begins with it:
+`watch.rs` begins with it (add `mod watch;` in `main.rs`):
 
 ```rust
 //! What the service tells about itself: a log line for each request, its health and its numbers.
@@ -468,6 +468,38 @@ async fn serve(settings: &Settings) -> Result<(), Stop> {
   learns about it: axum, and `/readyz`.
 - `with_graceful_shutdown` takes no new connections and waits for the open requests. They end, because step 4 gave them a limit.
 - `#[cfg(unix)]` compiles a part only for Linux and macOS; Windows has no `SIGTERM`.
+
+The top of `main.rs` is now (if your server checks keys, keep its `mod` and `use` lines too):
+
+```rust
+mod settings;
+mod store;
+mod watch;
+
+use std::env;
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
+
+use axum::extract::{DefaultBodyLimit, State};
+use axum::http::StatusCode;
+use axum::middleware;
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+use axum::{Json, Router};
+use meterbook::day::Day;
+use meterbook::{Kind, Reading, describe, exit_code, load, report};
+use serde::{Deserialize, Serialize};
+use sqlx::SqlitePool;
+use tokio::net::TcpListener;
+use tokio_util::sync::CancellationToken;
+use tower_http::timeout::TimeoutLayer;
+use tracing_subscriber::EnvFilter;
+
+use settings::Settings;
+use store::{StoreError, Stored};
+use watch::Counts;
+```
 
 [How a service stops after `SIGTERM`](pictures.yaml#shutdown)
 
