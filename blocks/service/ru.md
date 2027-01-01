@@ -254,7 +254,7 @@ struct App {
 ```rust
 //! What the service tells about itself: a log line for each request, its health and its numbers.
 
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
@@ -346,9 +346,12 @@ pub async fn metrics(State(app): State<App>) -> String {
 /// Ask the service at `address` whether it is ready. This is a second run of the same program, so a
 /// machine without `curl` can check it too.
 pub async fn is_ready(mut address: SocketAddr) -> bool {
-    // `0.0.0.0` means "listen everywhere". One cannot call there, but one can call oneself.
+    // `0.0.0.0` and `::` mean "listen everywhere". One cannot call there, but one can call oneself.
     if address.ip().is_unspecified() {
-        address.set_ip(Ipv4Addr::LOCALHOST.into());
+        address.set_ip(match address.ip() {
+            IpAddr::V4(_) => Ipv4Addr::LOCALHOST.into(),
+            IpAddr::V6(_) => Ipv6Addr::LOCALHOST.into(),
+        });
     }
     let ask = async {
         let mut stream = TcpStream::connect(address).await?;

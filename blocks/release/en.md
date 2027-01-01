@@ -274,7 +274,7 @@ async fn run(args: &[&str]) -> Result<Vec<String>, String> {
             let count = check(file).await.map_err(failed)?;
             Ok(vec![format!("sound, {count} readings")])
         }
-        [path, "add", day, value, note @ ..] => {
+        [path, "add", day, value, note @ ..] if note.len() <= 1 => {
             let value = value
                 .parse()
                 .map_err(|_| format!("`{value}` is not a number"))?;

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 FOLDER = "docs/architecture"
 MODEL = f"{FOLDER}/{PICTURES_FILE}"
-DRAW = "course architecture"
+DRAW = "uv run --script tools/course.py architecture"
 
 
 def render(program: Path, picture: Picture) -> tuple[str, str]:

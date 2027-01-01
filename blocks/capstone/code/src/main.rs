@@ -141,7 +141,7 @@ mod tests {
     use std::path::PathBuf;
     use std::{env, fs, process};
 
-    use super::{AppError, Loan, Request, apply, parse, run};
+    use super::{AppError, Loan, Request, apply, load, parse, run};
 
     fn loan(thing: &str, to: &str) -> Loan {
         Loan {
@@ -214,6 +214,14 @@ mod tests {
             ["drill is back from Ira"]
         );
         assert_eq!(run(&[file.path(), "list"]).unwrap(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_directory_is_not_an_empty_list() {
+        // `load`, not `run`: there the failing save would hide a wrongly empty list.
+        let folder = env::temp_dir();
+        let answer = load(folder.to_str().unwrap());
+        assert!(matches!(answer, Err(AppError::File(..))));
     }
 
     #[test]
