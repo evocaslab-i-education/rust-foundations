@@ -77,19 +77,20 @@ reading, and an empty text is valid TOML.
 A port in the file that is too large is already refused by the type of the field. For the override, parse it
 yourself and keep the original text in the error: `map_err` does that.
 
-## Exercise 6: `sha256_hex`
+## Exercise 6: `payment_days`
 
 ### Hint 1
 
-Two steps: compute the digest, then write it as text.
+Make a span of months, not of days. What does the library do when the new month is too short?
 
 ### Hint 2
 
-The `sha2` crate offers `Sha256` with a one-call `digest` method; you need the trait `Digest` in scope.
+Going on from the last result loses the day: from 31 January you get to 28 February and never back to 31. From which date
+should every step begin?
 
 ### Hint 3
 
-The digest is 32 bytes. Every byte becomes exactly two characters, so a small byte needs a leading zero.
+The numbers from 0 up to `count`, each turned into one `Result`. One `collect` makes a single `Result` of them.
 
 ## Exercise 7: `pick_winners`
 

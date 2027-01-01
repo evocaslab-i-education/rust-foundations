@@ -1,0 +1,13 @@
+[package]
+name = "idioms-deep"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "idioms-deep"
+path = "src/main.rs"
+
+[lints]
+workspace = true

@@ -11,6 +11,14 @@ fn songs(titles: &[&str]) -> Vec<String> {
 fn exercise_1_append_total() {
     assert_eq!(append_total(vec![1, 2, 3]), [1, 2, 3, 6]);
     assert_eq!(append_total(Vec::new()), [0]);
+
+    // There is room for more, so the list that comes back can stay at the same place in memory.
+    let mut values = Vec::with_capacity(8);
+    values.extend([4, 5]);
+    let place = values.as_ptr();
+    let result = append_total(values);
+    assert_eq!(result, [4, 5, 9]);
+    assert_eq!(result.as_ptr(), place, "the list was copied");
 }
 
 #[test]

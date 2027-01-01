@@ -12,19 +12,24 @@ pictures:
         Передача з & позичає його. Спільна позика &T дає багато читачів без &mut поруч (E0502). Виняткова позика
         &mut T дає одного записувача без інших посилань (E0499). Обидві позики закінчуються на останньому використанні,
         і власник знову вільний.
+      ru: >-
+        Значение держит владелец. Передача не-Copy значения без & перемещает его новому владельцу; старое имя даёт
+        E0382. Передача с & заимствует его. Общая ссылка &T допускает много читателей сразу, без &mut рядом (E0502).
+        Исключительная ссылка &mut T допускает одного пишущего, без других ссылок (E0499). Оба заимствования
+        заканчиваются на последнем использовании, и владелец снова свободен.
     elements:
-      - {id: owner, shape: terminal, name: {en: "owner holds\nvalue", uk: "власник тримає\nзначення"}}
-      - {id: pass, shape: decision, name: {en: "non-Copy\nwithout &?", uk: "без Copy\nі без &?"}}
-      - {id: moved, shape: terminal, name: {en: "moved\n(E0382)", uk: "переміщено\n(E0382)"}}
-      - {id: change, shape: decision, name: {en: "change\nit?", uk: "зміни?"}}
-      - {id: shared, shape: state, name: {en: "&T\nreaders", uk: "&T\nчитачі"}}
-      - {id: exclusive, shape: state, name: {en: "&mut T\nalone", uk: "&mut T\nодин"}}
-      - {id: free, shape: terminal, icon: check, name: {en: "owner free\nagain", uk: "власник знову\nвільний"}}
+      - {id: owner, shape: terminal, name: {en: "owner holds\nvalue", uk: "власник тримає\nзначення", ru: "владелец\nзначения"}}
+      - {id: pass, shape: decision, name: {en: "non-Copy\nwithout &?", uk: "без Copy\nі без &?", ru: "без Copy\nи без &?"}}
+      - {id: moved, shape: terminal, name: {en: "moved\n(E0382)", uk: "переміщено\n(E0382)", ru: "перемещено\n(E0382)"}}
+      - {id: change, shape: decision, name: {en: "change\nit?", uk: "зміни?", ru: "менять?"}}
+      - {id: shared, shape: state, name: {en: "&T\nreaders", uk: "&T\nчитачі", ru: "&T\nчитатели"}}
+      - {id: exclusive, shape: state, name: {en: "&mut T\nalone", uk: "&mut T\nодин", ru: "&mut T\nодин"}}
+      - {id: free, shape: terminal, icon: check, name: {en: "owner free\nagain", uk: "власник знову\nвільний", ru: "владелец\nсвободен"}}
     relations:
       - {from: owner, to: pass}
-      - {from: pass, to: moved, label: {en: "yes", uk: "так"}}
-      - {from: pass, to: change, label: {en: "no (&)", uk: "ні (&)"}}
-      - {from: change, to: shared, label: {en: "no", uk: "ні"}}
-      - {from: change, to: exclusive, label: {en: "yes", uk: "так"}}
-      - {from: shared, to: free, label: {en: "last use", uk: "востаннє"}}
-      - {from: exclusive, to: free, label: {en: "last use", uk: "востаннє"}}
+      - {from: pass, to: moved, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: pass, to: change, label: {en: "no (&)", uk: "ні (&)", ru: "нет (&)"}}
+      - {from: change, to: shared, label: {en: "no", uk: "ні", ru: "нет"}}
+      - {from: change, to: exclusive, label: {en: "yes", uk: "так", ru: "да"}}
+      - {from: shared, to: free, label: {en: "last use", uk: "востаннє", ru: "конец"}}
+      - {from: exclusive, to: free, label: {en: "last use", uk: "востаннє", ru: "конец"}}

@@ -1,0 +1,17 @@
+[package]
+name = "release"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+sqlx = { version = "0.9.1", default-features = false, features = ["macros", "migrate", "runtime-tokio", "sqlite"] }
+tokio = { version = "1.54.2", default-features = false, features = ["macros", "rt-multi-thread"] }
+
+[[bin]]
+name = "release"
+path = "src/main.rs"
+
+[lints]
+workspace = true

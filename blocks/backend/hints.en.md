@@ -71,3 +71,19 @@ The success value is a pair: the status and the note wrapped in `Json`.
 ### Hint 2
 
 `Option` has a method that turns `None` into an error that you choose; then `?` does the rest.
+
+## Exercise 7: `import_notes`
+
+### Hint 1
+
+You cannot use `insert_note` here: it takes the pool, and each of its queries would stay on its own. What makes several
+queries one?
+
+### Hint 2
+
+Inside a transaction a query is executed on `&mut *tx` and not on the pool.
+
+### Hint 3
+
+`?` in the middle of the loop leaves the function, and `tx` is dropped. What happens to the rows then? And which line makes
+them stay when all is well?

@@ -1,0 +1,89 @@
+format: quiz/1
+questions:
+  - id: orphan-rule
+    section: 2
+    kind: recall
+    prompt: {en: "Which implementation does the orphan rule forbid in your crate?", uk: "Яку реалізацію у вашому крейті забороняє правило «сироти»?", ru: "Какую реализацию в вашем крейте запрещает правило «сироты»?"}
+    choices:
+      - id: foreign
+        correct: true
+        text: {en: "`Display` for `Vec<u32>`", uk: "`Display` для `Vec<u32>`", ru: "`Display` для `Vec<u32>`"}
+        why: {en: "Neither the trait nor the type is yours (E0117).", uk: "Ні трейт, ні тип не ваші (E0117).", ru: "Ни трейт, ни тип не ваши (E0117)."}
+      - id: own-type
+        text: {en: "`Display` for your struct", uk: "`Display` для вашої структури", ru: "`Display` для вашей структуры"}
+        why: {en: "The type is yours.", uk: "Тип ваш.", ru: "Тип ваш."}
+      - id: own-trait
+        text: {en: "Your trait for `u32`", uk: "Ваш трейт для `u32`", ru: "Ваш трейт для `u32`"}
+        why: {en: "The trait is yours.", uk: "Трейт ваш.", ru: "Трейт ваш."}
+  - id: derived-order
+    section: 3
+    kind: predict
+    type: output
+    prompt: {en: "The order is derived. What does the program print?", uk: "Порядок виведено через `derive`. Що надрукує програма?", ru: "Порядок получен через `derive`. Что напечатает программа?"}
+    code: |
+      #[derive(PartialEq, Eq, PartialOrd, Ord)]
+      struct Train {
+          number: u32,
+          minute: u32,
+      }
+
+      fn main() {
+          let mut trains = [
+              Train { number: 12, minute: 5 },
+              Train { number: 7, minute: 30 },
+          ];
+          trains.sort();
+          println!("{}", trains[0].number);
+      }
+    answer: |
+      7
+    traps:
+      - answer: |
+          12
+        why: {en: "That is the order by time. `derive` does not know what matters to you: it starts with the first field.", uk: "Це порядок за часом. `derive` не знає, що для вас важливо: він починає з першого поля.", ru: "Это порядок по времени. `derive` не знает, что для вас важно: он начинает с первого поля."}
+    why: {en: "The first field, `number`, is compared first, and 7 is less than 12.", uk: "Спершу порівнюється перше поле, `number`, а 7 менше за 12.", ru: "Сначала сравнивается первое поле, `number`, а 7 меньше 12."}
+  - id: f64-key
+    section: 3
+    kind: recall
+    prompt: {en: "Why can `f64` not be a key of a `HashMap`?", uk: "Чому `f64` не може бути ключем `HashMap`?", ru: "Почему `f64` не может быть ключом `HashMap`?"}
+    choices:
+      - id: nan
+        correct: true
+        text: {en: "`NAN` is not equal to itself", uk: "`NAN` не дорівнює самому собі", ru: "`NAN` не равен самому себе"}
+        why: {en: "So `f64` has no `Eq`, which a key needs.", uk: "Тому `f64` не має `Eq`, а ключу він потрібен.", ru: "Поэтому у `f64` нет `Eq`, а ключу он нужен."}
+      - id: copy
+        text: {en: "A float cannot be copied", uk: "Дробове число не копіюється", ru: "Дробное число не копируется"}
+        why: {en: "`f64` is `Copy`.", uk: "`f64` має `Copy`.", ru: "У `f64` есть `Copy`."}
+      - id: size
+        text: {en: "A float has no fixed size in memory", uk: "Дробове число не має сталого розміру", ru: "У дробного числа нет постоянного размера"}
+        why: {en: "It always takes 8 bytes.", uk: "Воно завжди займає 8 байтів.", ru: "Оно всегда занимает 8 байтов."}
+  - id: dyn-refused
+    section: 4
+    kind: apply
+    prompt: {en: "Which new method of `trait Shape` makes `Box<dyn Shape>` stop compiling?", uk: "Який новий метод у `trait Shape` призведе до того, що `Box<dyn Shape>` перестане компілюватися?", ru: "Из-за какого нового метода в `trait Shape` перестанет компилироваться `Box<dyn Shape>`?"}
+    choices:
+      - id: returns-self
+        correct: true
+        text: {en: "`fn copy(&self) -> Self;`", uk: "`fn copy(&self) -> Self;`", ru: "`fn copy(&self) -> Self;`"}
+        why: {en: "The caller of a `dyn` value would not know the type, and so the size, of the result.", uk: "Той, хто викликає метод через `dyn`, не знав би типу, а отже, і розміру результату.", ru: "Тот, кто вызывает метод через `dyn`, не знал бы типа, а значит, и размера результата."}
+      - id: mutates
+        text: {en: "`fn grow(&mut self, by: u32);`", uk: "`fn grow(&mut self, by: u32);`", ru: "`fn grow(&mut self, by: u32);`"}
+        why: {en: "Changing the value through the pointer is fine: the table has an address for it.", uk: "Змінювати значення за вказівником можна: у таблиці для цього є адреса.", ru: "Менять значение через указатель можно: в таблице для этого есть адрес."}
+      - id: with-body
+        text: {en: "`fn twice(&self) -> u32 { self.area() * 2 }`", uk: "`fn twice(&self) -> u32 { self.area() * 2 }`", ru: "`fn twice(&self) -> u32 { self.area() * 2 }`"}
+        why: {en: "A default body is allowed; each type gets it in its table.", uk: "Тіло за замовчуванням дозволене; воно потрапляє в таблицю кожного типу.", ru: "Тело по умолчанию разрешено; оно попадает в таблицу каждого типа."}
+  - id: rc-thread
+    section: 7
+    kind: recall
+    prompt: {en: "What happens when a new thread takes an `Rc` with it?", uk: "Що станеться, якщо новий потік забере із собою `Rc`?", ru: "Что случится, если новый поток заберёт с собой `Rc`?"}
+    choices:
+      - id: refused
+        correct: true
+        text: {en: "The program does not compile", uk: "Програма не скомпілюється", ru: "Программа не скомпилируется"}
+        why: {en: "`Rc` is not `Send`, and starting a thread requires it (E0277).", uk: "`Rc` не має `Send`, а запуск потоку його вимагає (E0277).", ru: "У `Rc` нет `Send`, а запуск потока его требует (E0277)."}
+      - id: sometimes
+        text: {en: "It works, but sometimes counts the owners wrong", uk: "Працюватиме, але інколи хибно рахуватиме власників", ru: "Будет работать, но иногда неправильно считать владельцев"}
+        why: {en: "That is what would happen without the check. The compiler does not let it come to this.", uk: "Так було б без перевірки. Компілятор до цього не допускає.", ru: "Так было бы без проверки. Компилятор до этого не доводит."}
+      - id: panic
+        text: {en: "The thread panics when it starts", uk: "Потік запанікує під час запуску", ru: "Поток запаникует при запуске"}
+        why: {en: "The check is done before the program runs.", uk: "Перевірка відбувається ще до запуску програми.", ru: "Проверка происходит ещё до запуска программы."}

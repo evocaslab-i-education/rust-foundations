@@ -1,4 +1,4 @@
-//! Exercises of the service block: the parts of a production service. Replace each `todo!()`.
+//! Exercises of the service block: a help desk that gives out numbered tickets. Replace each `todo!()`.
 //!
 //! Check your work with `cargo test -p service -- --ignored`.
 #![allow(
@@ -11,6 +11,8 @@ use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 
 use tokio::task::JoinSet;
+
+pub mod meterbook;
 
 /// The settings of the service.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -81,11 +83,30 @@ impl Queue {
     pub fn issue(&mut self, topic: &str) -> Option<u64> {
         todo!()
     }
+}
 
-    /// Exercise 4. Take the oldest ticket, if any.
-    pub fn take_next(&mut self) -> Option<(u64, String)> {
-        todo!()
-    }
+/// What somebody asks about the health of the service.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Check {
+    /// Is the process alive, or must it be restarted?
+    Live,
+    /// May new requests come here?
+    Ready,
+}
+
+/// How the service is doing right now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Health {
+    pub stopping: bool,
+    pub database_answers: bool,
+    pub queue_is_full: bool,
+}
+
+/// Exercise 4. The status code of the answer: 200 for yes, 503 for no. This code runs, so the
+/// process is alive. New requests may come if nothing in `health` stands in their way.
+#[must_use]
+pub fn health_status(check: Check, health: Health) -> u16 {
+    todo!()
 }
 
 /// Request counters shared by all requests.
@@ -97,6 +118,7 @@ pub struct Metrics {
 
 impl Metrics {
     /// Exercise 5. Count one finished request; a status from 500 to 599 is also a server error.
+    /// Many threads call this at the same time, and no request may get lost.
     pub fn record(&self, status: u16) {
         todo!()
     }

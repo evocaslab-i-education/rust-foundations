@@ -28,3 +28,10 @@ an error instead of the panic.
 
 It can return `Cow::Borrowed` with the input and allocate nothing. It allocates a `String` for `Cow::Owned` only when it
 has something to change.
+
+## You change a price that two flats hold through `Rc<Cell<u32>>`. What would be different with a `u32` in each flat?
+
+### Answer
+
+Each flat would have a copy of its own, and you would have to change every one. The `Rc` counter does not copy the price; it only
+knows how many owners there are.
