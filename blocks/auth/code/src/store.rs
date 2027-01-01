@@ -144,3 +144,34 @@ async fn put_one(db: &mut SqliteConnection, reading: &Reading) -> Result<Stored,
         .await?;
     Ok(Stored::Added)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::{StoreError, all, open};
+
+    struct TempFile(PathBuf);
+
+    impl Drop for TempFile {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_damaged_day_in_the_database_is_refused() {
+        let name = format!("auth-store-damaged-{}.db", std::process::id());
+        let file = TempFile(std::env::temp_dir().join(name));
+        let _ = std::fs::remove_file(&file.0);
+        let pool = open(&file.0.to_string_lossy()).await.expect("open");
+        sqlx::query("INSERT INTO readings (day, value, new_meter) VALUES ('not-a-day', 10, 0)")
+            .execute(&pool)
+            .await
+            .expect("insert");
+        let Err(StoreError::Damaged(text)) = all(&pool).await else {
+            panic!("expected a damaged day");
+        };
+        assert_eq!(text, "not-a-day");
+    }
+}
